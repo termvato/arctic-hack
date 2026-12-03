@@ -45,7 +45,7 @@ export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy:
   const hidden = all.length - gens.length;
   if (!gens.length) return <div className="grid flex-1 place-items-center text-xl text-ink-3">Plant an idea to start.</div>;
   return (
-    <div className="flex gap-4 overflow-hidden pb-1">
+    <div className="flex min-h-0 shrink gap-4 overflow-hidden pb-1">
       {hidden > 0 && (
         <div className="flex w-10 shrink-0 flex-col items-center justify-center gap-1 text-xs text-ink-3" title={`${hidden} earlier generations: open All ideas`}>
           <span className="text-lg">⋯</span>
@@ -57,14 +57,15 @@ export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy:
         const shown = vs.filter((v) => v.status !== "sim" || v.creem_product_id).sort((a, b) => order(a) - order(b) || b.price_cents - a.price_cents);
         const untested = vs.length - shown.length;
         return (
-          <div key={g} className="flex min-w-0 flex-1 flex-col gap-2">
+          <div key={g} className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
             <div className="flex items-baseline justify-between border-b border-hairline pb-2">
               <span className="text-[15px] font-semibold">Gen {g}</span>
               <span className="text-xs text-ink-3">{untested ? `+${untested} untested` : ""}</span>
             </div>
             <div className="flex flex-wrap content-start gap-2">
-              {shown.map((v, i) => <Chip key={v.id} v={v} sales={salesBy.get(v.id) ?? 0} i={i} />)}
+              {shown.slice(0, MAX_CHIPS).map((v, i) => <Chip key={v.id} v={v} sales={salesBy.get(v.id) ?? 0} i={i} />)}
             </div>
+            {shown.length > MAX_CHIPS && <div className="text-xs text-ink-3">{rest(shown.slice(MAX_CHIPS))}</div>}
           </div>
         );
       })}
@@ -72,4 +73,10 @@ export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy:
   );
 }
 const MAX_COLS = 5;
+/** Chips per generation on the main screen (winners and live first); the rest is a one-line count. Full detail: All ideas. */
+const MAX_CHIPS = 2;
+function rest(vs: Variant[]) {
+  const n = (k: Variant["status"]) => vs.filter((v) => v.status === k).length;
+  return [n("dead") && `+${n("dead")} died`, n("sim") && `${n("sim")} benched`, n("live") && `+${n("live")} on sale`, n("winner") && `+${n("winner")} winners`].filter(Boolean).join(" · ");
+}
 const order = (v: Variant) => ({ winner: 0, live: 1, sim: 2, dead: 3 })[v.status];
