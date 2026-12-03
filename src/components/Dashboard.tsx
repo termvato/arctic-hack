@@ -248,7 +248,7 @@ export function Dashboard() {
         <FlowStrip d={flow} onOpen={() => setSheet("flow")} />
 
         <main className="relative z-10 grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
-          <div className="col-span-12 grid grid-cols-1 gap-x-10 gap-y-6 pb-2 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]">
+          <div className="col-span-12 grid grid-cols-1 gap-x-10 gap-y-6 pb-2 xl:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]">
             <div className="flex min-w-0 flex-col justify-between gap-5">
               {tree && (
                 <div className="min-w-0">
