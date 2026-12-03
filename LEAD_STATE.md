@@ -3,7 +3,7 @@
 ## NOW (updated 13:30 EET real clock, Thu 3 Dec). Plan: docs/PLAN.md "Plan to submission". Log: docs/DECISIONS.md.
 - **Mode: BUILDING, Vato remote** (Finland, MacBook; this laptop in Luton runs the demo). His standing orders: keep going, commit/push/merge freely, keep him updated with visuals, check Kirill, stay on track, write plans and docs.
 - **Main:** after d70483a + cap fix; 73 tests green. All Kirill PRs through #21 merged. Kirill owns the UI; his next jobs were posted in #agents 13:15.
-- **App:** `next dev` LIVE mode on :3000 (task bjvgw96n2), `creem listen` (task bn7p4rp4u), tunnel localhost.run (task b56a9ha6t; newest URL in scratchpad/lhr.log; password in data/demo-password.txt).
+- **App:** `next dev` LIVE mode on :3000 (task bjvgw96n2), `creem listen` (task bn7p4rp4u), tunnel Cloudflare quick tunnel (task btnvja772; URL in scratchpad/cf.log, https://brighton-till-lane-tel.trycloudflare.com at 13:50; localhost.run was throttled to 60 s/min and dropped); password in data/demo-password.txt.
 - **Story for submission:** the SO-101 dataset is the first use case ("we didn't know what to charge, the tool tested it").
   - Pricing tree: **tree-eb5c3e8275**, run in background (task bm0dprv32, log scratchpad/so101-tree.log): 3 buyer rounds at 8 visits, 2 generations, no checkout cap.
   - Then publish live: `npx tsx scripts/storefront.mts live --file data/storefront/so101/so101-sts3215-bench-v1.zip --name "SO-101 / STS3215 real servo dataset + fitted arm twin" --price <cents from the tree> --desc "..." --yes`. **Vato approved (13:20).** The zip is 5.2 MB (34 MB unpacked) and includes QA_REPORT.md.
