@@ -46,6 +46,11 @@ describe("replaySpans", () => {
     expect(replaySpans(S, "a", [decision("a4", 50)]).slice(1)).toEqual([{ gen: 1, start: ms(30), end: ms(50) - 1 }, { gen: 2, start: ms(50), end: ms(50) }]);
     expect(replaySpans(S, "nope")).toEqual([]);
   });
+
+  it("puts a generation with no activity of its own evenly between its neighbours", () => {
+    const quiet: AppState = { ...S, trees: [{ ...S.trees[0], generation: 3 }], variants: [...S.variants, v("a5", 3, "live")], sales: [...S.sales.filter((x) => x.variant_id !== "a3"), { id: "s7", variant_id: "a5", source: "agent", amount_cents: 900, at: T(60) }] };
+    expect(replaySpans(quiet, "a").map((x) => x.start)).toEqual([ms(0), ms(20), ms(40), ms(60)]);
+  });
 });
 
 describe("stateAsOf", () => {
@@ -66,6 +71,12 @@ describe("stateAsOf", () => {
     expect(g1.reports.filter((r) => r.tree_id === "a").map((r) => r.generation)).toEqual([0]);
     expect(g1.variants.find((x) => x.id === "a0")!.status).toBe("dead");
     expect(g1.twins.map((x) => [x.id, x.alive])).toEqual([["w0", true], ["w1", true]]);
+  });
+
+  it("never shows fewer visits than the orders already shown", () => {
+    const c = stateAsOf(S, "a", ms(30));
+    expect(c.sales.filter((x) => x.variant_id === "a3")).toHaveLength(1);
+    expect(c.exposures.find((e) => e.variant_id === "a3")!.views).toBe(5);
   });
 
   it("leaves other ideas alone and is the real state at the end", () => {

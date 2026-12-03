@@ -40,8 +40,14 @@ export function replaySpans(s: AppState, treeId: string, decisions: AgentDecisio
   };
   for (const x of s.sales) note(x.variant_id, x.at);
   for (const d of decisions) note(d.variant_id, d.at);
+  // A generation with no activity of its own sits evenly between its neighbours (after the last event if none follow).
   const starts = [ms(tree.created_at)];
-  for (let g = 1; g <= tree.generation; g++) starts.push(Math.max(starts[g - 1] + 1, Math.min(first.get(g) ?? Infinity, last + 1)));
+  for (let g = 1; g <= tree.generation; g++) {
+    let next = g, at = first.get(g);
+    while (at == null && next < tree.generation) at = first.get(++next);
+    const prev = starts[g - 1];
+    starts.push(Math.max(prev + 1, at == null ? last + 1 : prev + (at - prev) / (next - g + 1)));
+  }
   return starts.map((start, g) => ({ gen: g, start, end: g < tree.generation ? starts[g + 1] - 1 : Math.max(start, last) }));
 }
 
@@ -62,18 +68,23 @@ export function stateAsOf(s: AppState, treeId: string, t: number, decisions: Age
   const reports = s.reports.filter((r) => r.tree_id !== treeId || r.generation < g);
   const killed = new Set(reports.filter((r) => r.tree_id === treeId).flatMap((r) => r.killed));
   const frac = span.end > span.start ? Math.min(1, Math.max(0, (t - span.start) / (span.end - span.start))) : 1;
+  const sales = s.sales.filter((x) => !mine.has(x.variant_id) || (genOf.get(x.variant_id)! <= g && ms(x.at) <= t));
+  const sold = (list: AppState["sales"], id: string) => list.reduce((a, x) => a + (x.variant_id === id ? 1 : 0), 0);
   return {
     ...s,
     trees: s.trees.map((x) => (x.id === treeId ? { ...x, generation: g } : x)),
     variants: s.variants
       .filter((v) => !mine.has(v.id) || v.generation <= g)
       .map((v) => (mine.has(v.id) && (v.status === "dead" || v.status === "winner") && !killed.has(v.id) && g < spans.length - 1 ? { ...v, status: "live" as const } : v)),
-    sales: s.sales.filter((x) => !mine.has(x.variant_id) || (genOf.get(x.variant_id)! <= g && ms(x.at) <= t)),
+    sales,
     exposures: s.exposures.flatMap((e) => {
       if (!mine.has(e.variant_id)) return [e];
       const vg = genOf.get(e.variant_id)!;
       if (vg > g) return [];
-      return [vg < g ? e : { ...e, views: Math.round(e.views * frac) }];
+      if (vg < g) return [e];
+      // Visits grow with the span, and never fall behind the orders already shown.
+      const total = sold(s.sales, e.variant_id);
+      return [{ ...e, views: Math.round(e.views * Math.max(frac, total ? sold(sales, e.variant_id) / total : 0)) }];
     }),
     reports,
     twins: s.twins
