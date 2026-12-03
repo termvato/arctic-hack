@@ -25,3 +25,10 @@
 - Kirill's evolve-v2 merged: pickLive launches, 24 new variants per generation, stratified mock. Gate green.
 - His twins_alive 50→1 report traced to evolve's write-back (newborn SMC twins dropped by an id map). Fixed in 5565e52; ensemble stays at 50. Verified on :3000: 3 generations, error 0.097 → 0.145 → 0.069.
 - Claude token usage now persists to data/llm_usage.jsonl; `npx tsx scripts/usage.mts` sums it.
+
+## 12:45 Assumption tests (Vato: "what are our assumptions? test them")
+- Twin count (scripts/test-twins.mts, 12 synthetic markets, held-out error): prior only 6.2 pts; N=50 1.40, 200 1.33, 1000 1.28 (kappa 30). At kappa 300: 0.81 / 0.65 / 0.59. → N_TWINS = 200 (~10 ms per update).
+- kappa 30 caps learning: 400 views per variant teach no more than 40. Real correlation between visits is unknown; WORLD_KAPPA env overrides; estimate from repeat data later.
+- Agent buyers were circular: shown our model's budget, they bought 6/6 under budget and 0/3 over. Budget removed from the prompt (agent forms its own WTP).
+- Independent agents vs model price curve (scripts/test-agents.mts, Airbnb checklist, 10 per price): agents 90/80/40/10/0% at €3/9/19/39/79, model 18/9.5/3.9/1.1/0.2%. Same shape, level 5-10x higher. Matches the Verda swarm (~10x). LLM buyers validate the price-curve shape, not the conversion level.
+- Backtest PR #12 merged (19 real launches, Time Machine, leaks 0): world rpv rho 0.53, AUROC 0.86; prior-only rho 0.51; naive Haiku 0.49; price alone 0.11. Evidence from Time Machine does not beat the prior at n=19. Unchanged with 200 twins.

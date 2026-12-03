@@ -49,5 +49,5 @@ An agent that evolves tiny online businesses:
 - [ ] Dashboard button "Next generation" calls it (Devin)
 - [ ] /api/buyers round shown as moving agent dots + reasons (Devin)
 - [ ] /api/sim swarm panel: simulated vs real buy rate (Devin), plus a residual correction in src/world
-- [ ] /api/backtest panel (Devin) once the backtest PR merges
+- [ ] /api/backtest panel (Devin): PR #12 merged, route live; demo laptop must run `npx tsx scripts/backtest.mts` first
 - [ ] Live mode switched on for the demo laptop (`DATA_SOURCE=live`), state reset script
