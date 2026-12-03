@@ -4,6 +4,8 @@ import type { Need, Tree, Variant } from "@/contracts";
 import { layoutForest, type Branch, type Item } from "./forestLayout";
 import { fmtEur, fmtPct } from "./Label";
 import type { Visit } from "./market";
+import { motion } from "motion/react";
+import { SPRING } from "./springs";
 
 const PAD = 28;
 const GUTTER = 84; // left column for the generation labels
@@ -26,7 +28,8 @@ const CSS = `
 .branch-target:hover .branch-text { fill: ${INK}; }
 .branch-target:focus-visible .branch-hit { stroke: ${INK}; stroke-width: 1.5; }
 .forest-branch.fresh .branch-rule { stroke: var(--accent); animation: branch-blink 1.2s ease-in-out infinite; }
-@keyframes branch-grow { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
+/* Starts mostly visible: the judge's branch must never wait on an animation to be seen. */
+@keyframes branch-grow { from { opacity: 0.45; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
 @keyframes branch-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 `;
 
@@ -126,6 +129,29 @@ function BranchLabel({ b, sales, fresh, onSelect }: { b: Branch; sales: number; 
   );
 }
 
+/** A soft tinted card behind the selected branch, from its label down to its lowest node. It glides on a spring when
+ * the selection moves, and glows a little brighter while the branch is new, so the judge's idea is obvious at once. */
+function BranchBackdrop({ b, items, fresh }: { b: Branch; items: Item[]; fresh: boolean }) {
+  const xs = [b.x, ...items.map((it) => it.x)];
+  const xe = [b.x + b.w, ...items.map((it) => it.x + it.w)];
+  const ye = [b.y + b.h, ...items.map((it) => it.y + it.h)];
+  const m = 14;
+  const x = Math.min(...xs) + PAD - m, y = b.y + PAD - m;
+  const w = Math.max(...xe) - Math.min(...xs) + 2 * m, h = Math.max(...ye) - b.y + 2 * m;
+  return (
+    <motion.rect
+      initial={false}
+      animate={{ x, y, width: w, height: h, fillOpacity: fresh ? 0.11 : 0.045, strokeOpacity: fresh ? 0.35 : 0 }}
+      transition={{ ...SPRING, fillOpacity: { duration: 1.2 }, strokeOpacity: { duration: 1.2 } }}
+      rx={18}
+      fill="var(--accent)"
+      stroke="var(--accent)"
+      strokeWidth={1.5}
+      pointerEvents="none"
+    />
+  );
+}
+
 /** Buyer visits for the selected branch: each dot flies from the branch label to its variant and settles around it. */
 function Visits({ visits, items, from }: { visits: Visit[]; items: Item[]; from: { x: number; y: number } }) {
   const at = new Map<string, Item>();
@@ -222,6 +248,7 @@ export function Forest(props: {
               </text>
             </g>
           ))}
+          {focus && <BranchBackdrop b={focus} items={f.items.filter((it) => it.tree_id === focus.tree.id)} fresh={fresh.has(focus.tree.id)} />}
           {f.edges
             .filter((e) => e.status === "branch")
             .map((e) => (
