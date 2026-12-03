@@ -1,41 +1,41 @@
 # No founder should launch on gut.
 
-## Deck script: spoken over the Framer pitch site, one part per slide; the slide shows the facts, the voice tells the story (https://adaptable-office-877201.framer.app, arrow keys; about 100 s plus the live demo)
+## Deck script: spoken over the Framer pitch site, one part per slide; the slide shows the facts, the voice tells the story (https://adaptable-office-877201.framer.app, arrow keys; about 50 s plus the live demo)
 
 ```
-Right now a founder somewhere is about to spend six months building the wrong version of a good idea. We built Primordial so they don't have to guess.
+Every founder guesses what to launch. We built Primordial to end that.
 
 [click]
 
-Because one idea is never one product. It is hundreds of possible launches, and only a few of them sell.
+One idea is hundreds of possible launches. Only a few sell.
 
 [click]
 
-Today you pick one blind. Gut is a guess. An A/B test needs a finished product and traffic you don't have. And an AI says yes to everything: we measured that. No founder should launch like this.
+Today you pick blind. Gut guesses. A/B tests need traffic you don't have. AI says yes to everything.
 
 [click]
 
-So we stopped trying to pick the winner, and let the market breed it. Today we have proven that on price. Nothing in the architecture is specific to price: audience, format and wording run through the same loop. That is just more compute.
+So don't pick. Let the market breed the winner. Proven on price today. Audience, format and wording run the same loop: just more compute.
 
 [click]
 
-Here is what happens when you type an idea. Keenable goes out and reads the live market for it. That feeds a model of your buyers, calibrated on real data: 1.6 million recorded shop sessions. It predicts how each version would sell, before you build anything. Then CREEM makes it real. Every promising version becomes a product with a real checkout, in seconds, and CREEM's webhooks tell us about every order.
+Keenable reads the live market. A model of your buyers, calibrated on 1.6 million real shop sessions, predicts each version before you build it. CREEM makes it real: a live checkout for every version, in seconds.
 
 [click]
 
-We are robotics people. You never trust a simulation: you test on hardware and you fix the model. This is the same loop. Every order is a measurement, and the model corrects itself, live.
+We are robotics people. Never trust a simulation: test on hardware, fix the model. Every order corrects ours, live.
 
 [click]
 
-We were our own first customer. We had data from our robot arm and honestly no idea what it was worth. Primordial told us. It is on sale on CREEM right now.
+We were our own first customer. It priced our robot data. It is on CREEM now.
 
 [click]
 
-Does it hold on real people? On real purchase records it beat a tuned A/B test: about twenty percent more revenue from the same visitors, on all three datasets. And Keenable's Time Machine let us replay 19 real launches blind, using only what was on the web before each one.
+On real purchase records it beats a tuned A/B test, on all three datasets.
 
 [click]
 
-No founder should launch on gut. So: give me something to sell.
+No founder should launch on gut. Give me something to sell.
 
 [live demo]
 ```
