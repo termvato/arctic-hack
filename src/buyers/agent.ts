@@ -45,16 +45,26 @@ const SYSTEM = `You are a shopper deciding whether to buy one digital product ri
 Most visitors leave without buying (typical conversion is 1-5%). Buy only if this product clearly fits your situation, you'd use it this week, and the price is within your budget and feels worth it. Walking away is normal.
 Reply with JSON only: {"buy": true|false, "reason": "<one short sentence in first person>"}`;
 
+const SITUATIONS = [
+  "who clicked a link while scrolling",
+  "actively looking for exactly this kind of help",
+  "comparing a few options before deciding",
+  "curious but not sure you need it",
+  "in a hurry, with a problem to solve today",
+];
+
 export async function decide(v: Variant, persona: ReturnType<typeof samplePersona>): Promise<{ buy: boolean; reason: string }> {
-  const prompt = `Who you are: ${persona.label}. You care about: ${persona.type.cares_about.join(", ") || "value"}.
-Your budget for something like this: €${(persona.budget_cents / 100).toFixed(2)}.
+  // No budget and no cares list from our world model: the agent forms its own willingness to pay, so its decisions
+  // test our WTP assumptions instead of echoing them (12:40: with the budget shown, agents bought 6/6 under budget, 0/3 over).
+  const prompt = `Who you are: ${persona.label}, ${SITUATIONS[persona.budget_cents % SITUATIONS.length]}.
+Decide from your own sense of what this is worth to you.
 
 The product page:
 Title: ${v.title}
 Price: €${(v.price_cents / 100).toFixed(2)} (one-time)
 For: ${v.audience}
 ${v.pitch}`;
-  const out = await completeJson<{ buy?: unknown; reason?: unknown }>({ prompt, system: SYSTEM, model: "fast", maxTokens: 120, tag: "agent-buyer" });
+  const out = await completeJson<{ buy?: unknown; reason?: unknown }>({ prompt, system: SYSTEM, model: "fast", maxTokens: 400, tag: "agent-buyer" });
   return { buy: out.buy === true, reason: typeof out.reason === "string" ? out.reason.slice(0, 200) : "" };
 }
 

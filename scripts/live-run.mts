@@ -12,3 +12,4 @@ const r = await runAgentBuyers({ tree_id: tree.id, visitsPerVariant: Number(vpv 
 console.log(`agent buyers in ${((Date.now() - t0) / 1000).toFixed(1)} s:`, JSON.stringify({ ...r, decisions: undefined }));
 for (const d of r.decisions) console.log(d.buy ? "BUY " : "pass", d.variant_id, `€${d.budget_cents / 100}`, d.persona, "|", d.reason, d.paid === null ? "" : `paid=${d.paid}`);
 await closeBrowser();
+process.exit(0); // open SDK sockets otherwise keep the process alive
