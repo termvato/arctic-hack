@@ -38,18 +38,22 @@
   <h2>How it works</h2>
   <ol>
     <li><b>Simulate.</b> It writes 24 versions of your idea (different audiences, formats and prices). A model of the market, built from the live web with Keenable, predicts which would sell.</li>
-    <li><b>Pilot.</b> The best bets go on sale for real through CREEM. Buyers decide, and every sale corrects the model.</li>
+    <li><b>Pilot.</b> The best bets become CREEM products with a checkout. Buyers decide, and every sale corrects the model.</li>
     <li><b>Decide.</b> You see which version to launch, at what price, and how sure the model is.</li>
   </ol>
   <img src="dashboard.png" alt="The Primordial dashboard: the version to launch, pilot buyers and simulated markets">
   <p class="cap">The dashboard on our first case: pricing our own robot dataset. Pilot buyers here are AI agents on four different models.</p>
 
-  <h2>Does it work? Tested on real purchases</h2>
-  <img src="revenue-race.png" alt="Revenue over 2,000 real visits by launch rule">
-  <p>We replayed real products with their real conversion rates from 1.6 million shop sessions (REES46 Open CDP). With the same 2,000 visits, Primordial's launch rule earned 2.2 times the revenue of picking by gut, and 1.6 times the usual rule of dropping whatever doesn't sell in its first visits. This tests the launch rule, not the AI's first guess.</p>
+  <h2>Does it work? Tested on recorded purchases</h2>
+  <p>We tested the launch rule on recorded purchases from two real shops (REES46 Open CDP, 1.6 million sessions in one of them): 24 real products at a time, 2,000 simulated visits buying at each product's real conversion rate, 300 trials.</p>
+  <table>
+    <tr><td>Final pick is truly a top-3 product</td><td><b>Primordial's launch rule: 89%, 91% and 78%</b> on the three datasets. A/B test tuned in hindsight: 66%, 75% and 29%. No testing: 46%, 52% and 30%.</td></tr>
+    <tr><td>Revenue, % of best possible</td><td>Primordial's rule: 59, 59 and 41. Tuned A/B test: 65, 68 and 57. No testing: 27, 28 and 21.</td></tr>
+  </table>
+  <p>So a well-tuned A/B test earns somewhat more revenue, and our rule ends on the right product more often, before anything is built. The rule is a standard method (Thompson sampling). This tests the launch rule, not the AI's first guess.</p>
 
   <h2>First product: real robot data</h2>
-  <p>We had real measurements from our SO-101 robot arm and no idea what to charge. Primordial tried 15 versions from €5 to €49 over three generations; the raw data pack at €49 earned the most per visit.</p>
+  <p>We had real measurements from our SO-101 robot arm and no idea what to charge. Primordial tried 15 versions from €5 to €49 over three generations; the raw data pack at €49 earned the most per agent visit. Agents bought about equally often from €9 to €49, so the price itself is not validated.</p>
   <p><b>SO-101 Servo Trajectory Pack</b>: 140 real measured runs from Feetech STS3215 servos (168,000 samples) plus fitted simulation-twin parameters, with a quality report. €49, instant download.<br>
   <a class="buy" href="https://www.creem.io/product/prod_2nuHkdz5tRdztAtEPWomkA">Buy on CREEM, €49</a></p>
   <p>Also on sale: <a href="https://www.creem.io/product/prod_3twmXNLFim6Ve2pxmAcdTk">7-day meal-prep plan for high-school athletes</a> (€9), <a href="https://www.creem.io/product/prod_4A6m6iM1wDrPz3Qb7qws1F">pre-flight checklist for first-time drone pilots</a> (€7), <a href="https://www.creem.io/product/prod_6EtBb3Mo3HwwBZW8Du9g4">first-listing checklist for new hosts</a> (€9).</p>
