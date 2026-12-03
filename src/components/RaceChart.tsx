@@ -2,14 +2,15 @@
 // The proof, alive: revenue earned as simulated visits (at real conversion rates) are spent, one line per launch rule. The lines race from 0 to
 // 2,000 visits, hold, and run again. Numbers count with the lines. Data: src/components/raceData.ts (measured).
 import { useEffect, useState } from "react";
-import { MEASURED, RACE } from "./raceData";
+import { MEASURED, META, RACE } from "./raceData";
 
+const OURS = "thompson_pooled_sharp";
 const RULES = [
   { key: "oracle", label: "Perfect hindsight", color: "var(--ink-3)", dash: "5 6", w: 1.5 },
   { key: "random", label: "Pick 5, no testing", color: "var(--death)", dash: undefined, w: 2 },
   { key: "spend_kill", label: "Spend-based kill rule", color: "#bf5af2", dash: undefined, w: 2 },
   { key: "ab", label: "A/B test, tuned in hindsight", color: "#ff9f0a", dash: undefined, w: 2.5 },
-  { key: "thompson", label: "Primordial's launch rule", color: "var(--accent)", dash: undefined, w: 3.5 },
+  { key: OURS, label: "Primordial's launch rule", color: "var(--accent)", dash: undefined, w: 3.5 },
 ] as const;
 const RUN = 5000, HOLD = 5000;
 
@@ -41,8 +42,8 @@ export function RaceChart({ height = 300, compact = false }: { height?: number; 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-1 flex items-baseline gap-3">
-        <span className="text-4xl font-semibold tabular-nums tracking-tight">{MEASURED.thompson.top3[0]}%</span>
-        <span className="text-ink-2">of runs end on a truly top-3 product · tuned A/B test {MEASURED.ab.top3[0]}% · the A/B test earns a little more revenue · <span className="tabular-nums">{visits.toLocaleString()}</span> visits</span>
+        <span className="text-4xl font-semibold tabular-nums tracking-tight">{MEASURED[OURS].rev[0]}%</span>
+        <span className="text-ink-2">of the best possible revenue · tuned A/B test {MEASURED.ab.rev[0]}% · final pick truly top 3 in {MEASURED[OURS].top3[0]}% of runs (A/B test {MEASURED.ab.top3[0]}%) · <span className="tabular-nums">{visits.toLocaleString()}</span> visits</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }}>
         <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="var(--hairline)" />
@@ -52,14 +53,14 @@ export function RaceChart({ height = 300, compact = false }: { height?: number; 
           const pts = [[x(0), y(0)], ...arr.map((v, i) => [x(i + 1), y(v)]).filter((_, i) => i + 1 <= upto), [x(upto), y(at(arr, t))]];
           return <polyline key={r.key} points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={r.color} strokeWidth={r.w} strokeDasharray={r.dash} strokeLinecap="round" strokeLinejoin="round" />;
         })}
-        {ends.map(({ r, v }) => <circle key={r.key} cx={x(upto)} cy={y(v)} r={r.key === "thompson" ? 6 : 3.5} fill={r.color} className={r.key === "thompson" ? "glow" : ""} />)}
+        {ends.map(({ r, v }) => <circle key={r.key} cx={x(upto)} cy={y(v)} r={r.key === OURS ? 6 : 3.5} fill={r.color} className={r.key === OURS ? "glow" : ""} />)}
         {lab.map(({ r, v, yy }) => (
-          <text key={r.key} x={x(upto) + 14} y={yy + 5} fill={r.key === "oracle" ? "var(--ink-3)" : r.color} fontSize={(r.key === "thompson" ? 17 : 14) * (compact ? 1.35 : 1)} fontWeight={r.key === "thompson" ? 700 : 400}>
+          <text key={r.key} x={x(upto) + 14} y={yy + 5} fill={r.key === "oracle" ? "var(--ink-3)" : r.color} fontSize={(r.key === OURS ? 17 : 14) * (compact ? 1.35 : 1)} fontWeight={r.key === OURS ? 700 : 400}>
             <tspan className="tabular-nums">${Math.round(v)}</tspan> {compact ? r.label.split(",")[0] : r.label}
           </text>
         ))}
       </svg>
-      <div className="mt-1 text-sm text-ink-3">Simulated visits at each real product&apos;s real conversion rate · 1.6M recorded shop sessions (REES46) · 300 trials · measured</div>
+      <div className="mt-1 text-sm text-ink-3">Simulated visits at each real product&apos;s real conversion rate · 1.6M recorded shop sessions (REES46) · {META.trials.toLocaleString()} trials · measured</div>
     </div>
   );
 }
