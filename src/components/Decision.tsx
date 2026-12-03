@@ -1,6 +1,7 @@
 "use client";
 // The founder's answer, on the main screen: what to launch (and how sure we are), every buyer visit as a dot,
 // and the 200 simulated markets that real sales prune. (Lead, 3 Dec, Vato's ask.)
+import { useEffect, useMemo, useState } from "react";
 import type { AgentDecision } from "@/buyers/agent";
 import type { Twin, Variant } from "@/contracts";
 import { realRate } from "@/world/real";
@@ -63,37 +64,58 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
   );
 }
 
-/** One dot per buyer visit, oldest first: green bought, grey passed. While a round runs, waiting dots pulse. */
+/** One dot per buyer visit, oldest first: green bought, grey passed. Live: while a round runs, waiting dots flicker
+ * (an agent is reading the page); when decisions arrive they land one by one. */
 export function BuyerGrid({ decisions, running, expected }: { decisions: AgentDecision[]; running: boolean; expected: number }) {
-  const ds = decisions.filter((d) => !d.reason.startsWith("error:")).sort((a, b) => a.at.localeCompare(b.at));
-  const bought = ds.filter((d) => d.buy).length;
+  const ds = useMemo(() => decisions.filter((d) => !d.reason.startsWith("error:")).sort((a, b) => a.at.localeCompare(b.at)), [decisions]);
+  // New decisions land a few at a time (faster when many are waiting), never all at once.
+  const [shown, setShown] = useState(ds.length);
+  useEffect(() => {
+    if (shown === ds.length) return;
+    const t = setTimeout(() => setShown((x) => (x > ds.length ? ds.length : Math.min(ds.length, x + Math.max(1, Math.ceil((ds.length - x) / 25))))), 70);
+    return () => clearTimeout(t);
+  }, [ds.length, shown]);
+  const n = Math.min(shown, ds.length);
+  const visible = ds.slice(0, n);
+  const bought = visible.filter((d) => d.buy).length;
+  const waiting = running ? expected : ds.length - n;
+  const last = visible.at(-1);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-3 text-ink-2">
-        <span className="text-2xl font-semibold tabular-nums text-ink">{ds.length}</span> visits · <span className="font-medium text-sale">{bought} bought</span>
+      <div className="mb-3 flex items-baseline justify-between gap-3 text-ink-2">
+        <span><span className="text-2xl font-semibold tabular-nums text-ink">{n}</span> visits · <span className="font-medium text-sale">{bought} bought</span></span>
+        {waiting > 0 && <span className="text-sm text-ink-3">{running ? `${waiting} agents reading the page…` : "results arriving…"}</span>}
       </div>
       <div className="flex flex-wrap content-start gap-[5px] overflow-hidden">
-        {ds.map((d, i) => (
-          <span key={i} title={`${d.persona} · ${d.engine ?? "claude"}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-3 w-3 rounded-full ${d.buy ? "bg-sale" : "bg-[#3a3a40]"}`} />
+        {visible.map((d, i) => (
+          <span key={i} title={`${d.persona} · ${d.engine ?? "claude"}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-3 w-3 rounded-full ${i >= n - 12 && waiting > 0 ? "dot-land" : ""} ${d.buy ? "bg-sale shadow-[0_0_8px_var(--sale)]" : "bg-[#3a3a40]"}`} />
         ))}
-        {running && Array.from({ length: expected }, (_, i) => <span key={`w${i}`} className="h-3 w-3 animate-pulse rounded-full border border-[var(--ink-3)]" />)}
+        {Array.from({ length: waiting }, (_, i) => <span key={`w${i}`} className="dot-think h-3 w-3 rounded-full" style={{ animationDelay: `${(i * 137) % 900}ms` }} />)}
       </div>
-      {!ds.length && !running && <div className="grid flex-1 place-items-center text-ink-3">No buyers yet.</div>}
+      {last && waiting > 0 && <div className="mt-3 line-clamp-1 text-sm italic text-ink-3">{last.buy ? "bought" : "passed"}: “{last.reason}”</div>}
+      {!ds.length && !running && <div className="grid flex-1 place-items-center text-ink-3">No buyers yet. Press Send buyers.</div>}
     </div>
   );
 }
 
-/** One dot per simulated market: white still fits the real sales, red was proven wrong and removed. */
-export function MarketGrid({ twins }: { twins: Twin[] }) {
+/** One dot per guess about how this market behaves. White: its forecast still matches the real sales. Red: it missed
+ * the real sales and was dropped. Dots that were just dropped turn red one after another. */
+export function MarketGrid({ twins, generation }: { twins: Twin[]; generation: number | undefined }) {
+  const [seenGen] = useState(generation);
   const alive = twins.filter((t) => t.alive).length, dead = twins.length - alive;
-  const sorted = [...twins].sort((a, b) => Number(b.alive) - Number(a.alive));
+  const sorted = [...twins].sort((a, b) => Number(b.alive) - Number(a.alive) || (a.died_generation ?? 0) - (b.died_generation ?? 0));
+  let k = 0;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-3 text-ink-2">
-        <span className="text-2xl font-semibold tabular-nums text-ink">{alive}</span> still fit real sales{dead > 0 && <> · <span className="font-medium text-death">{dead} proven wrong</span></>}
+      <div className="mb-1 text-ink-2">
+        <span className="text-2xl font-semibold tabular-nums text-ink">{alive}</span> guesses still match real sales{dead > 0 && <> · <span className="font-medium text-death">{dead} dropped</span></>}
       </div>
+      <div className="mb-3 text-sm text-ink-3">Each dot is one guess about these buyers: how much price matters, who it suits. A guess whose sales forecast misses the real sales turns red and is dropped.</div>
       <div className="flex flex-wrap content-start gap-[4px] overflow-hidden">
-        {sorted.map((t) => <span key={t.id} title={t.alive ? "still fits the real sales" : `proven wrong in generation ${t.died_generation ?? "?"}`} className={`h-2 w-2 rounded-full ${t.alive ? "bg-ink" : "bg-death opacity-70"}`} />)}
+        {sorted.map((t) => {
+          const fresh = !t.alive && generation !== undefined && generation !== seenGen && t.died_generation === generation;
+          return <span key={t.id} title={t.alive ? "forecast still matches the real sales" : `forecast missed the real sales in generation ${t.died_generation ?? "?"}`} className={`h-2 w-2 rounded-full ${t.alive ? "bg-ink" : fresh ? "dot-out" : "bg-death opacity-70"}`} style={fresh ? { animationDelay: `${k++ * 25}ms` } : undefined} />;
+        })}
       </div>
     </div>
   );

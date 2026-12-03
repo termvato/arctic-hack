@@ -101,3 +101,12 @@ body {
   .draw { stroke-dashoffset: 0; animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .chrome { background: var(--ground); backdrop-filter: none; } }
+
+/* Pilot buyers grid: a waiting dot flickers while its agent reads the page; a decided dot lands with a pop. */
+@keyframes dot-think { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+.dot-think { animation: dot-think 0.9s ease-in-out infinite; background: var(--ink-3); }
+@keyframes dot-land { 0% { transform: scale(2.4); filter: brightness(2.2); } 100% { transform: scale(1); filter: none; } }
+.dot-land { animation: dot-land 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes dot-out { 0% { background: var(--ink); transform: scale(1.8); } 100% { background: var(--death); transform: scale(1); } }
+.dot-out { animation: dot-out 0.8s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .dot-think, .dot-land, .dot-out { animation: none; } }

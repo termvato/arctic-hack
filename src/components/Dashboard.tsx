@@ -198,10 +198,10 @@ export function Dashboard() {
             <LaunchThis pick={winner} />
           </Tile>
           <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
-            <BuyerGrid decisions={buyers.decisions} running={buyers.running} expected={live.length * 3} />
+            <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} running={buyers.running} expected={live.length * 3} />
           </Tile>
-          <Tile className="col-span-12 md:col-span-4" title="Simulated markets · domain randomisation" hint="How it learns" onOpen={() => setSheet("model")} i={0}>
-            <MarketGrid twins={view.twins} />
+          <Tile className="col-span-12 md:col-span-4" title="How the model learns · 200 guesses about this market" hint="How it learns" onOpen={() => setSheet("model")} i={0}>
+            <MarketGrid key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
           </Tile>
 
           <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
