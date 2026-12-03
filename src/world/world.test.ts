@@ -5,6 +5,10 @@ import {
   calibration,
   gapText,
   pooledLevel,
+  allocateVisits,
+  budgetsForOffer,
+  startLevel,
+  BLIND_TREE_ID,
   sampleTwins,
   N_TWINS,
   PRODUCT_TYPES,
@@ -350,4 +354,59 @@ test("hierarchical start: a new tree starts at the level earlier trees learned; 
   const miss = async (tw: Twin[]) =>
     (await worldLane.score(variants, tw, buyer_types)).reduce((a, v) => a + Math.abs(v.sim!.p_buy - predict(truth, v, buyer_types)), 0) / variants.length;
   expect(await miss(started)).toBeLessThan(0.5 * (await miss(fixed)));
+});
+
+test("offer budgets: template buyer types are centred on the typed price; digital ideas are unchanged", async () => {
+  const digital = await worldLane.build(need());
+  expect(budgetsForOffer(digital.buyer_types, need())).toBe(digital.buyer_types); // a Notion template: untouched
+  const phone: Need = { ...need("need-phone"), text: "iPhone for 200$" };
+  const base = await worldLane.build({ ...phone, text: "a phone" }); // same id = same template draw, no typed price
+  const offer = await worldLane.build(phone);
+  const centre = (bts: typeof offer.buyer_types) => Math.exp(bts.reduce((a, b) => a + b.share * Math.log(b.wtp_median_cents), 0));
+  expect(centre(offer.buyer_types) / 20000).toBeGreaterThan(0.99);
+  expect(centre(offer.buyer_types) / 20000).toBeLessThan(1.01);
+  // Ratios between buyer types, shares and spreads are kept.
+  offer.buyer_types.forEach((b, i) => {
+    expect(b.share).toBe(base.buyer_types[i].share);
+    expect(b.wtp_spread).toBe(base.buyer_types[i].wtp_spread);
+    expect(b.wtp_median_cents / offer.buyer_types[0].wtp_median_cents).toBeCloseTo(base.buyer_types[i].wtp_median_cents / base.buyer_types[0].wtp_median_cents, 2);
+  });
+  // The point: a EUR 200 phone is no longer priced out for everyone.
+  const v = { ...variant(0, 20000, "other"), title: "iPhone 11 64GB, refurbished", pitch: "Unlocked, tested battery.", audience: "budget buyers" };
+  const before = (await worldLane.score([v], base.twins, base.buyer_types))[0].sim!.p_buy;
+  const after = (await worldLane.score([v], offer.twins, offer.buyer_types))[0].sim!.p_buy;
+  expect(before).toBeLessThan(0.005);
+  expect(after).toBeGreaterThan(0.02);
+});
+
+test("blind backtest: the pooled level of our agent buyers never reaches a backtest build", () => {
+  const cloud: Twin[] = Array.from({ length: 4 }, (_, i) => ({ id: `t1-tw-${i}`, tree_id: "t1", weight: 0.25, alive: true, params: { interest_rate: 0.5, wtp_scale: 2 }, born_generation: 0, died_generation: null }));
+  const state = () => ({ twins: cloud, reports: [report("t1", 0, [["a", 0.1, 20, 8]])] });
+  expect(startLevel(need(), true, state)).not.toBeNull(); // a planted tree in live mode starts at the pooled level
+  const blind = { ...need("need-bt"), tree_id: BLIND_TREE_ID };
+  let read = false;
+  expect(startLevel(blind, true, () => ((read = true), state()))).toBeNull();
+  expect(read).toBe(false); // the stored sales are not even read
+  expect(startLevel(need(), false, state)).toBeNull(); // mock mode: fixed prior
+  expect(JSON.stringify(sampleTwins(blind, startLevel(blind, true, state)))).toBe(JSON.stringify(sampleTwins(blind)));
+});
+
+test("visit allocation follows the tested rule: visits in proportion to sharpened Thompson wins on price x buy rate", async () => {
+  const { buyer_types, twins } = await worldLane.build(need());
+  const live = [variant(0, 900), variant(1, 900), variant(2, 900), variant(3, 900)];
+  const views = (id: string, n: number) => ({ variant_id: id, source: "agent" as const, views: n });
+  const sales = (id: string, n: number) => Array.from({ length: n }, (_, i) => ({ id: `${id}-s${i}`, variant_id: id, tree_id: "tree-x", amount_cents: 900, currency: "EUR", buyer_kind: "agent", created_at: "2026-12-03T10:00:00Z" }) as unknown as Sale);
+  // No data, same price and page: about even.
+  const even = allocateVisits(live, twins, buyer_types, [], [], 16);
+  expect([...even.values()].reduce((a, b) => a + b, 0)).toBe(16);
+  expect(Math.min(...even.values())).toBeGreaterThanOrEqual(2);
+  // v-0 sold 9 of 12, the others 1 of 12: v-0 gets most of the visits, every live variant keeps at least one.
+  const ex = live.map((v) => views(v.id, 12));
+  const sl = [...sales("v-0", 9), ...sales("v-1", 1), ...sales("v-2", 1), ...sales("v-3", 1)];
+  const a = allocateVisits(live, twins, buyer_types, sl, ex, 16);
+  expect([...a.values()].reduce((x, y) => x + y, 0)).toBe(16);
+  expect(a.get("v-0")).toBe(13);
+  expect([a.get("v-1"), a.get("v-2"), a.get("v-3")]).toEqual([1, 1, 1]);
+  expect(JSON.stringify([...allocateVisits(live, twins, buyer_types, sl, ex, 16)])).toBe(JSON.stringify([...a])); // deterministic
+  expect([...allocateVisits(live, twins, buyer_types, sl, ex, 16, 0).values()].reduce((x, y) => x + y, 0)).toBe(16); // no floor = the tested rule
 });

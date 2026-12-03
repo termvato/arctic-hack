@@ -8,6 +8,7 @@ import { load, mode, update } from "@/db";
 import { availableEngines, completeJsonOn, type Engine } from "@/llm";
 import { agentCheckout } from "@/creem";
 import { payTestCheckout } from "./checkout";
+import { allocateVisits } from "@/world";
 
 export type AgentDecision = {
   at: string;
@@ -164,7 +165,12 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
   // Engines rotate across visits, so every variant is judged by several different models.
   const engines = opts.engines ?? availableEngines();
   let e = Math.floor(r() * engines.length);
-  const visits = live.flatMap((v) => Array.from({ length: opts.visitsPerVariant ?? 4 }, () => ({ v, persona: samplePersona(types, r), engine: engines[e++ % engines.length] })));
+  // Same visit budget as before (4 per live variant), split by the tested launch rule: more visits where the twin's
+  // posterior says the revenue-best variant is likely to be, at least one for every live variant. An explicit
+  // visitsPerVariant keeps the even split.
+  const twins = s.twins.filter((t) => t.tree_id === tree.id);
+  const share = opts.visitsPerVariant === undefined ? allocateVisits(live, twins, types, s.sales, s.exposures, 4 * live.length) : null;
+  const visits = live.flatMap((v) => Array.from({ length: share?.get(v.id) ?? opts.visitsPerVariant ?? 4 }, () => ({ v, persona: samplePersona(types, r), engine: engines[e++ % engines.length] })));
 
   inFlight.set(tree.id, []);
   // Decide all visits in parallel (the llm client caps concurrency).

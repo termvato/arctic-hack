@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { BuyerType, Exposure, GenerationReport, Need, Sale, Twin, Variant, WorldLane } from "@/contracts";
 import { load, mode } from "@/db";
 import { completeJson } from "@/llm";
+import { heuristicBrief } from "@/variants";
 
 export const N_TWINS = 200; // 50 -> 200 at 12:40: scripts/test-twins.mts, held-out error 1.40 -> 1.33 pts at kappa 30, 0.81 -> 0.65 at kappa 300; ~10 ms per update
 export const PRODUCT_TYPES: Variant["product_type"][] = ["guide", "template", "checklist", "dataset", "tool", "other"];
@@ -147,6 +148,21 @@ function mockBuyerTypes(need: Need): BuyerType[] {
   }));
 }
 
+/**
+ * Offers of a physical product or service with a typed price: the template budgets above are sized for a few-euro
+ * digital file, so a EUR 200 phone would be out of reach for every buyer type. Scale them so their share-weighted
+ * geometric mean sits at the typed price; the ratios between buyer types and their spreads stay as they were.
+ * Digital ideas and ideas without a typed price are returned unchanged. Used for template (mock) buyer types only:
+ * live buyer types come from the model, which is told what is sold and asked for budgets for that product.
+ */
+export function budgetsForOffer(types: BuyerType[], need: Need): BuyerType[] {
+  const { kind, anchor_cents } = heuristicBrief(need);
+  if (kind !== "offer" || !anchor_cents || !types.length) return types;
+  const total = types.reduce((a, b) => a + b.share, 0);
+  const centre = Math.exp(types.reduce((a, b) => a + b.share * Math.log(b.wtp_median_cents), 0) / total);
+  return types.map((b) => ({ ...b, wtp_median_cents: Math.max(1, Math.round((b.wtp_median_cents * anchor_cents) / centre)) }));
+}
+
 const LlmBuyers = z.object({
   buyer_types: z
     .array(
@@ -163,11 +179,11 @@ const LlmBuyers = z.object({
     .max(5),
 });
 
-const SYSTEM = `You model the market for a small digital product (a guide, template, checklist, dataset or tool sold online for a few euros).
+const SYSTEM = `You model the market for something a founder wants to sell online. It is either a small digital product (a guide, template, checklist, dataset or tool sold for a few euros) or, when the need names one, a physical product, a service or a subscription.
 Given a need, list 3 to 5 distinct buyer types who would pay for something that meets it.
 Include at least one "human" and at least one "agent" (an AI agent buying on a person's or company's behalf).
 For each: label (short), kind, share (their fraction of buyers; all shares sum to 1),
-wtp_median_cents (median willingness to pay in EUR cents for a small digital product, usually 300 to 5000),
+wtp_median_cents (median willingness to pay in EUR cents for one sale of what the need describes: usually 300 to 5000 for a small digital product; for a physical product, a service or a subscription, what such buyers really pay for it, which can be hundreds or thousands of euros. A price named in the need is the founder's asking price, not the buyers' budget),
 wtp_spread (log-normal sigma of willingness to pay, 0.2 to 1.0),
 cares_about (2 to 4 short lowercase keywords, e.g. "price", "speed", "trust", "freelancers").
 JSON shape: {"buyer_types":[{"label":"...","kind":"human","share":0.4,"wtp_median_cents":900,"wtp_spread":0.5,"cares_about":["price"]}]}`;
@@ -724,6 +740,50 @@ export function pickLive(variants: Variant[], twins: Twin[], buyer_types: BuyerT
   return chosen.map((i) => variants[i]);
 }
 
+// ---- visit allocation: thompson_pooled_sharp (docs/LAUNCH_RULE.md, scripts/policy-test-rees46.py) ----
+
+export const SHARP = 4; // posterior reshaping (Chapelle & Li 2011), the value tested in scripts/policy-test-rees46.py
+
+/**
+ * Split `total` buyer visits over the live variants the way the tested launch rule does: draw each variant's buy rate
+ * from its Beta posterior with both parameters multiplied by SHARP, score the draw by price x rate, and give each
+ * variant visits in proportion to the share of draws it wins. The posterior is the twins' prediction (which already
+ * carries the pooled level of earlier trees) plus the variant's own sales and views.
+ * Largest-remainder rounding; `floor` visits are guaranteed to every live variant (the tested rule has no floor: see
+ * docs/LAUNCH_RULE.md). Deterministic for the same inputs.
+ */
+export function allocateVisits(live: Variant[], twins: Twin[], buyer_types: BuyerType[], sales: Sale[], exposures: Exposure[], total: number, floor = 1, draws = 2000): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!live.length) return out;
+  floor = Math.min(floor, Math.floor(total / live.length));
+  const obs = observed(sales, exposures);
+  const post = live.map((v) => {
+    const o = obs.get(v.id);
+    const n = o?.views ?? 0;
+    return posterior(v, twins, buyer_types, Math.min(o?.sales ?? 0, n), n);
+  });
+  const r = rng(hash(`visits:${live.map((v, i) => `${v.id}:${post[i].a.toFixed(4)}:${post[i].b.toFixed(4)}`).join(",")}`));
+  const wins = new Array<number>(live.length).fill(0);
+  for (let s = 0; s < draws; s++) {
+    let best = 0, bestR = -Infinity;
+    for (let i = 0; i < live.length; i++) {
+      const R = live[i].price_cents * betaDraw(SHARP * post[i].a, SHARP * post[i].b, r);
+      if (R > bestR) {
+        bestR = R;
+        best = i;
+      }
+    }
+    wins[best]++;
+  }
+  const spare = total - floor * live.length;
+  const exact = wins.map((x) => (x / draws) * spare);
+  const n = exact.map((x) => floor + Math.floor(x));
+  const order = exact.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let j = 0, left = total - n.reduce((a, b) => a + b, 0); j < left; j++) n[order[j % order.length][1]]++;
+  live.forEach((v, i) => out.set(v.id, n[i]));
+  return out;
+}
+
 // ---- split-conformal band (brief §6) ----
 
 /**
@@ -746,13 +806,22 @@ export function conformalBand(
 
 // ---- lane ----
 
+/** Tree id of needs built for the blind backtest of recorded launches (src/backtest/pipeline.ts). */
+export const BLIND_TREE_ID = "backtest";
+
+/**
+ * The starting level for a new tree's twins. Hierarchical start: a new tree begins at the buy level the earlier trees'
+ * agent visits taught. Live only (mock mode stays offline and byte-identical; stored trees are never rebuilt), and never
+ * for the blind backtest: its launches are scored against recorded human sales and must not see what our agent buyers did.
+ */
+export function startLevel(need: Need, live: boolean, state: () => { twins: Twin[]; reports: GenerationReport[] }): LevelPrior | null {
+  return live && need.tree_id !== BLIND_TREE_ID ? pooledLevel(state(), need.tree_id) : null;
+}
+
 export const worldLane: WorldLane = {
   async build(need) {
-    const buyer_types = mode() === "live" ? await liveBuyerTypes(need) : mockBuyerTypes(need);
-    // Hierarchical start: a new tree begins at the buy level the earlier trees' real visits taught. Live only: mock mode
-    // stays offline and byte-identical, and stored trees are never rebuilt.
-    const level = mode() === "live" ? pooledLevel(load(), need.tree_id) : null;
-    return { buyer_types, twins: sampleTwins(need, level) };
+    const buyer_types = mode() === "live" ? await liveBuyerTypes(need) : budgetsForOffer(mockBuyerTypes(need), need);
+    return { buyer_types, twins: sampleTwins(need, startLevel(need, mode() === "live", load)) };
   },
 
   async score(variants, twins, buyer_types) {
