@@ -1,35 +1,76 @@
-# DEMO: the walkthrough (90 s pitch, one live branch)
+# DEMO: the live walkthrough (about 60 s on stage, inside the 90 s pitch)
 
-The demo laptop is the lead's laptop (`next dev` in **live** mode, `creem listen` running), driven by remote control.
-Only 3 clicks happen live: **Start**, **Send buyers**, **Next generation**. Everything else is already on screen.
+Written from the code on `main` (`src/components/Dashboard.tsx`, `Decision.tsx`, `Challenge.tsx`, `src/app/api`), not from the old walkthrough.
+The demo laptop is the lead's laptop, in **live** mode, with `creem listen` running.
 
-## Before (T-10 min)
-1. `npx tsx scripts/demo-reset.mts`: keeps only trees with real CREEM test products (backs up the state first).
-2. Start the app in live mode with `.env.local` loaded: `DATA_SOURCE=live npm run dev`. Start `creem listen --forward-to http://localhost:3000/api/creem/webhook`.
-3. Seed history: one tree with 2 or more generations of agent sales (`scratchpad seed.sh <tree>`, or press Send buyers then Next generation twice). The error chart must already show a drop.
-4. `npx tsx scripts/backtest.mts` (cached, 0.2 s) so the backtest panel is filled.
-5. Open http://localhost:3000 full screen. Zoom so the forest labels are readable from 3 m.
-6. Have a fallback idea ready in case the judge freezes: "a pre-flight checklist for first-time drone pilots".
+## How it runs now
+
+A judge says an idea. We type it and press **Plant**. That is the last button we press.
+
+1. **Plant** (`POST /api/trees`). The app reads the idea, models who would buy, writes 24 versions, and the world model picks 2 to 5 of them to put on sale as CREEM test products. The overlay narrates the steps. A measured live run took about 9 s.
+2. **Autopilot starts by itself** about 1 s after the new branch appears, in live mode only. The idea card shows "Autopilot · round 1 of up to 4 · agent buyers are shopping".
+3. **Agent buyers visit** (`POST /api/buyers`). Each product on sale gets 4 visits. The models rotate between Claude, DeepSeek, Kimi and GLM (the last three through Verda). Each buyer reads the page, decides, and says why. A buyer that decides to buy goes through the CREEM test checkout with the test card. The order counts only when CREEM's webhook arrives (`/api/creem/webhook`).
+4. **A new generation is bred** (`POST /api/trees/:id/generation`). The 200 guesses about the market that predicted the orders wrong are dropped. Clearly worse versions die. The best 2 get 2 children each, and the next shelf goes on sale. The idea card shows "evolving: losers out, winners breed".
+5. **It stops by itself.** After at least 2 rounds, it stops when the leading version is ahead in 90% of draws, or after 4 rounds at the most. The card title changes to "Launch this · autopilot finished" with a green ring.
+
+Timing: the autopilot needs at least 2 rounds of buyers and 1 generation before it can stop, so it usually runs longer than our 60 s. That is fine. We go to the challenge while it runs and come back to the card at the end. Rehearse once and write the real times into the table below.
 
 ## Script
 
-| t | On screen | Say (short) |
+| t | Point at | Say |
 |---|---|---|
-| 0:00 | Forest with the seeded trees | "Every branch is a tiny online business. They're grown by an agent, sold on CREEM, and pruned by what buyers actually do." |
-| 0:10 | Ask a judge for an idea; type it; **Start** | "Give us a product idea, one sentence." |
-| 0:12 to 0:22 | A new branch grows: 24 variants, 5 light up as live with prices (about 10 s) | "Claude reads the web through Keenable, builds a model of who would buy, writes 24 versions, and the world model picks 5 to launch. They're real CREEM products now." |
-| 0:25 | **Send buyers** | "Now buyers visit. Each one is a Claude agent with its own persona. It reads the page, decides, and if it buys, it pays through the real CREEM checkout with a test card." |
-| 0:25 to 1:00 | Dots move to the 5 cards. Purchases arrive green (about 40 s). Read one reason aloud. | While waiting: point at the seeded tree. "This one has run two generations: twins that predicted wrong died (red), and the error dropped." |
-| 1:00 | **Next generation** on the new branch | "Losers die, winners get children, and the market model updates." |
-| 1:10 | Backtest panel | "Does the model know anything? We replayed 19 real launches from July to November with Keenable Time Machine, which shows only what was on the web before each launch, so there's no hindsight. It ranks them at 0.53, against 0.11 for price alone. Zero leaked pages." |
-| 1:25 | Close | "Most simulators never meet reality. Ours gets corrected by money every generation." |
+| 0:00 | The idea box in the header | "Give us a product idea, in one sentence." |
+| 0:05 | Type the idea, press **Plant**. The overlay narrates. | "That is the last button we press. It writes 24 versions and puts the best bets on sale as CREEM test products." |
+| 0:15 | **Pilot buyers · one dot per visit** | "Each dot is one agent buyer visiting a product: green chose to buy, grey passed, and they run on four different models." |
+| 0:25 | **One buyer's reason**: the quote under the dots, or "What buyers said" under Evolution. Read it aloud. | "Every buyer says why. This one said: ..." |
+| 0:35 | **How the model learns · 200 guesses about this market**, after "evolving" shows on the idea card | "These are 200 guesses about this market, and the ones whose forecast missed the test-mode orders turn red and drop out." |
+| 0:45 | **Launch this** card (titled "Leading so far" while it runs) | "This is the answer: which version, at what price, and how sure, and it stops by itself once one version is ahead in 9 of 10 draws." |
+| 0:50 | Press **Can you beat it?** in the header. The judge picks 3 of the 12 phones and presses **Run 2,000 visits**. | "Now you try: pick the 3 phones you would launch, and we run the same 2,000 simulated visits at each phone's real conversion rate, while Primordial never sees the names." |
+| 1:00 | Read the dollar amounts on screen. Close the sheet and show the **Launch this** card. | If Primordial is ahead: "Primordial earned more without knowing a single name." If the judge is ahead: "Good instinct." Then hand back to the pitch. |
+
+On the challenge result, read the dollar amounts, not the "×" multiple.
 
 ## If something fails
-- Start takes more than 20 s: talk over it ("it's writing 24 products"). After 40 s, click the seeded tree and continue with that.
-- No purchases arrive in 40 s: show the agent reasons panel (passes are data too) and go straight to Next generation on the seeded tree.
-- App is down: the screenshots in the submission video.
+
+**Planting takes more than 20 s, or shows an error.** A model provider or Keenable is slow or down. Talk over it: "it is writing 24 versions". After 40 s, open **Evolution → All ideas**, click the seeded tree, and point at its cards instead.
+
+**One buyer model fails.** Nothing to do. A failed DeepSeek, Kimi or GLM call is retried on Claude, and a call that still fails is dropped, not counted as a pass. Without `VERDA_API_KEY` all buyers are Claude, so do not say "four different models".
+
+**Claude fails.** No buyer decisions arrive and the dots stay empty. Switch to the seeded tree. If planting fails too, switch to mock mode (below).
+
+**CREEM fails.**
+1. A product that fails to launch stays off the shelf. "On sale now" shows fewer products, or 0.
+2. A failed checkout means no order. The dot is still green, because the agent chose to buy.
+3. If `creem listen` is down, orders never arrive: green dots, but the "sold" counts do not rise. Restart `creem listen`.
+4. If CREEM is down for good, switch to mock mode.
+
+**The network is down.** Switch to mock mode:
+1. Stop the live dev server by its PID (not `pkill -f "next dev"`, which kills the shell too).
+2. Run `STATE_FILE=data/state.mock.json DATA_SOURCE=mock npm run dev`. `STATE_FILE` keeps mock trees out of the live `data/state.json`. Plain `DATA_SOURCE=mock npm run dev` also works, and `scripts/demo-reset.mts` removes the mock trees afterwards.
+3. In mock mode the header badge says MOCK. It runs offline, free and the same every time.
+4. Mock mode differs from live: the autopilot does not start by itself, so press **Run on autopilot**. There are no agent buyers, so the dots stay empty. Orders are simulated when a generation runs. The market grid and the **Launch this** card still fill.
+5. The challenge, **Results** and the race chart need no network. The backtest tile shows the offline fixture.
+6. Say it plainly: "The network is down, so this is our offline mode. No agent buyers here."
+
+**The app is down.** Play the submission video (docs/VIDEO.md).
+
+## Pre-stage checklist (T minus 10 min)
+
+1. `.env.local` has `ANTHROPIC_API_KEY`, `KEENABLE_API_KEY`, `CREEM_API_KEY` (test), `CREEM_WEBHOOK_SECRET` and `VERDA_API_KEY`. Set `DEMO_PASSWORD` if the app goes through a tunnel.
+2. `npx tsx scripts/demo-reset.mts` keeps only trees with real CREEM test products, and backs up the state first.
+3. `DATA_SOURCE=live npm run dev`. The header badge says LIVE. Note the PID.
+4. `creem listen --forward-to http://localhost:3000/api/creem/webhook`.
+5. A seeded tree that has already finished on autopilot, as the backup. It should read "Launch this · autopilot finished".
+6. `npx tsx scripts/backtest.mts` writes `data/backtest.json`. Without it the backtest tile shows the offline fixture.
+7. Open **Can you beat it?** once to check it loads. It resets each time the sheet opens.
+8. Second terminal ready with the mock command above.
+9. Browser full screen at http://localhost:3000. Zoom so the tiles read from 3 m.
+10. A fallback idea, in case the judge freezes: "a pre-flight checklist for first-time drone pilots".
+11. One full rehearsal with Vato. Write the real times into the script.
 
 ## What is real (say it plainly if asked)
-- CREEM products, checkouts, orders and webhooks: real, in CREEM **test mode** (test card, no money).
-- Buyers: Claude agents, not humans. Each has a persona drawn from the buyer types. They don't see our model's numbers.
-- Backtest outcomes: real launches (public sources), scored blind as of the launch day.
+
+1. Buyers are agent buyers on four different models, not humans. They do not see our model's numbers.
+2. CREEM products, checkouts, orders and webhooks are real, in CREEM **test mode**: test-mode orders, a test card, no money.
+3. The challenge and the launch-rule test use recorded purchases from real shops, with simulated visits at each product's real conversion rate.
+4. No real-money sales yet.
