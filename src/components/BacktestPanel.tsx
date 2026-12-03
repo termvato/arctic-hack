@@ -22,7 +22,7 @@ function Est({ ci, min, max, strong }: { ci: Ci | undefined; min: number; max: n
 }
 
 const HEADLINE = [
-  { id: "world_rpv", label: "World model + Time Machine" },
+  { id: "world_rpv", label: "Market twin + Time Machine" },
   { id: "naive", label: "One LLM guess" },
   { id: "price", label: "Price alone" },
 ];

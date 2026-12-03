@@ -42,8 +42,8 @@ export function RaceChart({ height = 300, compact = false }: { height?: number; 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-1 flex items-baseline gap-3">
-        <span className="text-4xl font-semibold tabular-nums tracking-tight">{MEASURED[OURS].rev[0]}%</span>
-        <span className="text-ink-2">of the best possible revenue · tuned A/B test {MEASURED.ab.rev[0]}% · final pick truly top 3 in {MEASURED[OURS].top3[0]}% of runs (A/B test {MEASURED.ab.top3[0]}%) · <span className="tabular-nums">{visits.toLocaleString()}</span> visits</span>
+        <span className="text-4xl font-semibold tabular-nums tracking-tight">${Math.round(RACE[OURS][n - 1]).toLocaleString("en-US")}</span>
+        <span className="text-ink-2">average revenue, cosmetics shop Oct 2019 · tuned A/B test ${Math.round(RACE.ab[n - 1]).toLocaleString("en-US")} · final pick truly top 3 in {MEASURED[OURS].top3[0]}% of runs (A/B test {MEASURED.ab.top3[0]}%) · <span className="tabular-nums">{visits.toLocaleString()}</span> visits</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }}>
         <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="var(--hairline)" />
