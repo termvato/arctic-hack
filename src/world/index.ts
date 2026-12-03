@@ -1,4 +1,4 @@
-// World model lane (Vato + lead): buyer types + a 50-twin particle ensemble that predicts p_buy and learns from real sales.
+// World model lane (Vato + lead): buyer types + a 200-twin particle ensemble that predicts p_buy and learns from real sales.
 // build: LLM (live) or seeded template (mock) buyer types, then twins drawn from priors. score/update: pure numeric, no LLM.
 // Methods: docs/research/prediction-methods.md (beta-binomial likelihood, adaptive tempered SMC with MH rejuvenation,
 // defensive prior, Beta posterior per variant, exploration-sampling launch picker, split-conformal band).
@@ -7,10 +7,10 @@ import type { BuyerType, Exposure, Need, Sale, Twin, Variant, WorldLane } from "
 import { mode } from "@/db";
 import { completeJson } from "@/llm";
 
-export const N_TWINS = 50;
+export const N_TWINS = 200; // 50 -> 200 at 12:40: scripts/test-twins.mts, held-out error 1.40 -> 1.33 pts at kappa 30, 0.81 -> 0.65 at kappa 300; ~10 ms per update
 export const PRODUCT_TYPES: Variant["product_type"][] = ["guide", "template", "checklist", "dataset", "tool", "other"];
 const ELASTICITY_REF = 1.5; // elasticity at which sigma = wtp_spread
-export const KAPPA = 30; // beta-binomial overdispersion: 1000 correlated views count like ~30 independent ones (brief §1.1)
+export const KAPPA = Number(process.env.WORLD_KAPPA ?? 30); // beta-binomial overdispersion: 1000 correlated views count like ~30 independent ones (brief §1.1)
 const DEFENSIVE_FRACTION = 0.1; // share of twins drawn from the 2x-wider prior (brief §1.3)
 const ESS_FRAC = 0.5; // tempering step target and resampling threshold, as a fraction of N
 const K_MH = 5; // MH rejuvenation sweeps per resample

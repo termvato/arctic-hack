@@ -4,7 +4,7 @@ import { emptyState } from "@/db";
 import { needsLane } from "@/needs";
 import { variantsLane } from "@/variants";
 import { createEvolve, RULES } from "@/evolve";
-import { pickLive, worldLane } from "@/world";
+import { N_TWINS, pickLive, worldLane } from "@/world";
 
 function memoryEvolve() {
   let state = emptyState();
@@ -23,7 +23,7 @@ test("createTree: need, world, 24 scored variants, 5 live", async () => {
   expect(s.variants).toHaveLength(RULES.poolSize);
   expect(s.variants.every((x) => x.sim)).toBe(true);
   expect(s.variants.filter((x) => x.status === "live")).toHaveLength(5);
-  expect(s.twins).toHaveLength(50);
+  expect(s.twins).toHaveLength(N_TWINS);
 });
 
 test("three generations: kills, winners with children, shelf <= 6, twins die, deterministic", async () => {
@@ -42,9 +42,9 @@ test("three generations: kills, winners with children, shelf <= 6, twins die, de
   expect(winners.length).toBeGreaterThan(0);
   for (const w of winners) expect(s.variants.filter((x) => x.parent_id === w.id)).toHaveLength(RULES.childrenPerWinner);
   expect(s.variants.some((x) => x.status === "dead")).toBe(true);
-  // SMC keeps the ensemble at 50: wrong twins die and are replaced by newborns, which must be stored (not dropped).
-  expect(reports.every((r) => r.twins_alive === 50)).toBe(true);
-  expect(s.twins.filter((t) => t.alive)).toHaveLength(50);
+  // SMC keeps the ensemble at N_TWINS: wrong twins die and are replaced by newborns, which must be stored (not dropped).
+  expect(reports.every((r) => r.twins_alive === N_TWINS)).toBe(true);
+  expect(s.twins.filter((t) => t.alive)).toHaveLength(N_TWINS);
   expect(s.twins.some((t) => !t.alive && t.died_generation !== null)).toBe(true);
   expect(s.twins.some((t) => t.alive && t.born_generation > 0)).toBe(true);
   expect(reports.every((r) => r.rows.length > 0)).toBe(true);

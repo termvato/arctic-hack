@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { BuyerType as BuyerTypeSchema, Twin as TwinSchema, type BuyerType, type Exposure, type Need, type Sale, type Twin, type Variant } from "@/contracts";
 import {
+  N_TWINS,
   PRODUCT_TYPES,
   conformalBand,
   hash,
@@ -55,8 +56,8 @@ test("mock build is deterministic and valid", async () => {
   a.twins.forEach((x) => TwinSchema.parse(x));
   expect(a.buyer_types.reduce((s, x) => s + x.share, 0)).toBeCloseTo(1, 9);
   expect(new Set(a.buyer_types.map((x) => x.kind))).toEqual(new Set(["human", "agent"]));
-  expect(a.twins).toHaveLength(50);
-  expect(a.twins.every((t) => t.alive && t.weight === 1 / 50)).toBe(true);
+  expect(a.twins).toHaveLength(N_TWINS);
+  expect(a.twins.every((t) => t.alive && t.weight === 1 / N_TWINS)).toBe(true);
 });
 
 test("score is monotone decreasing in price", async () => {
@@ -99,7 +100,7 @@ test.each([3, 17, 31, 44])("update learns from reality (truth = twin %i): lower 
   const up = await worldLane.update({ twins, buyer_types, variants: live, ...round1, generation: 1 });
   expect(up.error).not.toBeNull();
   const alive = up.twins.filter((t) => t.alive);
-  expect(alive).toHaveLength(50);
+  expect(alive).toHaveLength(N_TWINS);
   expect(alive.reduce((a, t) => a + t.weight, 0)).toBeCloseTo(1, 9);
   expect(up.twins.some((t) => t.died_generation === 1)).toBe(true);
   expect(alive.some((t) => t.born_generation === 1)).toBe(true);
@@ -163,9 +164,9 @@ test.each([3, 17, 31, 44])("no collapse after 1000-view data (truth = twin %i): 
     const data = reality(twins[k].params, buyer_types, live5, 7 + k + 100 * g, 1000);
     const res = updateWithStats({ twins: tw, buyer_types, variants: live5, ...data, generation: g });
     tw = res.twins;
-    expect(res.stats!.ess).toBeGreaterThan(50 / 4);
+    expect(res.stats!.ess).toBeGreaterThan(N_TWINS / 4);
     expect(res.stats!.distinct).toBeGreaterThan(25);
-    expect(tw.filter((t) => t.alive)).toHaveLength(50);
+    expect(tw.filter((t) => t.alive)).toHaveLength(N_TWINS);
     expect(tw.filter((t) => !t.alive).length).toBeLessThanOrEqual(100);
     expect(new Set(tw.map((t) => t.id)).size).toBe(tw.length);
     tw.forEach((t) => TwinSchema.parse(t));
