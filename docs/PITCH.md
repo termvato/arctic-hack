@@ -11,6 +11,9 @@
 2. **Pilot.** The best bets go on sale for real through CREEM, and buyers visit. Every sale corrects the model.
 3. **Decide.** You see, in numbers, which version to launch and at what price."
 
+**How it works, in one breath (10 s; Tech and Creativity)**
+"It's how robots learn, applied to selling. We simulate 200 different markets, that's domain randomisation, pilot for real, and every sale kills the simulated markets that predicted wrong."
+
 **Our own case (15 s)**
 "We were the first founders to use it. We had real data from our robot arm and no idea what to charge. Primordial tried 15 versions, from €5 checklists to the raw data. The raw data pack at €49 won. That's what we launched, and it's on sale on CREEM now."
 
@@ -20,8 +23,13 @@ Judge's idea → Plant → Send buyers → read one buyer's reason aloud → Nex
 **Proof it beats gut and A/B (15 s)**
 "We tested the method on 1.6 million real shop sessions. Against the usual rule, where you drop anything that doesn't sell in its first visits, it earns twice the revenue: 63% of the best possible against 32%. And 91% of the time it ends on a truly top-3 product, against 52%. On 19 real launches, replayed with Keenable's Time Machine so there's no hindsight, it ranks them at 0.53, against 0.11 for price alone."
 
+**Business (10 s)**
+"Founders pay before they build: free for one idea in simulation, €49 a month to run pilots on your own CREEM store, €2 per extra pilot run, billed through CREEM. Tools that only survey simulated people charge six figures a year and never run a pilot."
+
 **Close (5 s)**
 "Founders shouldn't launch on gut. Simulate, pilot, then decide with numbers."
+
+Each part maps to a judging criterion: see docs/RUBRIC.md.
 
 ## Do not claim
 - That we predict better than an LLM: the backtest has us at 0.53 against 0.49, a tie at n = 19.

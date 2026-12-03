@@ -64,6 +64,10 @@ a separate price sweep had 86% of robotics agents buying at €49. It is now on 
 Why data: in our tests agents bought guides they could have written themselves 13–26% of the time, measured data
 50–60%, and real robot data 86%. Agents buy what they cannot generate.
 
+## Pricing
+
+Free: one idea in simulation. €49 a month: pilots on your own CREEM store. €2 per extra pilot run. Billed through CREEM.
+
 ## What is real and what is not
 
 - CREEM products, checkouts, orders and webhooks in the engine are real, in CREEM **test mode**. The SO-101 pack above is in live mode.
