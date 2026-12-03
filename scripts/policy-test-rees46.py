@@ -6,6 +6,10 @@ Policies (what the app did, or does now):
   post_kill  5 live, kill when P(rate < half the best) > 0.9 (PR #20), refill at random
   thompson   the model decides: Thompson draws give P(revenue-best) for all 24; launch the fewest covering 90%, at most 5 (now)
   random     5 at random, never changed (no learning)
+  ab_test    a proper A/B test (explore then commit): split visits evenly over all 24 for the first AB_FRAC of the budget,
+             then put every visit on the best one seen. AB_FRAC is tuned in hindsight to the best of 10/20/30/50% (favours A/B).
+  spend_kill practitioner rule from dropshipping guides: 5 live; kill a product after 2x the visits one sale should take
+             (2 / 2.86% = 70 visits) with no sale; refill at random
   oracle     always the single best product (upper bound)
 Score: revenue per visit as % of the oracle; and whether the policy's final top product is truly in the category's top 3.
 Usage: python3 -I scripts/policy-test-rees46.py [visits_per_round] [rounds] [trials]"""
@@ -27,7 +31,8 @@ def run(policy, pool, rng):
     n = [0] * 24; k = [0] * 24; dead = set(); rev = 0.0
     live = rng.sample(range(24), 5)
     best_idx = max(range(24), key=lambda i: rate[i] * price[i])
-    for _ in range(R):
+    if policy.startswith("ab_"): live = list(range(24))
+    for _r in range(R):
         if policy == "oracle": live = [best_idx]
         if policy == "thompson":
             wins = [0] * 24
@@ -43,6 +48,15 @@ def run(policy, pool, rng):
             i = live[j % len(live)]
             n[i] += 1
             if rng.random() < rate[i]: k[i] += 1; rev += price[i]
+        if policy == "spend_kill":
+            for i in list(live):
+                if k[i] == 0 and n[i] >= 70:
+                    dead.add(i); live.remove(i)
+                    fresh = [x for x in range(24) if x not in dead and x not in live]
+                    if fresh: live.append(rng.choice(fresh))
+        if policy.startswith("ab_"):
+            frac = int(policy[3:]) / 100
+            if (_r + 1) >= frac * R: live = [max(range(24), key=lambda i: (k[i] / n[i] if n[i] else 0) * price[i])]
         if policy in ("old_kill", "post_kill"):
             mean = {i: (M0 * K0 + k[i]) / (K0 + n[i]) for i in live}
             best = max(mean.values())
@@ -59,14 +73,15 @@ def run(policy, pool, rng):
     top3 = sorted(range(24), key=lambda i: -rate[i] * price[i])[:3]
     return rev / (V * R), final in top3
 
+POLS = ["oracle", "random", "old_kill", "post_kill", "spend_kill", "ab_10", "ab_20", "ab_30", "ab_50", "thompson"]
 res = defaultdict(lambda: [0.0, 0, 0.0])
 rng = random.Random(1)
 for t in range(T):
     pool = rng.sample(bycat[rng.choice(cats)], 24)
-    for pol in ["oracle", "random", "old_kill", "post_kill", "thompson"]:
+    for pol in POLS:
         r, hit = run(pol, pool, random.Random(t * 7 + len(pol)))
         res[pol][0] += r; res[pol][1] += hit
 o = res["oracle"][0]
 print(f"{T} trials, {V} visits per round, {R} rounds; {len(cats)} real categories; products' real conversion")
-for pol in ["random", "old_kill", "post_kill", "thompson", "oracle"]:
+for pol in POLS[1:] + ["oracle"]:
     print(f"  {pol:10s} revenue {100*res[pol][0]/o:5.1f}% of oracle   final pick in true top 3: {100*res[pol][1]/T:5.1f}%")
