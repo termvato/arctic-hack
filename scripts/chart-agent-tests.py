@@ -58,4 +58,4 @@ ax.set_yticks(range(len(top))); ax.set_yticklabels([short(v["title"]) for v,_,_ 
 ax.set_xlabel("revenue per agent visit (€)"); ax.set_xlim(0,mx*1.7)
 ax.set_title("D. Primordial on our own robot data (3 generations)",loc="left",fontsize=12,color=INK,x=-0.75)
 ax.text(-0.75,-0.32,"Winner: the raw trajectory pack at €49, now live on CREEM. Model error 0.113 → 0.008.",transform=ax.transAxes,fontsize=9,color=GREY)
-fig.savefig("docs/img/agent-tests.png",dpi=130); fig.savefig("public/agent-tests.png",dpi=130)
+fig.savefig("docs/img/agent-tests.png",dpi=130)  # the app uses a dark render of the same figure

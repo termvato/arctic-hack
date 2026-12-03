@@ -111,3 +111,7 @@ Note: earlier headings in this file are about 2 h ahead of the real clock.
 - Demo app: "Results" button in the header opens the measured results (4 numbers, revenue chart, October/November table, agent-buyer chart, honest limits). Main screen has the Launch-this card, the pilot-buyers dot grid and the simulated-markets grid.
 - Public site (gh-pages) rewritten to the simulate, pilot, decide story with the revenue chart and the SO-101 buy link.
 - Multi-category store data (REES46 marketplace Oct 2019, 1.7 GB) downloaded; processing in the background.
+
+## 15:40 EET Third dataset; live dashboard
+- Launch-rule test on the **REES46 multi-category store, Oct 2019** (1.7 GB, mostly electronics, 320 categories), prior still from the cosmetics shop: Primordial 41% of the best possible revenue and a true top-3 final pick 78% of the time; no testing 21% and 30%; usual kill rule 35% and 31%. Weaker than on cosmetics (59% / 91%) because the prior comes from a different shop, but the order of the rules holds. That is 2.0x no testing and 1.2x the usual rule on revenue.
+- Dashboard made live (Vato): animated race chart drawn in the app's own style (replaces the white PNG charts), count-up numbers on the Launch-this card, buyer dots that flicker and land, twinkling market guesses, breathing live light. "Gut" renamed "launching without testing" (it means 5 random picks, never changed).

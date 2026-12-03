@@ -25,6 +25,7 @@ import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, type SimRun } from "./market";
 import { realRate } from "@/world/real";
 import { BuyerGrid, LaunchThis, MarketGrid, pickWinner } from "./Decision";
+import { RaceChart } from "./RaceChart";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -242,19 +243,19 @@ export function Dashboard() {
             </div>
           </Tile>
 
-          <Tile className="col-span-12 md:col-span-4" title="Real sales" i={2}>
-            <BigNum value={view.allSales} fmt={(n) => Math.round(n).toString()} />
-            <div className="text-ink-2">€{(view.allRevenue / 100).toFixed(0)} through the CREEM test checkout</div>
+          <Tile className="col-span-12 lg:col-span-6" title="Proof on real purchases" hint="Results" onOpen={() => setSheet("results")} i={2}>
+            <RaceChart height={210} compact />
           </Tile>
 
-          <Tile className="col-span-12 md:col-span-4" title="Agent buyers" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={3}>
+          <Tile className="col-span-12 md:col-span-6 lg:col-span-3" title="Agent buyers" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={3}>
             <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
             <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
+            <div className="truncate text-sm text-ink-3">{view.allSales} sales in total · €{(view.allRevenue / 100).toFixed(0)} through the CREEM test checkout</div>
             {real ? <div className="mt-1 truncate text-sm text-ink-3" title="Level from 1.6M real shop sessions (REES46); ranking from our agent buyers">real shoppers: about <span className="font-medium text-ink-2">{real} in 1,000</span> · level from 1.6M real sessions</div>
               : lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
           </Tile>
 
-          <Tile className="col-span-12 md:col-span-4" title={`Backtest · ${backtest?.n ?? 19} real launches`} hint="All methods" onOpen={() => setSheet("backtest")} i={4}>
+          <Tile className="col-span-12 md:col-span-6 lg:col-span-3" title={`Backtest · ${backtest?.n ?? 19} real launches`} hint="All methods" onOpen={() => setSheet("backtest")} i={4}>
             <BigNum value={bt.model?.spearman?.est ?? null} fmt={(n) => `ρ ${n.toFixed(2)}`} />
             <div className="text-ink-2">{bt.price?.spearman?.est != null ? `vs ${bt.price.spearman.est.toFixed(2)} for price alone · ${bt.leaks ?? 0} leaked pages` : "rank vs real outcomes"}</div>
           </Tile>
@@ -297,13 +298,10 @@ export function Dashboard() {
           <div className="mx-auto max-w-5xl">
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Impact on real purchase data (REES46, 1.6M sessions) · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart, see docs/DECISIONS.md 14:30 */}
-            <img src="/revenue-race.png" alt="Revenue over 2,000 real visits by launch rule" className="mb-8 w-full rounded-xl bg-white" />
+            <div className="mb-8 rounded-2xl border border-hairline p-5"><RaceChart height={360} /></div>
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · 3 Dec · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/chart-agent-tests.py */}
-            <img src="/agent-tests.png" alt="Price sweeps, what agents buy, and the SO-101 tree" className="mb-8 w-full rounded-xl bg-white" />
-            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Launch rules on real purchase data (REES46, 1.6M sessions) · measured</div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/policy-test-rees46.py */}
-            <img src="/policy-rees46.png" alt="Launch rules tested on real purchase data" className="mb-8 w-full rounded-xl bg-white" />
+            <img src="/agent-tests.png" alt="Price sweeps, what agents buy, and the SO-101 tree" className="mb-8 w-full rounded-2xl border border-hairline" />
           </div>
           <div className="mx-auto max-w-3xl">
             <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
@@ -318,8 +316,8 @@ export function Dashboard() {
           <div className="mx-auto max-w-5xl">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {[
-                ["2.2×", "revenue vs going on gut", "same 2,000 real visits, real products (REES46, 1.6M sessions)"],
-                ["91%", "final pick is a true top-3 product", "November data, with the prior fitted on October; gut gets 52%"],
+                ["2.2×", "revenue vs launching without testing", "same 2,000 real visits, real products (REES46, 1.6M sessions)"],
+                ["91%", "final pick is a true top-3 product", "November data, with the prior fitted on October; no testing gets 52%"],
                 ["ρ 0.53", "ranks 19 real launches", "blind, via Keenable Time Machine; price alone 0.11; 0 leaked pages"],
                 ["€49", "price chosen for our robot data", "15 versions over 3 generations; 86% of robotics agents bought at €49"],
               ].map(([big, what, how]) => (
@@ -332,18 +330,18 @@ export function Dashboard() {
             </div>
             <div className="mb-2 mt-8 text-sm font-medium tracking-wide text-ink-2">Impact on real purchase data · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
-            <img src="/revenue-race.png" alt="Revenue over 2,000 real visits by launch rule" className="mb-3 w-full rounded-xl bg-white" />
+            <div className="mb-3 rounded-2xl border border-hairline p-5"><RaceChart height={360} /></div>
             <table className="mb-8 w-full text-left text-sm">
-              <thead className="text-ink-3"><tr><th className="py-2 font-medium">Rule (100 visits a round, 20 rounds, 300 trials)</th><th className="font-medium">October: revenue, % of best possible</th><th className="font-medium">November (not seen before)</th><th className="font-medium">Final pick truly top 3 (Oct / Nov)</th></tr></thead>
+              <thead className="text-ink-3"><tr><th className="py-2 font-medium">Rule (100 visits a round, 20 rounds, 300 trials)</th><th className="font-medium">October: revenue, % of best possible</th><th className="font-medium">November (not seen before)</th><th className="font-medium">Electronics store (different shop)</th><th className="font-medium">Final pick truly top 3 (Oct / Nov / electronics)</th></tr></thead>
               <tbody className="tabular-nums">
-                {[["Gut: pick 5 and keep them", "27%", "28%", "46% / 52%"], ["Usual rule: drop at 0 sales in 3 visits", "37%", "37%", "58% / 56%"], ["Primordial: the model decides", "59%", "59%", "89% / 91%"]].map((r) => (
-                  <tr key={r[0]} className="border-t border-hairline"><td className={`py-2 ${r[0].startsWith("Primordial") ? "font-semibold text-ink" : "text-ink-2"}`}>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td></tr>
+                {[["Pick 5, no testing", "27%", "28%", "21%", "46% / 52% / 30%"], ["Usual rule: drop at 0 sales in 3 visits", "37%", "37%", "35%", "58% / 56% / 31%"], ["Primordial: the model decides", "59%", "59%", "41%", "89% / 91% / 78%"]].map((r) => (
+                  <tr key={r[0]} className="border-t border-hairline"><td className={`py-2 ${r[0].startsWith("Primordial") ? "font-semibold text-ink" : "text-ink-2"}`}>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td></tr>
                 ))}
               </tbody>
             </table>
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
-            <img src="/agent-tests.png" alt="Agent-buyer tests" className="mb-8 w-full rounded-xl bg-white" />
+            <img src="/agent-tests.png" alt="Agent-buyer tests" className="mb-8 w-full rounded-2xl border border-hairline" />
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Honest limits</div>
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
               <li>The real-data test checks the launch and kill rule. It does not check the AI&apos;s first guess: the shop&apos;s products have no descriptions to score.</li>

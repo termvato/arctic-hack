@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { AgentDecision } from "@/buyers/agent";
 import type { Twin, Variant } from "@/contracts";
 import { realRate } from "@/world/real";
-import { fmtEur } from "./Label";
+import { useCountUp } from "./useCountUp";
 
 // Small seeded generator: the same data always shows the same confidence.
 function rng(seed: number) {
@@ -26,6 +26,7 @@ function gamma(a: number, r: () => number): number {
     if (Math.log(r() || 1e-9) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
   }
 }
+const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const beta = (a: number, b: number, r: () => number) => { const x = gamma(a, r); return x / (x + gamma(b, r)); };
 
 export type Pick = { v: Variant; n: number; k: number; perVisit: number; sure: number; real: number };
@@ -48,17 +49,20 @@ export function pickWinner(variants: Variant[], salesBy: Map<string, number>, vi
 }
 
 export function LaunchThis({ pick }: { pick: Pick | null }) {
+  const sure = useCountUp(pick ? pick.sure * 100 : null);
+  const price = useCountUp(pick ? pick.v.price_cents / 100 : null);
+  const perVisit = useCountUp(pick ? pick.perVisit / 100 : null);
   if (!pick) return <div className="grid flex-1 place-items-center text-center text-ink-3">Send buyers to see which version to launch.</div>;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="line-clamp-2 text-xl font-semibold leading-snug" title={pick.v.title}>{pick.v.title}</div>
       <div className="mt-3 flex items-baseline gap-3">
-        <span className="text-5xl font-semibold tabular-nums tracking-tight">{fmtEur(pick.v.price_cents)}</span>
+        <span className="text-5xl font-semibold tabular-nums tracking-tight">€{Math.round(price ?? 0)}</span>
         <span className="text-ink-2">{pick.k} of {pick.n} agent buyers bought</span>
       </div>
       <div className="mt-3 text-sm text-ink-2">
-        <span className="font-medium text-ink">{Math.round(pick.sure * 100)}% sure</span> it earns the most per visit
-        <span className="text-ink-3"> · about €{(pick.perVisit / 100).toFixed(2)} per agent visit · real shoppers: about {Math.round(pick.real * 1000)} in 1,000</span>
+        <span className="font-medium text-ink">{Math.round(sure ?? 0)}% sure</span> it earns the most per visit
+        <span className="text-ink-3"> · about €{(perVisit ?? 0).toFixed(2)} per agent visit · real shoppers: about {Math.round(pick.real * 1000)} in 1,000</span>
       </div>
     </div>
   );
@@ -88,7 +92,7 @@ export function BuyerGrid({ decisions, running, expected }: { decisions: AgentDe
       </div>
       <div className="flex flex-wrap content-start gap-[5px] overflow-hidden">
         {visible.map((d, i) => (
-          <span key={i} title={`${d.persona} · ${d.engine ?? "claude"}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-3 w-3 rounded-full ${i >= n - 12 && waiting > 0 ? "dot-land" : ""} ${d.buy ? "bg-sale shadow-[0_0_8px_var(--sale)]" : "bg-[#3a3a40]"}`} />
+          <span key={i} title={`${d.persona} · ${d.engine ?? "claude"}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-3 w-3 rounded-full ${i >= n - 12 && waiting > 0 ? "dot-land" : ""} ${d.buy ? `bg-sale shadow-[0_0_8px_var(--sale)] ${i % 3 === 0 ? "twinkle" : ""}` : "bg-[#3a3a40]"}`} style={d.buy ? { animationDelay: `${(i * 613) % 5500}ms` } : undefined} />
         ))}
         {Array.from({ length: waiting }, (_, i) => <span key={`w${i}`} className="dot-think h-3 w-3 rounded-full" style={{ animationDelay: `${(i * 137) % 900}ms` }} />)}
       </div>
@@ -114,7 +118,7 @@ export function MarketGrid({ twins, generation }: { twins: Twin[]; generation: n
       <div className="flex flex-wrap content-start gap-[4px] overflow-hidden">
         {sorted.map((t) => {
           const fresh = !t.alive && generation !== undefined && generation !== seenGen && t.died_generation === generation;
-          return <span key={t.id} title={t.alive ? "forecast still matches the real sales" : `forecast missed the real sales in generation ${t.died_generation ?? "?"}`} className={`h-2 w-2 rounded-full ${t.alive ? "bg-ink" : fresh ? "dot-out" : "bg-death opacity-70"}`} style={fresh ? { animationDelay: `${k++ * 25}ms` } : undefined} />;
+          return <span key={t.id} title={t.alive ? "forecast still matches the real sales" : `forecast missed the real sales in generation ${t.died_generation ?? "?"}`} className={`h-2 w-2 rounded-full ${t.alive ? `bg-ink ${hash(t.id) % 4 === 0 ? "twinkle" : ""}` : fresh ? "dot-out" : "bg-death opacity-70"}`} style={fresh ? { animationDelay: `${k++ * 25}ms` } : t.alive ? { animationDelay: `${hash(t.id) % 5500}ms` } : undefined} />;
         })}
       </div>
     </div>
