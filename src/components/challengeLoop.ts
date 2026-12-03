@@ -227,7 +227,7 @@ export function playRound(run: Run): Run {
   if (r >= DROP_FROM_ROUND && r < ROUNDS) {
     const lead = q.indexOf(Math.max(...q));
     q.forEach((x, i) => { if (open[i] && i !== lead && x < DROP_BELOW) { dropped[i] = r; droppedNow.push(i); } });
-    if (droppedNow.length) q = q.map((x, i) => (dropped[i] ? 0 : x));
+    if (droppedNow.length) q = chanceBest(price, posteriors(run.prior, n, k), dropped.map((d) => d === 0), rand);
   }
   const snap: Snap = { w, n, k, q, dropped, prim: s.prim + buys.reduce((a, b, i) => a + b * price[i], 0), you: s.you + youBuys * price[run.pick], best: s.best + bestBuys * price[run.bestIdx] };
   return { ...run, snaps: [...run.snaps, snap], rounds: [...run.rounds, { r, visitors, visits, buys, predicted, actual, youBuys, bestBuys, droppedNow }] };
