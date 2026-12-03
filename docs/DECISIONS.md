@@ -71,3 +71,24 @@
   - Conclusion: agents buy what they cannot generate (measured data, calibrated APIs), not LLM-written text.
 - For agent buyers, LLM buyers are the target population, so here they are not a stand-in.
 - Cloudflare quick tunnel failed 3 times (429, then timeouts on api.trycloudflare.com). Stopped retrying. Gate (src/proxy.ts + data/demo-password.txt) is ready for any tunnel.
+
+## 13:30 EET (real clock) Merges, live store, checkout-cap bug, SO-101 as first use case
+Note: earlier headings in this file are about 2 h ahead of the real clock.
+- **Merged Kirill's PRs #17–#21** (UI asks, demo polish, product content, posterior kill rule, dark redesign). Main dc8a30d, 72 tests, then 73.
+- **Price test with our own panel** (scripts/price-test.mts, 4 engines, about 23 visits per price):
+  - Meal plan: 78% at €3, 61% at €15. Flat, so the panel gives no price signal here.
+  - Drone checklist: 35% at €3 down to 4% at €15. Revenue per visit peaks at €7.
+  - First-listing checklist: peaks at €9.
+  - SO-101 dataset (robotics agents): 86% at €9, €19 and €49; 70% at €29 and €79.
+- **Published live on CREEM (real money):** meal plan €9, drone checklist €7, first-listing checklist €9. Links in README. The meal plan is priced below the panel's €15 because real shoppers react to price far more than AI buyers do.
+- **Real-shopper scale on the dashboard** (src/world/real.ts): agent buy rate rescaled to the 2.86% real-session level from REES46. Level is measured on people; ranking is the agents'. The ranking transfer is an untested assumption.
+- **Bug found: paid sales were capped at 12 per buyer round** (`maxCheckouts ?? 12` in src/buyers/agent.ts).
+  - At 8 visits per product (40 a round) agents wanted 18–26 buys, so recorded sales were censored at exactly 12.
+  - The wedding tree recorded 12/40 in all three generations. Its "error down 69%" is partly the model learning the cap. **Do not show that number.**
+  - The 3-visit demo flow (15 a round) rarely reaches 12, so live demos were mostly unaffected.
+  - Fix: no default cap (commit after d70483a). Trees seeded under the cap get removed at demo reset.
+- **Hero headline is fragile:** percent change from a small base showed "↑413%" for 0.034 → 0.173. To be replaced by "predicted X sales, got Y".
+- **Observation:** on the drone tree, generation 1 children sold at 45% of visits (18 of 40 decided to buy) against 16% in generation 0, while the model predicted 13%. The model learns market-level parameters and gives children no credit for their parents' success. Open problem.
+- **SO-101 dataset is the first use case (Vato, 13:20):** "price idk, use our own tool". Planted as tree-eb5c3e8275; the winning price and packaging go live on CREEM. Vato gave permission to publish.
+  - Package improved: QA_REPORT.md (140 of 140 files pass; 168,000 samples at 5 ms), load example, and one written-up quirk (34 files with supply-voltage readings up to 19.7 V on a 12 V supply; cause not verified).
+- **Not doing:** scraping open robot data for resale (licences, time).
