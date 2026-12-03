@@ -94,6 +94,15 @@ describe("crowdVsPilot", () => {
     expect(r.agree).toBe(true);
     expect(r.personas).toBe(2);
   });
+  it("ranks and totals only the versions agent buyers visited", () => {
+    const s3 = sim(2, 10);
+    s3.per_variant.push({ variant_id: "c", views: 20, buys: 20, reasons: [] } as SimRun["per_variant"][number]);
+    const r = crowdVsPilot(s3, [...vs, v("c", 9900)], m([["a", 2], ["b", 10]]), m([["a", 20], ["b", 20]]))!;
+    expect(r.crowdLeader?.id).toBe("b");
+    expect(r.agree).toBe(true);
+    expect(r.crowd).toEqual({ views: 40, buys: 12 });
+    expect(r.pilot!.n).toBe(40);
+  });
   it("is undecided before agent buyers visited", () => {
     expect(crowdVsPilot(sim(2, 10), vs, m([]), m([]))!.agree).toBeNull();
     expect(crowdVsPilot(null, vs, m([]), m([]))).toBeNull();

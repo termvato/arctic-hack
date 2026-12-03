@@ -186,19 +186,21 @@ export function crowdVsPilot(sim: SimRun | null | undefined, variants: Variant[]
   });
   const lead = (xs: CrowdRow[], f: (r: CrowdRow) => number) => (xs.length ? xs.reduce((a, b) => (f(b) > f(a) ? b : a)).v : null);
   const piloted = rows.filter((r) => r.pilot && r.pilot.n >= 3);
-  const crowdLeader = lead(rows, (r) => r.v.price_cents * r.crowd.rate);
+  // Leaders and totals compare the same versions: the ones agent buyers visited.
+  const crowdLeader = lead(piloted.length ? piloted : rows, (r) => r.v.price_cents * r.crowd.rate);
   const pilotLeader = lead(piloted, (r) => r.v.price_cents * r.pilot!.rate);
-  const pn = rows.reduce((a, r) => a + (r.pilot?.n ?? 0), 0), pk = rows.reduce((a, r) => a + (r.pilot?.k ?? 0), 0);
-  const crowdOnPiloted = lead(piloted, (r) => r.v.price_cents * r.crowd.rate);
+  const visited = rows.filter((r) => r.pilot);
+  const both = visited.length ? visited : rows;
+  const pn = visited.reduce((a, r) => a + r.pilot!.n, 0), pk = visited.reduce((a, r) => a + r.pilot!.k, 0);
   return {
     personas: new Set(sim.per_persona.map((p) => p.persona_id)).size,
     generation: sim.generation,
     rows,
-    crowd: { views: rows.reduce((a, r) => a + r.crowd.views, 0), buys: rows.reduce((a, r) => a + r.crowd.buys, 0) },
+    crowd: { views: both.reduce((a, r) => a + r.crowd.views, 0), buys: both.reduce((a, r) => a + r.crowd.buys, 0) },
     pilot: pn ? wilson(pk, pn) : null,
     crowdLeader,
     pilotLeader,
-    agree: piloted.length ? crowdOnPiloted?.id === pilotLeader?.id && !rows.some((r) => r.disagree) : null,
+    agree: piloted.length ? crowdLeader?.id === pilotLeader?.id && !rows.some((r) => r.disagree) : null,
   };
 }
 
