@@ -132,12 +132,19 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
   const visits = live.flatMap((v) => Array.from({ length: opts.visitsPerVariant ?? 4 }, () => ({ v, persona: samplePersona(types, r), engine: engines[e++ % engines.length] })));
 
   // Decide all visits in parallel (the llm client caps concurrency).
-  const decided = await Promise.all(
+  // A failed model call is not a visit: retry once on Claude, then drop it. Counting it as a "pass" (as before
+  // 3 Dec 14:00) lowered buy rates and showed "error: SyntaxError..." as a buyer quote.
+  const tried = await Promise.all(
     visits.map(async ({ v, persona, engine }) => {
-      const d = await decide(v, persona, engine).catch((err) => ({ buy: false, reason: `error: ${String(err).slice(0, 80)}` }));
-      return { v, persona, engine, ...d };
+      for (const eng of engine === "claude" ? ["claude" as Engine] : [engine, "claude" as Engine]) {
+        try {
+          return { v, persona, engine: eng, ...(await decide(v, persona, eng)) };
+        } catch {}
+      }
+      return null;
     }),
   );
+  const decided = tried.filter((d): d is NonNullable<typeof d> => d !== null);
 
   // Every visit is a real agent view.
   update((st) => {
