@@ -94,7 +94,7 @@ export function Dashboard() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[auto_minmax(0,1fr)_240px]">
+    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[auto_minmax(0,1fr)_270px]">
       <header className="flex flex-wrap items-center gap-6 border-b border-hairline px-8 py-4 lg:col-span-2 lg:flex-nowrap">
         <h1 className="text-2xl font-semibold tracking-tight">Primordial</h1>
         <FounderInput onToast={toast} onStarted={() => setPicked(null)} />
@@ -173,10 +173,10 @@ export function Dashboard() {
         </div>
       </aside>
 
-      <section className="grid min-h-0 grid-cols-1 gap-10 border-t border-hairline px-8 py-5 lg:col-span-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
+      <section className="grid min-h-0 grid-cols-1 gap-10 border-t border-hairline px-8 py-5 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <ErrorChart reports={view.reports} twinsTotal={view.twins.length} />
         <TwinStrip twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
-        <BacktestPanel treeId={treeId} />
+        <BacktestPanel />
       </section>
 
       <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2">

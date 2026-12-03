@@ -53,6 +53,9 @@ body {
 @keyframes visit-move { from { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.6); } 20% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes visit-pop { 0% { fill: var(--sale); stroke: var(--sale); r: 9px; } 100% { fill: var(--sale); stroke: var(--sale); } }
 
+.twin-die { animation: twin-die 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes twin-die { 0% { transform: scale(2.2); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
+
 .row-in { animation: row-in 400ms ease both; }
 .toast { animation: row-in 250ms ease both; }
 @keyframes row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
