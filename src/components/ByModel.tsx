@@ -13,30 +13,32 @@ export const MODELS: { engine: Engine; label: string }[] = [
   { engine: "kimi", label: "Kimi" },
   { engine: "glm", label: "GLM" },
 ];
-/** A model needs this many visits before its best price counts in the headline. */
+/** A model needs this many visits on a version before it is compared with another model on that version. */
 export const MIN_COMPARE = 5;
 /** A grid cell with fewer visits is greyed out. */
-export const MIN_CELL = 3;
+export const MIN_CELL = 5;
+/** The grid shows this many of the most-visited versions. */
+export const MAX_VERSIONS = 5;
 
 export type Best = { variant: Variant; n: number; k: number; perVisit: number };
 export type ModelRow = { engine: Engine; label: string; visits: number; bought: number; rate: number | null; perVisit: number | null; best: Best | null };
-export type Band = { lo: number; hi: number; label: string };
 export type Cell = { n: number; k: number; rate: number | null; few: boolean };
-export type ByModelData = { models: ModelRow[]; bands: Band[]; cells: Cell[][]; headline: string };
+export type PricePoint = { price_cents: number; n: number; k: number; rate: number };
+export type SameListing = { title: string; prices: PricePoint[] };
+export type ByModelData = { models: ModelRow[]; versions: Variant[]; cells: Cell[][]; sameListing: SameListing[]; headline: string };
 
-/** Up to 6 prices each get a column; more are split into 5 bands of neighbouring prices. */
-export function priceBands(prices: number[]): Band[] {
-  const ps = [...new Set(prices)].sort((a, b) => a - b);
-  const groups = ps.length <= 6 ? ps.map((p) => [p]) : Array.from({ length: 5 }, (_, i) => ps.slice(Math.round((i * ps.length) / 5), Math.round(((i + 1) * ps.length) / 5)));
-  return groups.map((g) => ({ lo: g[0], hi: g.at(-1)!, label: g.length === 1 ? fmtEur(g[0]) : `${fmtEur(g[0])}–${fmtEur(g.at(-1)!)}` }));
-}
+type Row = { engine: Engine; v: Variant; buy: boolean };
 
-/** Per-model visits, buys, buy rate, revenue per visit (price of what it chose to buy, per visit) and its best-earning
- * version; a price-by-model grid; and a headline on whether models with enough visits pick the same price. */
+const cell = (rs: Row[]): Cell => {
+  const k = rs.filter((r) => r.buy).length;
+  return { n: rs.length, k, rate: rs.length ? k / rs.length : null, few: rs.length < MIN_CELL };
+};
+
+/** Per-model visits, buys, buy rate, revenue per visit and best-earning version; a model x version grid over the most-visited
+ * versions; listings tested at more than one price (pooled over models); and a headline comparing models on one version. */
 export function byModel(decisions: AgentDecision[], variants: Variant[]): ByModelData {
   const byId = new Map(variants.map((v) => [v.id, v]));
-  const rows = decisions.filter((d) => !d.reason.startsWith("error:") && byId.has(d.variant_id)).map((d) => ({ engine: d.engine ?? "claude", v: byId.get(d.variant_id)!, buy: d.buy }));
-  const bands = priceBands(rows.map((r) => r.v.price_cents));
+  const rows: Row[] = decisions.filter((d) => !d.reason.startsWith("error:") && byId.has(d.variant_id)).map((d) => ({ engine: d.engine ?? "claude", v: byId.get(d.variant_id)!, buy: d.buy }));
   const models = MODELS.map(({ engine, label }): ModelRow => {
     const mine = rows.filter((r) => r.engine === engine);
     const bought = mine.filter((r) => r.buy).length;
@@ -52,24 +54,51 @@ export function byModel(decisions: AgentDecision[], variants: Variant[]): ByMode
     const best = [...per.values()].filter((b) => b.k > 0).sort((a, b) => b.perVisit - a.perVisit || b.n - a.n || a.variant.price_cents - b.variant.price_cents)[0] ?? null;
     return { engine, label, visits: mine.length, bought, rate: mine.length ? bought / mine.length : null, perVisit: mine.length ? cents / mine.length : null, best };
   });
-  const cells = MODELS.map(({ engine }) =>
-    bands.map((b) => {
-      const inBand = rows.filter((r) => r.engine === engine && r.v.price_cents >= b.lo && r.v.price_cents <= b.hi);
-      const k = inBand.filter((r) => r.buy).length;
-      return { n: inBand.length, k, rate: inBand.length ? k / inBand.length : null, few: inBand.length < MIN_CELL };
-    }),
-  );
-  return { models, bands, cells, headline: headline(models) };
+  const visits = new Map<string, number>();
+  for (const r of rows) visits.set(r.v.id, (visits.get(r.v.id) ?? 0) + 1);
+  const versions = [...visits].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, MAX_VERSIONS).map(([id]) => byId.get(id)!).sort((a, b) => a.price_cents - b.price_cents || a.id.localeCompare(b.id));
+  const cells = MODELS.map(({ engine }) => versions.map((v) => cell(rows.filter((r) => r.engine === engine && r.v.id === v.id))));
+  return { models, versions, cells, sameListing: sameListing(rows), headline: headline(rows) };
 }
 
-function headline(models: ModelRow[]): string {
-  const ready = models.filter((m) => m.visits >= MIN_COMPARE && m.best);
-  if (ready.length < 2) return `Not enough visits to compare models yet (${MIN_COMPARE} per model)`;
-  const byPrice = [...ready].sort((a, b) => b.best!.variant.price_cents - a.best!.variant.price_cents || b.visits - a.visits);
-  const hi = byPrice[0], lo = byPrice.at(-1)!;
-  if (hi.best!.variant.price_cents !== lo.best!.variant.price_cents) return `Models disagree: ${hi.label} buys at ${fmtEur(hi.best!.variant.price_cents)}, ${lo.label} stops at ${fmtEur(lo.best!.variant.price_cents)}`;
-  const same = ready.every((m) => m.best!.variant.id === hi.best!.variant.id);
-  return `Models agree so far on ${same ? `“${hi.best!.variant.title}” at ` : ""}${fmtEur(hi.best!.variant.price_cents)}`;
+/** Listings whose exact title was tested at two or more prices: the only rows here that read as a price curve. */
+function sameListing(rows: Row[]): SameListing[] {
+  const byTitle = new Map<string, Map<number, Row[]>>();
+  for (const r of rows) {
+    const t = byTitle.get(r.v.title) ?? new Map<number, Row[]>();
+    t.set(r.v.price_cents, [...(t.get(r.v.price_cents) ?? []), r]);
+    byTitle.set(r.v.title, t);
+  }
+  return [...byTitle]
+    .filter(([, ps]) => ps.size >= 2)
+    .map(([title, ps]) => ({ title, prices: [...ps].sort((a, b) => a[0] - b[0]).map(([price_cents, rs]) => { const k = rs.filter((r) => r.buy).length; return { price_cents, n: rs.length, k, rate: k / rs.length }; }) }))
+    .sort((a, b) => b.prices.reduce((s, p) => s + p.n, 0) - a.prices.reduce((s, p) => s + p.n, 0) || a.title.localeCompare(b.title));
+}
+
+/** Compares models only on one version that at least two models visited 5+ times each. A model "buys" a version when it
+ * bought on most of its visits; models disagree when one buys and another passes on the same version. */
+function headline(rows: Row[]): string {
+  const pairs = new Map<string, { v: Variant; ms: { label: string; n: number; k: number }[] }>();
+  for (const { engine, label } of MODELS) {
+    const mine = new Map<string, Row[]>();
+    for (const r of rows) if (r.engine === engine) mine.set(r.v.id, [...(mine.get(r.v.id) ?? []), r]);
+    for (const [id, rs] of mine) {
+      if (rs.length < MIN_COMPARE) continue;
+      const p = pairs.get(id) ?? { v: rs[0].v, ms: [] };
+      p.ms.push({ label, n: rs.length, k: rs.filter((r) => r.buy).length });
+      pairs.set(id, p);
+    }
+  }
+  const paired = [...pairs.values()].filter((p) => p.ms.length >= 2).map((p) => ({ ...p, n: p.ms.reduce((s, m) => s + m.n, 0), ms: [...p.ms].sort((a, b) => b.k / b.n - a.k / a.n) }));
+  if (!paired.length) return "Not enough paired visits to compare models yet";
+  const split = paired.filter((p) => p.ms[0].k * 2 > p.ms[0].n && p.ms.at(-1)!.k * 2 <= p.ms.at(-1)!.n).sort((a, b) => b.n - a.n)[0];
+  const at = (v: Variant) => `“${v.title}” at ${fmtEur(v.price_cents)}`;
+  if (split) {
+    const hi = split.ms[0], lo = split.ms.at(-1)!;
+    return `Models disagree on ${at(split.v)}: ${hi.label} bought ${hi.k} of ${hi.n}, ${lo.label} ${lo.k} of ${lo.n}`;
+  }
+  const top = [...paired].sort((a, b) => b.n - a.n)[0];
+  return `Models agree so far on ${at(top.v)}`;
 }
 
 export function ByModel({ decisions, variants }: { decisions: AgentDecision[]; variants: Variant[] }) {
@@ -112,16 +141,21 @@ export function ByModel({ decisions, variants }: { decisions: AgentDecision[]; v
           </tbody>
         </table>
         <div className="min-w-0">
-          <div className="mb-1 text-xs text-ink-3">Buy rate by price · visits in brackets · greener = higher</div>
-          <div className="grid gap-[3px] text-xs tabular-nums" style={{ gridTemplateColumns: `4.5rem repeat(${data.bands.length}, minmax(0, 1fr))` }}>
+          <div className="mb-1 text-xs text-ink-3">Buy rate by version · visits in brackets · greener = higher</div>
+          <div className="grid gap-[3px] text-xs tabular-nums" style={{ gridTemplateColumns: `4.5rem repeat(${data.versions.length}, minmax(0, 1fr))` }}>
             <span />
-            {data.bands.map((b) => <span key={b.label} className="truncate pb-0.5 text-center text-ink-3">{b.label}</span>)}
+            {data.versions.map((v) => (
+              <span key={v.id} className="min-w-0 pb-0.5 text-center leading-tight text-ink-3" title={v.title}>
+                <span className="block truncate">{v.title}</span>
+                <span className="font-medium text-ink-2">{fmtEur(v.price_cents)}</span>
+              </span>
+            ))}
             {data.models.map((m, i) => [
               <span key={m.engine} className="self-center text-ink-2">{m.label}</span>,
               ...data.cells[i].map((c, j) => {
                 const t = top > 0 && c.rate != null ? c.rate / top : 0;
                 return (
-                  <span key={`${m.engine}-${j}`} title={`${m.label} · ${data.bands[j].label}: ${c.k} of ${c.n} bought${c.few ? " (few visits)" : ""}`}
+                  <span key={`${m.engine}-${j}`} title={`${m.label} · ${data.versions[j].title} at ${fmtEur(data.versions[j].price_cents)}: ${c.k} of ${c.n} bought${c.few ? " (few visits)" : ""}`}
                     className={`flex h-9 flex-col items-center justify-center rounded-md leading-tight ${c.few ? "bg-card-2 text-ink-3" : "text-ink"}`}
                     style={c.few ? undefined : { background: `color-mix(in srgb, var(--sale) ${Math.round(12 + 68 * t)}%, #0c2a16)` }}>
                     {c.few ? <>{c.n ? `${Math.round((c.rate ?? 0) * 100)}% (${c.n})` : "–"}<span className="text-[10px]">few visits</span></> : `${Math.round((c.rate ?? 0) * 100)}% (${c.n})`}
@@ -130,6 +164,24 @@ export function ByModel({ decisions, variants }: { decisions: AgentDecision[]; v
               }),
             ])}
           </div>
+          <div className="mt-1.5 text-xs text-ink-3">Different versions, not one product at different prices. Versions that sell get more visits.</div>
+          {data.sameListing.length ? (
+            <div className="mt-2 border-t border-hairline pt-1.5 text-xs tabular-nums">
+              <div className="mb-0.5 text-ink-3">Same listing, different prices · all models pooled</div>
+              {data.sameListing.map((l) => (
+                <div key={l.title} className="flex min-w-0 items-baseline gap-3 py-0.5">
+                  <span className="min-w-0 flex-1 truncate text-ink-2" title={l.title}>{l.title}</span>
+                  {l.prices.map((p) => (
+                    <span key={p.price_cents} className={`shrink-0 ${p.n < MIN_CELL ? "text-ink-3" : "text-ink"}`} title={`${p.k} of ${p.n} bought${p.n < MIN_CELL ? " (few visits)" : ""}`}>
+                      {fmtEur(p.price_cents)}: {Math.round(p.rate * 100)}% ({p.n})
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-2 text-xs text-ink-3">No listing has been tested at more than one price yet, so this is not a price curve.</div>
+          )}
         </div>
       </div>
     </div>
