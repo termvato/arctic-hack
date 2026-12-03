@@ -42,7 +42,7 @@ Give me something to sell."
 
 - **Price is one parameter of four.** Each version varies audience, format, wording and price (`src/variants`). The recorded-shop proof and our robot-data case happen to be about price because that is where recorded data exists; the search itself covers all four.
 
-- **Synthetic humans:** a panel of LLM personas with human backstories (most are not in the market), asked in their own words and scaled to the buy level of recorded shop sessions (REES46, 2.86%). They produce the "Human market: modelled" number. They never count as sales. A check of their price response against recorded purchases is in progress (docs/SYNTHETIC_HUMANS.md when it lands); until then say "calibrated on level", not "validated".
+- **Synthetic humans:** a panel of LLM personas with human backstories, most of them not in the market, asked in their own words. Checked against recorded purchases on 5 products at 5 prices each (3,745 answers, docs/SYNTHETIC_HUMANS.md): the buy LEVEL transfers (held-out product predicted within x0.63 to x1.98 of recorded, median x0.95; e.g. Xiaomi phone 1.7% synthetic against 1.7% recorded). The PRICE RESPONSE transfers only weakly (rank correlation 0.30), so they count as a small prior worth about 3 visits and never as sales. Say "calibrated on level"; do not say they predict price response.
 
 Each part maps to a judging criterion: docs/RUBRIC.md. Inside the app the world model is called the **market twin**: 200 candidate demand curves corrected by every order (`src/world`).
 
