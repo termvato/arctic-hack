@@ -55,3 +55,47 @@ test("audience mutations stay inside the tree's buyer types", async () => {
     for (const c of kids.filter((x) => x.mutation?.startsWith("audience"))) expect(audiences).toContain(c.audience);
   }
 });
+
+// The founder's idea is the product (3 Dec: "iPhone for 200$" used to come back as playbooks and checklists about iPhones).
+test("a founder idea with a price is sold as itself, around that price", async () => {
+  const { typedPrice, heuristicBrief, priceLadder } = await import("@/variants");
+  expect(typedPrice("iphone for 200$")).toBe(20000);
+  expect(typedPrice("€12 meal plan")).toBe(1200);
+  expect(typedPrice("dog walking, 30 euros")).toBe(3000);
+  expect(typedPrice("A meal-prep plan for students on 30 euros a week")).toBeNull(); // a budget, not a selling price
+  expect(typedPrice("a dataset of 140 servo trajectories")).toBeNull();
+  expect(priceLadder(20000, 6)).toEqual([20000, 16000, 25000, 12000, 30000, 18000]);
+
+  const phone: Need = { ...need, id: "need-phone", text: "iphone for 200$" };
+  expect(heuristicBrief(phone).kind).toBe("offer");
+  const vs = await variantsLane.generate(phone, 24);
+  expect(vs).toHaveLength(24);
+  for (const v of vs) expect(() => Variant.parse(v)).not.toThrow();
+  expect(vs.every((v) => v.product_type === "other")).toBe(true); // offers of the phone, never a guide about it
+  expect(vs.every((v) => /iphone/i.test(v.title))).toBe(true);
+  expect(vs.some((v) => v.price_cents === 20000)).toBe(true);
+  expect(Math.min(...vs.map((v) => v.price_cents))).toBeLessThan(20000);
+  expect(Math.max(...vs.map((v) => v.price_cents))).toBeGreaterThan(20000);
+  expect(vs.every((v) => !v.content_md.includes("outline:"))).toBe(true); // an offer page: nothing gets written or delivered
+  expect(await variantsLane.writeContent(vs.slice(0, 2), phone.text)).toEqual(vs.slice(0, 2));
+});
+
+test("an offer never mutates into a guide about the product", async () => {
+  const phone: Need = { ...need, id: "need-phone", text: "iphone for 200$" };
+  const [parent] = await variantsLane.generate(phone, 1);
+  for (let k = 0; k < 5; k++) {
+    const kids = await variantsLane.mutate({ ...parent, id: `${parent.id}-${k}` }, 4);
+    expect(kids.every((c) => c.product_type === "other")).toBe(true);
+    expect(new Set(kids.map((c) => c.mutation!.split(" ")[0])).size).toBe(4);
+  }
+});
+
+test("a digital idea keeps the product-type spread, and a typed price is among the prices", async () => {
+  const { heuristicBrief } = await import("@/variants");
+  const plan: Need = { ...need, id: "need-plan", text: "a weekly meal-prep plan PDF for student athletes for €12" };
+  expect(heuristicBrief(plan)).toMatchObject({ kind: "digital", anchor_cents: 1200 });
+  const vs = await variantsLane.generate(plan, 24);
+  expect(new Set(vs.map((v) => v.product_type)).size).toBeGreaterThan(3);
+  expect(vs.some((v) => v.price_cents === 1200)).toBe(true);
+  expect(heuristicBrief({ ...plan, origin: "discovery" }).kind).toBe("digital");
+});
