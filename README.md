@@ -1,13 +1,13 @@
 # Primordial
 
-**A world model for e-commerce. We predict your launch outcome, whether your buyers are humans or agents.**
+**No founder should launch on gut.** Primordial is a world model for e-commerce. It predicts your launch outcome,
+whether your buyers are humans or agents. It does three things:
 
-1. **Predict.** Type what you want to sell. Primordial writes 24 versions of the listing (price, audience, format,
-   pitch), and the market twin, our world model of 200 candidate demand curves, predicts how each would sell.
-2. **Pilot.** The best bets become [CREEM](https://creem.io) products with a real checkout page, in test mode.
-   Shopping agents on four different models visit and decide.
-3. **Correct.** Every test-mode order reweights the curves; the ones that predicted wrong die.
-4. **Decide.** You get, in numbers, which version to launch and at what price.
+1. **Predict.** Type your idea. Primordial writes 24 versions of the listing (price, audience, format, pitch), and the
+   market twin, our world model of 200 candidate demand curves, predicts how each would sell, before you build anything.
+2. **Improve.** It rewrites the launch, the price, the wording, the buyer, and keeps the versions that sell.
+3. **Correct.** The best ones go behind real [CREEM](https://creem.io) checkout pages in test mode, where shopping agents
+   on four different models visit and decide. Every test-mode order reweights the curves; the ones that predicted wrong die.
 
 | | Agent market | Human market |
 |---|---|---|

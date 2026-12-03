@@ -1,7 +1,7 @@
 # DEMO: the live walkthrough (about 60 s on stage)
 
 The 90 s pitch (docs/PITCH.md) has 10 s for the live hand-off: plant, then read one buyer's reason. Run the full walk below when there is time, or during questions.
-The demo shows both sides of the world model: the agent market, **measured** (agent buyers, CREEM test-mode orders), and the human market, **modelled** (the challenge and the backtest, on recorded purchases).
+Opening and closing line: "No founder should launch on gut." The demo shows the three verbs live (Predict, Improve, Correct) and both sides of the world model: the agent market, **measured** (agent buyers, CREEM test-mode orders), and the human market, **modelled** (the challenge and the backtest, on recorded purchases).
 
 Written from the code on `main` (`src/components/Dashboard.tsx`, `Decision.tsx`, `Challenge.tsx`, `src/app/api`), not from the old walkthrough.
 The demo laptop is the lead's laptop, in **live** mode, with `creem listen` running.
@@ -22,12 +22,12 @@ Timing: the autopilot needs at least 2 rounds of buyers and 1 generation before 
 
 | t | Point at | Say |
 |---|---|---|
-| 0:00 | The idea box in the header | "Give us something to sell, in one sentence." |
-| 0:05 | Type the idea, press **Plant**. The overlay narrates. | "That is the last button we press. It writes 24 versions, predicts how each sells, and puts the best bets on sale as CREEM test products." |
+| 0:00 | The idea box in the header | "Give me something to sell, in one sentence." |
+| 0:05 | Type the idea, press **Plant**. The overlay narrates. | "That is the last button we press. Predict: it writes 24 versions and predicts how each sells. The best bets go on sale as CREEM test products." |
 | 0:12 | **How it works** strip under the ticker. The step that glows is the step running now. | "This strip is the loop, live: the glowing step is what it is doing right now." |
 | 0:15 | **Pilot buyers · one dot per visit** | "This is the agent market, measured. Each dot is one agent buyer visiting a product: green chose to buy, grey passed, and they run on four different models." |
 | 0:25 | **One buyer's reason**: the quote under the dots, or "What buyers said" under Evolution. Read it aloud. | "Every buyer says why. This one said: ..." |
-| 0:35 | The **market twin** grid (200 dots), after "evolving" shows on the idea card | "This is the market twin, our world model: 200 candidate demand curves, and the ones that predicted the test-mode orders wrong turn red and drop out." |
+| 0:35 | The **market twin** grid (200 dots), after "evolving" shows on the idea card | "This is the market twin, our world model: 200 candidate demand curves, and the ones that predicted the test-mode orders wrong turn red and drop out. Correct, then improve: the losers die and the winners breed." |
 | 0:45 | **Launch this** card (titled "Leading so far" while it runs) | "This is the answer: which version, at what price, and how sure, and it stops by itself once one version is ahead in 9 of 10 draws." |
 | 0:50 | Press **Can you beat it?** in the header. The judge picks a price for a real product and runs it. | "Now the human market, modelled. Pick the price you would charge for a real product, and we run the same simulated visits at recorded conversion rates for your price and for Primordial." |
 | 1:00 | Read the amounts on screen. Close the sheet and show the **Launch this** card. | If Primordial is ahead: "Primordial earned more." If the judge is ahead: "Good instinct." |
