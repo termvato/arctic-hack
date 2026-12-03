@@ -100,7 +100,7 @@ export const GenerationReport = z.object({
       real_rate: z.number().nullable(),
     }),
   ),
-  error: z.number().nullable(), // mean |predicted - real| over variants with views
+  error: z.number().nullable(), // pooled: |predicted sales - real sales| / views over the generation's live variants (pre-update model)
   twins_alive: z.number().int(),
   killed: z.array(Id),
   cloned: z.array(Id),

@@ -512,7 +512,10 @@ function smc({ twins, buyer_types, variants, sales, exposures, generation }: Upd
   if (!seen.length || !alive.length) return { twins, error: null, stats: null };
 
   // Error of the pre-update ensemble (contract: mean |predicted - real| over variants with views).
-  const error = seen.reduce((a, { v, n, k }) => a + Math.abs(ensemble(v, twins, buyer_types).p_buy - k / n), 0) / seen.length;
+  // Pooled calibration error (13:40): |predicted sales - real sales| / views over this generation's live variants.
+  // The per-variant mean |p - k/n| is dominated by binomial noise at 3 views per variant (floor ~0.2 even for a perfect model).
+  const views = seen.reduce((a, { n }) => a + n, 0);
+  const error = Math.abs(seen.reduce((a, { v, n, k }) => a + n * ensemble(v, twins, buyer_types).p_buy - k, 0)) / views;
 
   const N = alive.length;
   const keys = Object.keys(alive[0].params);
