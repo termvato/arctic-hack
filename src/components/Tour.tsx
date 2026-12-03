@@ -174,6 +174,8 @@ export function Tour({ d, onSheet, replay }: { d: FlowData; onSheet: (s: TourShe
   const startReplay = (t0: number) => {
     const { state, treeId } = now.current.replay;
     if (!state) { started.current = t0; return; }
+    // A running autopilot follows the selected idea; switching or cutting its view would steer the live run.
+    if (now.current.d.auto) return;
     const tree = pickReplayTree(state, treeId);
     if (!tree) return;
     let alive = true;
@@ -186,7 +188,7 @@ export function Tour({ d, onSheet, replay }: { d: FlowData; onSheet: (s: TourShe
         if (!alive) return;
         const decisions = j.decisions ?? [];
         const spans = replaySpans(state, tree, decisions);
-        if (spans.length < 2) return;
+        if (!spans.length || spans.at(-1)!.end <= spans[0].start) return;
         setSpeed(replaySpeed(spans, RUN_SECONDS));
         const total = runStart(RUN_LAST) * 1000;
         const tick = () => now.current.replay.onReplay({ tree, t: replayClock(spans, (performance.now() - t0) / total), decisions });

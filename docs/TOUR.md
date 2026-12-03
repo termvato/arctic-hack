@@ -6,7 +6,8 @@ override it. While it plays, the dashboard replays the recorded run of one idea 
 clock walks from the idea's planting to its last order, each generation an equal slot, so buyers land, sales tick,
 versions die and the twin fan tightens. The idea is `TOUR_REPLAY_TREE`, else the selected one, else (under 2 judged
 generations) the one with the most. The card says "recorded run · replayed at Nx" (real duration / 60 s). Polling keeps
-running; the view snaps back to the current state at the end card or on exit. The tour starts nothing.
+running; the view snaps back to the current state at the end card or on exit. The tour starts nothing; while autopilot
+runs, it shows that live run instead of a replay.
 Edit the words in `STEPS` in `src/components/Tour.tsx` (caption at most 8 words, plus one short technical line).
 
 | # | Chapter | Lights up | Caption · technical line | Waits for |
