@@ -1,31 +1,30 @@
 # No founder should launch on gut.
 
-## Main pitch: Keenable and CREEM version (Vato, about 2 minutes plus the live demo)
+## Main pitch: Keenable and CREEM version (Vato, about 95 s plus the live demo)
 
 "Every launch is a bet on three things: who it is for, what it is, and what it costs. Get one wrong and months of work go into something nobody buys. In the records of one real shop we studied, 38 percent of the products never sold once.
 
-Founders have three ways to place that bet, and all three fail.
-Gut. Fast and free, and you only learn you were wrong after you have built it.
-A/B testing. At a normal 3 percent buy rate you need about 14,000 visitors per version to tell a 20 percent better one apart. Five versions is 70,000 visitors. Before launch, most founders have none.
-Ask an AI. It says yes to everything. We measured AI buyers buying about ten times more often than real shoppers.
+Founders have three ways to place that bet: gut, A/B testing, or asking an AI. All three fail.
 
 No founder should launch on gut.
 
-Primordial is a world model for e-commerce. It stands on two things. Keenable is its eyes. CREEM is its hands.
+Primordial is a world model for e-commerce, built on Keenable and CREEM.
 
-**Predict.** You type an idea. Keenable reads the live market for it: competing offers, their prices, what real people are saying, every item with its link. From that, Primordial builds its model of your buyers: 200 candidate demand curves, and a panel of synthetic humans calibrated on 1.6 million recorded shop sessions. It predicts how each version would sell, before you build anything.
+**Predict.** You type an idea. Keenable reads the live market for it. From that, Primordial builds its model of your buyers: 200 candidate demand curves, and a panel of synthetic humans calibrated on real data, 1.6 million recorded shop sessions. It predicts how each version would sell, before you build anything.
 
-**Improve.** It searches the whole launch: who it is for, the format, the wording, the price. 24 versions a generation. Today we have proven it on price, the most direct lever on revenue. The same architecture handles the rest; that only takes more compute.
+**Improve.** It rewrites the launch and keeps the versions that sell. Today we have proven it on price. The same architecture handles the rest; that only takes more compute.
 
 **Correct.** This is where CREEM makes it more than a simulation. Every promising version becomes a CREEM product with a real checkout, created through the API in seconds. Buyers go through that checkout, CREEM's webhooks report every order, and every order corrects the model, live. And when a version wins, it is already a CREEM product, ready to go on sale.
 
-**Proof.** Keenable's Time Machine lets us test this honestly: we replayed 19 real launches using only pages dated before each launch, and the model ranked what sold far better than price alone. And on recorded purchases: we started with 1.6 million sessions from one shop, where our testing rule earned 1,222 dollars against 1,026 for a tuned A/B test, from the same 2,000 visits. Then we confirmed it on a second month and on a second shop. It won on all three.
+**Proof.** Keenable's Time Machine lets us test this honestly: we replayed 19 real launches using only pages dated before each launch, and the model ranked what sold far better than price alone.
+
+And on real purchase records from an online shop, our testing rule earned 1,222 dollars against 1,026 for a tuned A/B test, from the same 2,000 visits. Then we confirmed it on a second month and on a second shop. It won on all three.
 
 We ran it on ourselves. We had robot-arm data and were going to charge 9 euros. Buyers going through CREEM checkout paid about as often at 79. It is on sale on CREEM today.
 
 Give me something to sell."
 
-[live demo, then] "No founder should launch on gut. Keenable to see the market, CREEM to test it for real. Predict, improve, correct."
+[live demo, then] "No founder should launch on gut. Predict, improve, correct."
 
 ### Where each sponsor is in the product (say any of these if asked)
 
