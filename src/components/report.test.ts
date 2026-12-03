@@ -38,6 +38,11 @@ describe("priceCurve", () => {
     expect(r.best?.price_cents).toBe(4900);
     expect(r.peakNotFound).toBe(true);
   });
+  it("names no best price when nothing sold", () => {
+    const r = priceCurve(vs, m([]), m([]), m([["a", 10], ["b", 10], ["c", 10]]));
+    expect(r.best).toBeNull();
+    expect(r.peakNotFound).toBe(false);
+  });
   it("skips versions with no visits and pools versions at one price", () => {
     const r = priceCurve([v("a", 900), v("a2", 900), v("b", 1900)], m([["a", 1], ["a2", 2]]), m([["a", 900], ["a2", 1800]]), m([["a", 4], ["a2", 6]]));
     expect(r.points).toHaveLength(1);

@@ -84,8 +84,9 @@ export function priceCurve(variants: Variant[], salesBy: Map<string, number>, re
   }
   const points = [...by].sort((a, b) => a[0] - b[0]).map(([price_cents, g]) => ({ price_cents, visits: wilson(g.k, g.n), perVisit: g.cents / g.n, versions: g.versions }));
   if (!points.length) return { points, best: null, peakNotFound: false };
-  const best = points.reduce((b, p) => (p.perVisit > b.perVisit ? p : b));
-  return { points, best, peakNotFound: points.length > 1 && best === points[points.length - 1] && best.perVisit > 0 };
+  const top = points.reduce((b, p) => (p.perVisit > b.perVisit ? p : b));
+  const best = top.perVisit > 0 ? top : null;
+  return { points, best, peakNotFound: !!best && points.length > 1 && best === points[points.length - 1] };
 }
 
 // ---- 4: who buys and who refuses ----
