@@ -63,6 +63,23 @@ async function launchAll(deps: EvolveDeps, vs: Variant[]): Promise<Variant[]> {
   );
 }
 
+/**
+ * Store the full products once they're written. Nothing at runtime reads `content_md` (CREEM, buyers and the dashboard
+ * use title, pitch and price), so in live mode this finishes in the background and createTree returns ~10 s sooner
+ * (measured: 18 to 20 s awaited vs ~9 s). Mock mode awaits it, so tests stay deterministic. Call after the variants are saved.
+ */
+function storeContent(deps: EvolveDeps, written: Promise<Variant[]>): Promise<void> {
+  const done = written
+    .then((ws) => {
+      const content = new Map(ws.map((v) => [v.id, v.content_md]));
+      deps.store.update((st) => {
+        st.variants = st.variants.map((v) => (content.has(v.id) ? { ...v, content_md: content.get(v.id)! } : v));
+      });
+    })
+    .catch((e) => console.error(`[evolve] writing content failed: ${String(e).slice(0, 200)}`));
+  return deps.mode() === "mock" ? done : Promise.resolve();
+}
+
 export function createEvolve(deps: EvolveDeps): EvolveLane {
   return {
     async createTree(input) {
@@ -77,9 +94,12 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
             });
       need.created_at = deps.now(); // one clock for the whole tree (keeps mock runs byte-identical)
       const tree: Tree = { id: tree_id, title: need.text.slice(0, 80), origin: input.origin, created_at: deps.now(), generation: 0 };
-      const { buyer_types, twins } = await deps.world.build(need);
-      const scored = await deps.world.score(await deps.variants.generate(need, RULES.poolSize), twins, buyer_types);
-      const launched = new Map((await launchAll(deps, deps.pick(scored, twins, buyer_types, RULES.launches))).map((v) => [v.id, v]));
+      // Buyer types and variants don't depend on each other: build them in parallel (live: saves ~3 s).
+      const [{ buyer_types, twins }, born] = await Promise.all([deps.world.build(need), deps.variants.generate(need, RULES.poolSize)]);
+      const scored = await deps.world.score(born, twins, buyer_types);
+      const picks = deps.pick(scored, twins, buyer_types, RULES.launches);
+      const written = deps.variants.writeContent(picks, need.text); // starts now, runs alongside the launches
+      const launched = new Map((await launchAll(deps, picks)).map((v) => [v.id, v]));
       const variants = scored.map((v) => launched.get(v.id) ?? v);
       deps.store.update((s) => {
         s.mode = deps.mode();
@@ -89,6 +109,7 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
         s.twins.push(...twins);
         s.variants.push(...variants);
       });
+      await storeContent(deps, written);
       return tree;
     },
 
@@ -130,15 +151,19 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
 
       // 4. Next generation: N new variants = 2 children per winner + fresh ones. Older unlaunched sims stay in the
       //    tree as history but don't compete again.
-      const children = (await Promise.all(winners.map((id) => deps.variants.mutate(live.find((v) => v.id === id)!, RULES.childrenPerWinner)))).flat();
       const need = s.needs.find((n) => n.tree_id === tree_id);
-      const short = RULES.poolSize - children.length;
-      const fresh = short > 0 && need ? await deps.variants.generate(need, short, { generation: gen + 1 }) : [];
+      const short = RULES.poolSize - winners.length * RULES.childrenPerWinner;
+      const [kids, fresh] = await Promise.all([
+        Promise.all(winners.map((id) => deps.variants.mutate(live.find((v) => v.id === id)!, RULES.childrenPerWinner))),
+        short > 0 && need ? deps.variants.generate(need, short, { generation: gen + 1 }) : Promise.resolve([] as Variant[]),
+      ]);
+      const children = kids.flat();
       const pool = await deps.world.score([...children, ...fresh], upd.twins, buyer_types);
 
       // 5. Launch the next shelf into the free card slots, chosen by the world model.
       const slots = Math.min(RULES.launches, RULES.maxCards - carried.length);
       const picks = slots > 0 ? deps.pick(pool, upd.twins, buyer_types, slots) : [];
+      const written = deps.variants.writeContent(picks, need?.text ?? "");
       const launched = new Map((await launchAll(deps, picks)).map((v) => [v.id, v]));
       const nextPool = pool.map((v) => launched.get(v.id) ?? v);
 
@@ -156,6 +181,7 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
         const t = st.trees.find((x) => x.id === tree_id)!;
         t.generation = gen + 1;
       });
+      await storeContent(deps, written);
       return report;
     },
   };

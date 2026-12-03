@@ -2,15 +2,15 @@ import { expect, test } from "vitest";
 import { AppState, type Variant } from "@/contracts";
 import { emptyState } from "@/db";
 import { needsLane } from "@/needs";
-import { variantsLane } from "@/variants";
+import { variantsLane, type VariantsLaneX } from "@/variants";
 import { createEvolve, RULES } from "@/evolve";
 import { N_TWINS, pickLive, worldLane } from "@/world";
 
-function memoryEvolve() {
+function memoryEvolve(variants: VariantsLaneX = variantsLane) {
   let state = emptyState();
   const store = { load: () => structuredClone(state), update: (fn: (s: AppState) => void) => { const s = structuredClone(state); fn(s); state = AppState.parse(s); return s; } };
   const creem = { launch: async (v: Variant) => ({ creem_product_id: `prod_${v.id}`, checkout_url: `https://creem.io/test/product/prod_${v.id}` }) };
-  const evolve = createEvolve({ needs: needsLane, variants: variantsLane, world: worldLane, pick: (a, b, c, k) => pickLive(a, b, c, k), creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
+  const evolve = createEvolve({ needs: needsLane, variants, world: worldLane, pick: (a, b, c, k) => pickLive(a, b, c, k), creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
   return { evolve, state: () => state };
 }
 
@@ -59,4 +59,18 @@ test("three generations: kills, winners with children, shelf <= 6, twins die, de
 
 test("runGeneration on an unknown tree fails clearly", async () => {
   await expect(memoryEvolve().evolve.runGeneration("nope")).rejects.toThrow("no tree");
+});
+
+test("full content is written only for the variants that launch, each generation", async () => {
+  const written: string[][] = [];
+  const spy: VariantsLaneX = { ...variantsLane, writeContent: async (vs, t) => (written.push(vs.map((v) => v.id)), variantsLane.writeContent(vs, t)) };
+  const { evolve, state } = memoryEvolve(spy);
+  const tree = await evolve.createTree({ text: "a planner for dog walkers", origin: "founder" });
+  await evolve.runGeneration(tree.id);
+  const s = state();
+  expect(written).toHaveLength(2);
+  for (const ids of written) {
+    expect(ids).toHaveLength(RULES.launches);
+    for (const id of ids) expect(s.variants.find((v) => v.id === id)!.status).not.toBe("sim");
+  }
 });

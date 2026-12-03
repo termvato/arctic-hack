@@ -45,13 +45,11 @@ function base(need: Need, s: Spec, extra: Partial<Variant>): Variant {
   };
 }
 
-function mockContent(v: Pick<Variant, "title" | "product_type" | "audience" | "pitch">): string {
-  return `# ${v.title}\n\n*A ${v.product_type} for ${v.audience}.*\n\n${v.pitch}\n\n## What's inside\n1. The problem in one page\n2. The step-by-step\n3. A ready-to-copy ${v.product_type}\n\n(mock content)`;
-}
-
-async function writeContent(v: Variant, needText: string): Promise<string> {
-  if (mode() === "mock") return mockContent(v);
-  return (await completeJsonText(v, needText)) ?? mockContent(v);
+/** Outline every variant gets at birth, with no LLM call. The full product is written only when it launches
+ *  (`writeContent`), because only ~5 of 24 per generation ever go on sale. Marked by OUTLINE_MARK. */
+export const OUTLINE_MARK = "(outline: the full product is written when this variant launches)";
+function outline(v: Pick<Variant, "title" | "product_type" | "audience" | "pitch">): string {
+  return `# ${v.title}\n\n*A ${v.product_type} for ${v.audience}.*\n\n${v.pitch}\n\n## What's inside\n1. The problem in one page\n2. The step-by-step\n3. A ready-to-copy ${v.product_type}\n\n${mode() === "mock" ? "(mock content)" : OUTLINE_MARK}`;
 }
 
 async function completeJsonText(v: Variant, needText: string): Promise<string | null> {
@@ -60,7 +58,7 @@ async function completeJsonText(v: Variant, needText: string): Promise<string | 
       await completeJson({
         system: "You write the actual product: a short, useful digital product in markdown (max 350 words). Real steps, no filler.",
         prompt: `Need: ${needText}\nProduct: ${v.product_type} "${v.title}" for ${v.audience}, ${v.price_cents / 100} EUR.\nPitch: ${v.pitch}\nReturn {"content_md": "..."}.`,
-        maxTokens: 900,
+        maxTokens: 2500, // hidden reasoning counts against max_tokens: at 900 most products were cut off mid-JSON (measured)
         tag: "variants.content",
       }),
     );
@@ -94,28 +92,43 @@ function mockSpecs(need: Need, n: number, salt: string): Spec[] {
   });
 }
 
-async function liveSpecs(need: Need, n: number): Promise<Spec[]> {
-  const raw = await completeJson<{ variants: unknown[] }>({
-    system: GEN_SYSTEM,
-    prompt: `Need: ${need.text}\n${need.evidence ? `Evidence: "${need.evidence}"\n` : ""}Write ${n} distinct variants. Return {"variants": [{"product_type": "guide|template|checklist|dataset|tool", "title", "pitch" (1 to 2 sentences), "price_cents" (EUR cents), "audience"}]}.`,
-    model: "smart",
-    maxTokens: 4000,
-    tag: "variants.generate",
-  });
-  return (raw.variants ?? []).flatMap((x) => {
-    const p = Spec.safeParse(x);
-    return p.success ? [p.data] : [];
-  });
-}
+/** Specs per LLM call. One call for 24 specs took 21.9 s live (output bound); 4 parallel calls of 6 take ~6 s. */
+const SPEC_BATCH = 6;
 
-/** Fill content and stable ids. Ids depend on the tree, lineage and the spec, so mock runs repeat exactly. */
-async function finish(vs: Variant[], need: Need | null): Promise<Variant[]> {
-  return Promise.all(
-    vs.map(async (v, i) => {
-      const id = stableId("v", v.tree_id, v.parent_id ?? "root", v.generation, i, v.title, v.price_cents, v.audience);
-      return { ...v, id, content_md: v.content_md || (await writeContent(v, need?.text ?? v.pitch)) };
+async function liveSpecs(need: Need, n: number): Promise<Spec[]> {
+  const batches = Math.ceil(n / SPEC_BATCH);
+  const results = await Promise.all(
+    Array.from({ length: batches }, async (_, b) => {
+      const k = Math.min(SPEC_BATCH, n - b * SPEC_BATCH);
+      // Each batch leans on different product types and a different price band, so batches don't repeat each other.
+      const types = [TYPES[(2 * b) % TYPES.length], TYPES[(2 * b + 1) % TYPES.length]];
+      const band = ["3 to 9", "9 to 19", "19 to 49", "5 to 29"][b % 4];
+      try {
+        const raw = await completeJson<{ variants: unknown[] }>({
+          system: GEN_SYSTEM,
+          prompt: `Need: ${need.text}\n${need.evidence ? `Evidence: "${need.evidence}"\n` : ""}Write ${k} distinct variants, mostly ${types.join(" and ")}, priced ${band} euros, each for a different audience. Return {"variants": [{"product_type": "guide|template|checklist|dataset|tool", "title", "pitch" (1 to 2 sentences), "price_cents" (EUR cents), "audience"}]}.`,
+          model: "smart",
+          maxTokens: 2500, // headroom for hidden reasoning tokens
+          tag: "variants.generate",
+        });
+        return (raw.variants ?? []).flatMap((x) => {
+          const p = Spec.safeParse(x);
+          return p.success ? [p.data] : [];
+        }).slice(0, k);
+      } catch {
+        return [];
+      }
     }),
   );
+  return results.flat();
+}
+
+/** Stable ids and an outline. Ids depend on the tree, lineage and the spec, so mock runs repeat exactly. No LLM calls. */
+function finish(vs: Variant[]): Variant[] {
+  return vs.map((v, i) => {
+    const id = stableId("v", v.tree_id, v.parent_id ?? "root", v.generation, i, v.title, v.price_cents, v.audience);
+    return { ...v, id, content_md: v.content_md || outline(v) };
+  });
 }
 
 /** One child per axis, cycling through the axes; the price change is computed, not asked for. */
@@ -156,14 +169,29 @@ async function livePitch(parent: Variant): Promise<{ title: string; pitch: strin
 }
 
 /** VariantsLane plus an optional `generation` so evolve can top a later generation up with fresh variants. */
-export type VariantsLaneX = Omit<VariantsLane, "generate"> & { generate(need: Need, n: number, opts?: { generation?: number }): Promise<Variant[]> };
+/** Also `writeContent`: write the full product for variants about to launch (live: one fast call each, in parallel). */
+export type VariantsLaneX = Omit<VariantsLane, "generate"> & {
+  generate(need: Need, n: number, opts?: { generation?: number }): Promise<Variant[]>;
+  writeContent(vs: Variant[], needText: string): Promise<Variant[]>;
+};
 
 export const variantsLane: VariantsLaneX = {
   async generate(need, n, opts) {
     const generation = opts?.generation ?? 0;
     let specs = mode() === "mock" ? mockSpecs(need, n, `gen${generation}`) : await liveSpecs(need, n).catch(() => [] as Spec[]);
     if (specs.length < n) specs = [...specs, ...mockSpecs(need, n - specs.length, `fill${generation}`)]; // never return short
-    return finish(specs.slice(0, n).map((s) => base(need, s, { generation })), need);
+    return finish(specs.slice(0, n).map((s) => base(need, s, { generation })));
+  },
+
+  async writeContent(vs, needText) {
+    if (mode() === "mock") return vs;
+    return Promise.all(
+      vs.map(async (v) => {
+        if (!v.content_md.includes(OUTLINE_MARK)) return v; // already written (e.g. a price-only child keeps its parent's)
+        const full = await completeJsonText(v, needText);
+        return full ? { ...v, content_md: full } : v;
+      }),
+    );
   },
 
   async mutate(parent, n) {
@@ -194,6 +222,6 @@ export const variantsLane: VariantsLaneX = {
         };
       }),
     );
-    return finish(children, null);
+    return finish(children);
   },
 };
