@@ -11,7 +11,7 @@ import { fmtEur, Label } from "./Label";
 import type { SimRun } from "./market";
 import { RaceChart } from "./RaceChart";
 import { MEASURED } from "./raceData";
-import { buildReport, crowdLine, pct, reportText, type Rate, type Report as R } from "./report";
+import { buildReport, crowdLine, pct, reportText, type Rate, type Report as R } from "./reportData";
 import type { Backtest } from "./useBacktest";
 
 /** The latest simulated-crowd run stored for this idea (GET /api/sim), unless the dashboard holds a fresher one. */

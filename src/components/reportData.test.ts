@@ -3,7 +3,7 @@ import type { AgentDecision } from "@/buyers/agent";
 import type { AppState, GenerationReport, Variant } from "@/contracts";
 import { mockState } from "@/mock/seed";
 import type { SimRun } from "./market";
-import { buildReport, crowdVsPilot, modelRows, perGeneration, priceCurve, reportText, risks, topRefusals, wilson } from "./report";
+import { buildReport, crowdVsPilot, modelRows, perGeneration, priceCurve, reportText, risks, topRefusals, wilson } from "./reportData";
 import { calibration } from "@/world/calibration";
 
 const v = (id: string, price_cents: number, extra: Partial<Variant> = {}): Variant => ({
