@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useAppState } from "./useAppState";
 import { useBuyers } from "./useBuyers";
-import { Forest } from "./Forest";
+import { Lineage } from "./Lineage";
 import { ErrorChart } from "./ErrorChart";
 import { TwinStrip } from "./TwinStrip";
 import { LiveCards } from "./LiveCards";
@@ -21,7 +21,7 @@ import { BuyerFeed, latestRound } from "./BuyerFeed";
 import { GenSummary, type GenResult } from "./GenSummary";
 import { Button } from "./Button";
 import { fmtEur } from "./Label";
-import { buyRates, latestAgentVisits, simVisits, type SimRun } from "./market";
+import { buyRates, latestAgentVisits, type SimRun } from "./market";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -36,7 +36,7 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
 }
 
 export function Dashboard() {
-  const { state, error, fresh } = useAppState(2000);
+  const { state, error } = useAppState(2000);
   const [picked, setPicked] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
@@ -95,7 +95,6 @@ export function Dashboard() {
     return { reports: all.filter((r) => r.tree_id === best), from: t ? (state?.needs.find((n) => n.tree_id === t.id)?.text ?? t.title) : null };
   }, [state, view.reports]);
   const agentVisits = useMemo(() => latestAgentVisits(buyers.decisions), [buyers.decisions]);
-  const visits = useMemo(() => [...simVisits(sim), ...agentVisits], [sim, agentVisits]);
   // Demo flow (docs/DEMO.md): Idea -> Launch (5 live) -> Buyers -> Evolve. The next click is the primary button.
   const liveIds = new Set(view.variants.filter((v) => v.status === "live").map((v) => v.id));
   const shopped = agentVisits.some((v) => liveIds.has(v.variant_id));
@@ -229,9 +228,28 @@ export function Dashboard() {
           </Tile>
         </main>
 
-        <Sheet open={sheet === "forest"} title="All ideas" onClose={() => setSheet(null)}>
-          <div className="h-[72vh]">
-            <Forest trees={state?.trees ?? []} needs={state?.needs ?? []} variants={view.all} salesBy={view.salesBy} selectedId={treeId} fresh={fresh} visits={visits} onSelect={(id) => { setPicked(id); setSheet(null); }} />
+        <Sheet open={sheet === "forest"} title="Evolution: every idea's family tree" onClose={() => setSheet(null)}>
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Ideas">
+              {trees.map((t) => {
+                const text = state?.needs.find((n) => n.tree_id === t.id)?.text ?? t.title;
+                const on = t.id === treeId;
+                return (
+                  <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setPicked(t.id)} title={text}
+                    className={`press max-w-[300px] truncate rounded-full border px-4 py-1.5 text-sm ${on ? "border-ink bg-ink text-ground" : "border-hairline text-ink-2 hover:text-ink"}`}>
+                    {text} <span className={on ? "text-ground/60" : "text-ink-3"}>· gen {t.generation}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-2">
+              <span><span className="mr-2 inline-block h-3 w-3 rounded-[4px] border-2 border-accent bg-accent/20 align-middle shadow-[0_0_8px_var(--accent)]" />winner: sold best, bred children</span>
+              <span><span className="mr-2 inline-block h-3 w-3 rounded-[4px] border border-accent align-middle" />on sale now</span>
+              <span><span className="mr-2 inline-block h-3 w-3 rounded-[4px] border border-hairline align-middle" />benched: not proven bad, off the shelf</span>
+              <span><span className="mr-2 text-death">✕</span>died: clearly worse than the best</span>
+              <span className="text-sale">n sold = real purchases</span>
+            </div>
+            <Lineage variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} />
           </div>
         </Sheet>
         <Sheet open={sheet === "sale"} title={`On sale now · ${need?.text ?? ""}`} onClose={() => setSheet(null)}>
