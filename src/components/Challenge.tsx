@@ -76,8 +76,8 @@ function BandBar({ band, i, done, best, mine, prim, maxRpv, disabled, onPick }: 
   const height = done ? 10 + 150 * (rpv / maxRpv) : 0;
   return (
     <button type="button" disabled={disabled} onClick={onPick} aria-pressed={mine}
-      className={`flex min-w-[4.5rem] flex-1 flex-col items-stretch justify-end rounded-2xl border p-2 text-center transition-colors ${mine ? "border-[#ff9f0a] bg-[#ff9f0a14]" : "border-hairline enabled:hover:border-[#3a3a40]"} ${done && prim ? "ring-2 ring-accent" : ""}`}>
-      <div className="h-10 text-xs leading-tight tabular-nums">
+      className={`flex min-w-[5.5rem] flex-1 flex-col items-stretch justify-end rounded-2xl border p-2 text-center transition-colors ${mine ? "border-[#ff9f0a] bg-[#ff9f0a14]" : "border-hairline enabled:hover:border-[#3a3a40]"} ${done && prim ? "ring-2 ring-accent" : ""}`}>
+      <div className="h-10 whitespace-nowrap text-[11px] leading-tight tabular-nums sm:text-xs">
         {done && (
           <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: 0 } : { delay: 0.25 + i * 0.07, duration: 0.3 }}>
             <div className={best ? "font-semibold text-sale" : mine ? "font-semibold text-[#ff9f0a]" : "text-ink-2"}>${(shownRpv ?? 0).toFixed(2)} a visit</div>
@@ -88,7 +88,7 @@ function BandBar({ band, i, done, best, mine, prim, maxRpv, disabled, onPick }: 
       <motion.div className="mx-auto w-full max-w-12 rounded-md" style={{ background: fill, originY: 1 }}
         initial={false} animate={{ height }}
         transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0.4, duration: 0.7, delay: done ? i * 0.07 : 0 }} />
-      <div className={`mt-2 truncate text-sm font-semibold tabular-nums ${mine ? "text-[#ff9f0a]" : ""}`}>{bandLabel(band)}</div>
+      <div className={`mt-2 whitespace-nowrap text-xs font-semibold tabular-nums sm:text-sm ${mine ? "text-[#ff9f0a]" : ""}`}>{bandLabel(band)}</div>
     </button>
   );
 }
