@@ -1,8 +1,11 @@
 # Primordial
 
-**Evolution for small online businesses.** Give it one sentence. It writes 24 versions of the product, a market model
-picks 5, they go on sale through [CREEM](https://creem.io), buyers decide, losers die and winners breed. Every sale
-corrects the model for the next generation.
+**Decide what to launch with numbers, not gut.** Founders pick a product, an audience and a price by instinct, or they
+build first and A/B test for weeks. Primordial does it the other way round:
+
+1. **Simulate.** It writes 24 versions of your idea, and a market model built from the live web predicts which would sell.
+2. **Pilot.** The best bets go on sale for real through [CREEM](https://creem.io). Buyers decide, and every sale corrects the model.
+3. **Decide.** You get numbers on which version to launch and at what price.
 
 Built in one day at NS27 Arctic Express (Keenable × CREEM track) by team Ambition.
 
@@ -10,10 +13,9 @@ Built in one day at NS27 Arctic Express (Keenable × CREEM track) by team Ambiti
 
 ## Why
 
-Asking an AI whether an idea is good gets you an opinion that nothing ever corrects. Simulators that run thousands of
-AI personas have the same problem at larger scale. We measured it: AI buyers buy **10 to 25 times more often** than
-real shoppers do. Primordial's first guess is no better than anyone's. The difference is the loop: it launches,
-measures and kills its own wrong hypotheses.
+Gut is usually wrong, and A/B testing only starts after the product is built and needs traffic most founders don't
+have. Asking an AI gives an opinion that nothing ever corrects: we measured AI buyers buying **10 to 25 times more
+often** than real shoppers. So Primordial uses simulation only to choose what to pilot, and lets real sales correct it.
 
 ## How it works
 

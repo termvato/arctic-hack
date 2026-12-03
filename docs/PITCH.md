@@ -1,24 +1,27 @@
 # Pitch (90 s, Vato). Claims are kept to what we measured.
 
-**Hook (10 s)**
-"Asking an AI whether your product idea is good gets you an opinion, and nothing ever corrects it. Simulators like MiroFish run thousands of AI people, and nothing checks them against reality either."
+**One sentence:** Primordial lets founders test in simulation whether their product would be bought, confirms it with small pilot launches, and gives them numbers to decide what to launch, instead of gut feeling or weeks of A/B testing.
 
-**First use case (15 s)**
-"We had real data from our own robot arm and no idea what to charge for it. So we gave it to Primordial. Over 3 generations it tried 15 versions, from €5 checklists to the raw data, on agent buyers running on four different models. The raw trajectory pack at €49 earned the most per visit. 86% of robotics agents bought it at €49. It's on sale now on CREEM, listed where agents shop."
+**The problem (15 s)**
+"Every founder has to decide what to launch: which product, for whom, at what price. Today they decide by gut, or they build it and A/B test for weeks. Gut is wrong most of the time. A/B testing only starts after you've built the thing, and it needs traffic most founders don't have."
 
-**What it is (10 s)**
-"Primordial grows small online businesses like a tree. It writes 24 versions of an idea, the market model decides which to launch on CREEM, and buyers decide what survives. Every sale corrects the model."
+**What Primordial does (15 s)**
+"Primordial gives founders the numbers before they build. Three steps:
+1. **Simulate.** It writes 24 versions of your idea and a market model, built from the live web, predicts which ones people would buy.
+2. **Pilot.** The best bets go on sale for real through CREEM, and buyers visit. Every sale corrects the model.
+3. **Decide.** You see, in numbers, which version to launch and at what price."
 
-**Live (35 s): follow docs/DEMO.md**
-Judge's idea → branch in about 10 s → Send buyers → read one reason aloud → Next generation.
+**Our own case (15 s)**
+"We were the first founders to use it. We had real data from our robot arm and no idea what to charge. Primordial tried 15 versions, from €5 checklists to the raw data. The raw data pack at €49 won. That's what we launched, and it's on sale on CREEM now."
 
-**Proof (20 s): three numbers**
-1. **Real purchase data.** "We tested our launch rule on 1.6 million real shop sessions: 24 real products at a time, buying at their real rates, 300 trials. Letting the model decide what to launch earns twice the revenue of no learning, 63% of the best possible against 27%. And it ends up on a truly top-3 product 91% of the time. The usual rule, kill anything with no sale in its first 3 visits, gets 32% and 52%."
-2. **No hindsight.** "We replayed 19 real launches with Keenable's Time Machine, which shows the web only as it was before each launch. We rank them at ρ 0.53, against 0.11 for price alone, with zero leaked pages."
-3. **Agents buy what they can't make.** "Agents bought guides they could have written 13–26% of the time. They bought real robot data 86% of the time. That's why our first product is a dataset."
+**Live (30 s): follow docs/DEMO.md**
+Judge's idea → Plant → Send buyers → read one buyer's reason aloud → Next generation.
+
+**Proof it beats gut and A/B (15 s)**
+"We tested the method on 1.6 million real shop sessions. Against the usual rule, where you drop anything that doesn't sell in its first visits, it earns twice the revenue: 63% of the best possible against 32%. And 91% of the time it ends on a truly top-3 product, against 52%. On 19 real launches, replayed with Keenable's Time Machine so there's no hindsight, it ranks them at 0.53, against 0.11 for price alone."
 
 **Close (5 s)**
-"The point isn't a better first guess. It's a loop that gets corrected by money, and it already beats the rules people use today on real purchases."
+"Founders shouldn't launch on gut. Simulate, pilot, then decide with numbers."
 
 ## Do not claim
 - That we predict better than an LLM: the backtest has us at 0.53 against 0.49, a tie at n = 19.
@@ -31,6 +34,7 @@ Judge's idea → branch in about 10 s → Send buyers → read one reason aloud 
 
 ## Likely judge questions
 - *"Why not launch all 24?"* "Visits are the scarce thing. The model launches the fewest it needs to be 90% sure the best is among them. On real data that beat a fixed 5: 63% against 36% of the best possible revenue."
+- *"How is this different from A/B testing?"* "A/B testing needs the product built and lots of traffic, and it compares 2 versions. We screen 24 in simulation first, pilot only the best bets, and move visits to the likely winners as sales come in. On real purchase data that earned 63% of the best possible revenue, against 27% for an even split with no learning."
 - *"Isn't this just asking Claude?"* "The first guess, yes, and it ties. The difference is the loop: it launches, measures and kills its own wrong hypotheses. Claude's opinion never changes."
 - *"Your buyers are AI."* "Yes. That's why we calibrated on 1.6M real sessions, and why the products are on sale for real people (and, with CREEM's agent marketplace, real agents)."
 - *"Why should anyone pay for this?"* "Makers pay to find what sells before they spend weeks building it. We take a share through CREEM, which is the merchant of record."
