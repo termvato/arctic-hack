@@ -13,12 +13,15 @@ const AUDIENCES = ["freelancers", "students", "indie hackers", "small agencies",
 export const AXES = ["price", "audience", "product_type", "pitch"] as const;
 type Axis = (typeof AXES)[number];
 
-const Spec = z.object({
+// Clamp instead of reject: live, ~1 spec in 25 had a title or audience a few chars over the limit, and rejecting it
+// used to drop the spec (measured 11:50).
+const clampStr = (max: number) => z.string().trim().min(1).transform((x) => (x.length > max ? x.slice(0, max - 1).trimEnd() + "…" : x));
+export const Spec = z.object({
   product_type: z.enum(["guide", "template", "checklist", "dataset", "tool", "other"]),
-  title: z.string().min(1).max(80),
-  pitch: z.string().min(1).max(300),
-  price_cents: z.number().int().min(100).max(20000),
-  audience: z.string().min(1).max(80),
+  title: clampStr(80),
+  pitch: clampStr(300),
+  price_cents: z.coerce.number().transform((c) => Math.min(20000, Math.max(100, Math.round(c)))),
+  audience: clampStr(80),
 });
 type Spec = z.infer<typeof Spec>;
 
@@ -95,14 +98,28 @@ function mockSpecs(need: Need, n: number, salt: string): Spec[] {
 /** Specs per LLM call. One call for 24 specs took 21.9 s live (output bound); 4 parallel calls of 6 take ~6 s. */
 const SPEC_BATCH = 6;
 
+/** Live specs for a need: parallel batches, one retry for whatever came back short, then (if still short) price
+ *  variations of the live specs. Never mock templates in live mode: off-target filler gets launched because it's cheap,
+ *  and every agent buyer passes on it (measured 11:47: 2 of 5 live variants were filler). */
 async function liveSpecs(need: Need, n: number): Promise<Spec[]> {
+  let specs = await specBatches(need, n, 0);
+  if (specs.length < n) specs = [...specs, ...(await specBatches(need, n - specs.length, 1))];
+  for (let i = 0; specs.length < n && specs.length > 0; i++) {
+    const src = specs[i % specs.length];
+    const f = [0.6, 1.5, 0.8, 1.25][Math.floor(i / specs.length) % 4];
+    specs.push({ ...src, price_cents: roundPrice(src.price_cents * f) });
+  }
+  return specs.slice(0, n);
+}
+
+async function specBatches(need: Need, n: number, round: number): Promise<Spec[]> {
   const batches = Math.ceil(n / SPEC_BATCH);
   const results = await Promise.all(
     Array.from({ length: batches }, async (_, b) => {
       const k = Math.min(SPEC_BATCH, n - b * SPEC_BATCH);
       // Each batch leans on different product types and a different price band, so batches don't repeat each other.
-      const types = [TYPES[(2 * b) % TYPES.length], TYPES[(2 * b + 1) % TYPES.length]];
-      const band = ["3 to 9", "9 to 19", "19 to 49", "5 to 29"][b % 4];
+      const types = [TYPES[(2 * b + round) % TYPES.length], TYPES[(2 * b + 1 + round) % TYPES.length]];
+      const band = ["3 to 9", "9 to 19", "19 to 49", "5 to 29"][(b + round) % 4];
       try {
         const raw = await completeJson<{ variants: unknown[] }>({
           system: GEN_SYSTEM,
@@ -132,7 +149,7 @@ function finish(vs: Variant[]): Variant[] {
 }
 
 /** One child per axis, cycling through the axes; the price change is computed, not asked for. */
-function mutateSpec(parent: Variant, axis: Axis, r: () => number): { spec: Spec; mutation: string } {
+function mutateSpec(parent: Variant, axis: Axis, r: () => number, audiences: string[]): { spec: Spec; mutation: string } {
   const s: Spec = { product_type: parent.product_type, title: parent.title, pitch: parent.pitch, price_cents: parent.price_cents, audience: parent.audience };
   switch (axis) {
     case "price": {
@@ -142,7 +159,11 @@ function mutateSpec(parent: Variant, axis: Axis, r: () => number): { spec: Spec;
       return { spec: { ...s, price_cents: p }, mutation: `price ${parent.price_cents / 100} -> ${p / 100}` };
     }
     case "audience": {
-      const a = pick(r, AUDIENCES.filter((x) => x !== parent.audience));
+      // The tree's own buyer types when evolve passes them, so a child never targets people outside the need
+      // (lead's live run 11:44: "indie hackers" on a student-athlete meal plan, and every agent passed).
+      const pool = (audiences.length ? audiences : AUDIENCES).filter((x) => x.toLowerCase() !== parent.audience.toLowerCase());
+      if (!pool.length) return mutateSpec(parent, "price", r, audiences);
+      const a = pick(r, pool);
       return { spec: { ...s, audience: a, pitch: parent.pitch.replace(parent.audience, a) }, mutation: `audience -> ${a}` };
     }
     case "product_type": {
@@ -170,16 +191,19 @@ async function livePitch(parent: Variant): Promise<{ title: string; pitch: strin
 
 /** VariantsLane plus an optional `generation` so evolve can top a later generation up with fresh variants. */
 /** Also `writeContent`: write the full product for variants about to launch (live: one fast call each, in parallel). */
-export type VariantsLaneX = Omit<VariantsLane, "generate"> & {
+export type VariantsLaneX = Omit<VariantsLane, "generate" | "mutate"> & {
   generate(need: Need, n: number, opts?: { generation?: number }): Promise<Variant[]>;
   writeContent(vs: Variant[], needText: string): Promise<Variant[]>;
+  /** `audiences`: the tree's buyer type labels; audience mutations pick only from these. */
+  mutate(parent: Variant, n: number, opts?: { audiences?: string[] }): Promise<Variant[]>;
 };
 
 export const variantsLane: VariantsLaneX = {
   async generate(need, n, opts) {
     const generation = opts?.generation ?? 0;
     let specs = mode() === "mock" ? mockSpecs(need, n, `gen${generation}`) : await liveSpecs(need, n).catch(() => [] as Spec[]);
-    if (specs.length < n) specs = [...specs, ...mockSpecs(need, n - specs.length, `fill${generation}`)]; // never return short
+    // Mock templates only if live produced nothing at all (LLM down), so the demo still runs.
+    if (specs.length === 0) specs = mockSpecs(need, n, `fill${generation}`);
     return finish(specs.slice(0, n).map((s) => base(need, s, { generation })));
   },
 
@@ -194,13 +218,14 @@ export const variantsLane: VariantsLaneX = {
     );
   },
 
-  async mutate(parent, n) {
+  async mutate(parent, n, opts) {
+    const audiences = (opts?.audiences ?? []).map((a) => a.replace(/\s*\((human|agent)\)\s*$/i, "").trim()).filter(Boolean);
     const r = rngFrom(`${parent.id}|mutate`);
     const start = Math.floor(r() * AXES.length);
     const children = await Promise.all(
       Array.from({ length: n }, async (_, i) => {
         const axis = AXES[(start + i) % AXES.length];
-        const { spec, mutation } = mutateSpec(parent, axis, r);
+        const { spec, mutation } = mutateSpec(parent, axis, r, audiences);
         if (axis === "pitch" && mode() === "live") {
           const p = await livePitch(parent);
           if (p) Object.assign(spec, p);
