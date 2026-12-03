@@ -1,6 +1,6 @@
-export type Kind = "measured" | "modelled" | "cited";
+export type Kind = "measured" | "modelled" | "cited" | "set";
 
-/** Tiny provenance tag shown next to every number on screen. */
+/** Tiny provenance tag shown next to every number on screen. `set` = a number we chose (our own price). */
 export function Label({ kind, href }: { kind: Kind; href?: string | null }) {
   const cls = "ml-1 align-super text-[0.55em] font-medium uppercase tracking-wider text-ink-3";
   return href ? (

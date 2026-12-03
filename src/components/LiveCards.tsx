@@ -51,11 +51,11 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
   if (!live.length) return <div className="py-8 text-ink-3">Nothing live.</div>;
   return (
     <div className="flex flex-col">
-      {live.map((v) => {
+      {live.map((v, i) => {
         const sales = salesBy.get(v.id) ?? 0;
         const views = viewsBy.get(v.id) ?? 0;
         return (
-          <div key={v.id} className="row-in flex gap-4 border-b border-hairline py-4 last:border-b-0">
+          <div key={v.id} className="rise flex gap-4 border-b border-hairline py-4 last:border-b-0" style={{ ["--i" as string]: i }}>
             {v.checkout_url ? (
               <a href={v.checkout_url} target="_blank" rel="noreferrer">
                 <Qr text={v.checkout_url} />
@@ -71,10 +71,10 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-2xl font-semibold">
                   {fmtEur(v.price_cents)}
-                  <Label kind="cited" href={v.checkout_url} />
+                  <Label kind="set" />
                 </span>
                 <span className="whitespace-nowrap text-sm text-ink-2">
-                  <span key={sales} className={`row-in inline-block ${sales ? "text-sale" : ""}`}>{sales} sold</span> / {views} seen
+                  <span key={sales} className={`inline-block ${sales ? "pop font-medium text-sale" : ""}`}>{sales} sold</span> / {views} seen
                   <Label kind="measured" />
                 </span>
               </div>

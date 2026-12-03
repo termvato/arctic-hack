@@ -8,6 +8,8 @@ import { TwinStrip } from "./TwinStrip";
 import { LiveCards } from "./LiveCards";
 import { FounderInput } from "./FounderInput";
 import { BacktestPanel } from "./BacktestPanel";
+import { HeroStats } from "./HeroStats";
+import { useBacktest } from "./useBacktest";
 import { Button } from "./Button";
 import { Label } from "./Label";
 import { buyRates, latestAgentVisits, simVisits, type SimRun } from "./market";
@@ -27,6 +29,7 @@ export function Dashboard() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
   const [sims, setSims] = useState<Record<string, SimRun>>({});
+  const backtest = useBacktest();
 
   const toast = (msg: string, kind: Toast["kind"]) => {
     const id = Date.now() + Math.random();
@@ -60,6 +63,8 @@ export function Dashboard() {
       reports: (state?.reports ?? []).filter((r) => r.tree_id === treeId),
       twins: (state?.twins ?? []).filter((t) => t.tree_id === treeId),
       totalSales: variants.reduce((a, v) => a + (salesBy.get(v.id) ?? 0), 0),
+      allSales: state?.sales.length ?? 0,
+      allRevenue: (state?.sales ?? []).reduce((a, x) => a + x.amount_cents, 0),
     };
   }, [state, treeId, sim]);
 
@@ -94,32 +99,39 @@ export function Dashboard() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[auto_minmax(0,1fr)_270px]">
-      <header className="flex flex-wrap items-center gap-6 border-b border-hairline px-8 py-4 lg:col-span-2 lg:flex-nowrap">
-        <h1 className="text-2xl font-semibold tracking-tight">Primordial</h1>
+    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_minmax(0,1fr)_250px]">
+      <header className="chrome sticky top-0 z-40 flex flex-wrap items-center gap-6 border-b border-hairline px-10 py-4 lg:col-span-2 lg:flex-nowrap">
+        <div className="flex shrink-0 items-baseline gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Primordial</h1>
+          <span className="hidden text-sm text-ink-3 xl:inline">evolves tiny businesses against real buyers</span>
+        </div>
         <FounderInput onToast={toast} onStarted={() => setPicked(null)} />
-        <div className="flex shrink-0 items-center gap-4 text-sm text-ink-2">
+        <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
           {error && <span className="text-death">offline</span>}
-          {state && <span className="uppercase tracking-wider">{state.mode}</span>}
+          {state && (
+            <span className="flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1 uppercase tracking-wider">
+              <span className={`h-1.5 w-1.5 rounded-full ${state.mode === "live" ? "bg-sale" : "bg-ink-3"}`} />
+              {state.mode}
+            </span>
+          )}
           <span className="tabular-nums text-ink-3">{updatedAt ? new Date(updatedAt).toLocaleTimeString() : "…"}</span>
         </div>
       </header>
 
-      <main className="flex h-[75vh] min-h-0 flex-col gap-3 px-8 pt-5 lg:h-auto">
+      <section className="border-b border-hairline px-10 py-5 lg:col-span-2">
+        <HeroStats reports={view.reports} sales={view.allSales} revenueCents={view.allRevenue} visits={agentVisits.length} buys={agentBuys} backtest={backtest} />
+      </section>
+
+      <main className="flex h-[75vh] min-h-0 flex-col gap-3 px-10 pt-6 lg:h-auto">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xl font-semibold">{need?.text ?? tree?.title ?? "No branch yet"}</div>
+            <div className="eyebrow mb-1.5">{tree ? `Branch · generation ${tree.generation}` : "No branch yet"}</div>
+            <div className="title truncate">{need?.text ?? tree?.title ?? "Type an idea to plant the first branch"}</div>
             {tree && (
-              <div className="text-sm text-ink-2">
-                gen {tree.generation} · {view.variants.length} variants · {view.totalSales} sold
+              <div className="mt-1 text-sm text-ink-2">
+                {view.variants.length} variants · {view.totalSales} sold
                 <Label kind="measured" />
-                {(buyers.running || agentVisits.length > 0) && (
-                  <span>
-                    {" "}
-                    · {buyers.running ? "buyers shopping…" : `${agentVisits.length} agent visits, ${agentBuys} bought`}
-                    {!buyers.running && <Label kind="measured" />}
-                  </span>
-                )}
+                {buyers.running && <span className="text-accent"> · buyers shopping…</span>}
               </div>
             )}
           </div>
@@ -134,33 +146,24 @@ export function Dashboard() {
             </div>
           )}
         </div>
-        <div className="flex flex-wrap gap-x-5 text-sm text-ink-2">
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
           <span><Dot c="border border-ink-3 bg-white" /> variant</span>
           <span><Dot c="border-[3px] border-accent bg-white" /> live</span>
           <span><Dot c="bg-accent" /> winner</span>
-          <span><Dot c="bg-death" /> dead</span>
           <span><Dot c="bg-sale" /> sale</span>
-          <span><Dot c="border border-[#8e8e93] bg-white" small /> simulated buyer</span>
-          <span><Dot c="bg-[#8e8e93]" small /> agent buyer</span>
+          <span><Dot c="bg-death" /> died</span>
+          <span><Dot c="bg-[#8e8e93]" small /> buyer</span>
         </div>
         <div className="min-h-0 flex-1">
           <Forest trees={state?.trees ?? []} needs={state?.needs ?? []} variants={view.all} salesBy={view.salesBy} selectedId={treeId} fresh={fresh} visits={visits} onSelect={setPicked} />
         </div>
       </main>
 
-      <aside className="flex max-h-[90vh] min-h-0 flex-col gap-2 border-t border-hairline px-8 pt-5 lg:max-h-none lg:border-t-0 lg:border-l">
+      <aside className="flex max-h-[90vh] min-h-0 flex-col gap-3 border-t border-hairline px-8 pt-6 lg:max-h-none lg:border-t-0 lg:border-l">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="text-xl font-semibold">Live</div>
-            <div className="text-sm text-ink-2">
-              ○ simulated vs ● real buy rate
-              {sim && (
-                <span className="text-ink-3">
-                  {" "}
-                  · {new Set(sim.per_persona.map((p) => p.persona_id)).size} personas, {sim.backend}
-                </span>
-              )}
-            </div>
+            <div className="eyebrow mb-1.5">On sale now</div>
+            <div className="title">Live</div>
           </div>
           {tree && (
             <Button busy={busy.has("sim")} onClick={() => run("sim")} title="POST /api/sim: the simulated crowd shops the current generation">
@@ -168,20 +171,24 @@ export function Dashboard() {
             </Button>
           )}
         </div>
+        <div className="text-sm text-ink-2">
+          ○ simulated vs ● real buy rate
+          {sim && <span className="text-ink-3"> · {new Set(sim.per_persona.map((p) => p.persona_id)).size} personas, {sim.backend}</span>}
+        </div>
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
         </div>
       </aside>
 
-      <section className="grid min-h-0 grid-cols-1 gap-10 border-t border-hairline px-8 py-5 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-        <ErrorChart reports={view.reports} twinsTotal={view.twins.length} />
+      <section className="grid min-h-0 grid-cols-1 gap-12 border-t border-hairline px-10 py-6 lg:col-span-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} />
         <TwinStrip twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
-        <BacktestPanel />
+        <BacktestPanel data={backtest} />
       </section>
 
       <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2">
         {toasts.map((t) => (
-          <div key={t.id} className={`toast pointer-events-auto rounded-full bg-ink px-5 py-2.5 text-base ${t.kind === "error" ? "text-[#ff6961]" : "text-white"}`}>
+          <div key={t.id} className={`rise pointer-events-auto rounded-full bg-ink px-5 py-2.5 text-base shadow-[0_8px_30px_rgba(0,0,0,0.12)] ${t.kind === "error" ? "text-[#ff6961]" : "text-white"}`}>
             {t.msg}
           </div>
         ))}
