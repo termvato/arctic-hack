@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppState } from "./useAppState";
 import { useBuyers } from "./useBuyers";
+import { AutoStatus } from "./AutoStatus";
 import { Lineage } from "./Lineage";
 import { BuyerQuotes } from "./BuyerQuotes";
 import { ErrorChart } from "./ErrorChart";
@@ -49,7 +50,9 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
 }
 
 export function Dashboard() {
-  const { state, error } = useAppState(2000);
+  // The state poll runs faster while a run is in flight, so sales and views land on screen as they happen.
+  const fastPoll = useRef(false);
+  const { state, error } = useAppState(2000, 5000, fastPoll);
   const [picked, setPicked] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
@@ -160,6 +163,8 @@ export function Dashboard() {
   // Autopilot (Vato, 3 Dec): no button pressing. Buyers shop, the generation evolves, and it repeats until the model
   // is sure enough which version to launch (or 4 rounds), then stops on the "Launch this" card.
   const AUTO = { sure: 0.9, minRounds: 2, maxRounds: 4 };
+  const inRun = buyers.running || busy.has("gen");
+  useEffect(() => { fastPoll.current = inRun; }, [inRun]);
   const [auto, setAuto] = useState<{ tree: string; round: number; step: string } | null>(null);
   const [autoDone, setAutoDone] = useState<string | null>(null);
   const live_ = useRef({ run, winner, stop: false, hasSim: false, treeId: undefined as string | undefined });
@@ -175,18 +180,18 @@ export function Dashboard() {
         // The simulated crowd (Verda, about 15 s) shops the same shelf alongside, once per generation. Optional: run() reports a failure and carries on.
         if (!live_.current.hasSim && live_.current.treeId === id) void live_.current.run("sim");
         await post("/api/buyers", { tree_id: id });
-        await sleep(1500);
+        await sleep(300);
         for (let i = 0; i < 240 && !live_.current.stop; i++) {
           const j = (await (await fetch(`/api/buyers?tree_id=${encodeURIComponent(id)}`, { cache: "no-store" })).json()) as { running?: boolean };
           if (!j.running) break;
-          await sleep(1000);
+          await sleep(400);
         }
-        await sleep(2500); // let the last webhooks land and the screen catch up
+        await sleep(900); // the server already waited for the last webhooks; this is one state poll for the screen
         const w = live_.current.winner;
         if (live_.current.stop || (round >= AUTO.minRounds && w && w.sure >= AUTO.sure) || round === AUTO.maxRounds) break;
         setAuto({ tree: id, round, step: "evolving: losers out, winners breed" });
         await live_.current.run("gen");
-        await sleep(2000);
+        await sleep(400);
       }
       if (!live_.current.stop) setAutoDone(id);
     } catch (e) {
@@ -285,10 +290,7 @@ export function Dashboard() {
                     {busy.has("gen") ? "Evolving…" : "Next generation"}
                   </Button>
                   {auto && (
-                    <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink-2" title={`Autopilot · round ${auto.round} of up to ${AUTO.maxRounds} · ${auto.step}`}>
-                      <span className="breathe h-2 w-2 shrink-0 rounded-full bg-sale" />
-                      <span className="truncate">Autopilot · round {auto.round} of up to {AUTO.maxRounds} · {auto.step}</span>
-                    </span>
+                    <AutoStatus round={auto.round} maxRounds={AUTO.maxRounds} step={auto.step} progress={buyers.progress} generation={buyers.generation} />
                   )}
                 </div>
               )}

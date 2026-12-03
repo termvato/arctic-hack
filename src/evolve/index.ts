@@ -78,11 +78,25 @@ function mockReality(live: Variant[], s: AppState, at: string): { sales: Sale[];
   return { sales, exposures };
 }
 
-async function launchAll(deps: EvolveDeps, vs: Variant[]): Promise<Variant[]> {
+/** Step-level progress of the generation run in flight, for the dashboard's status line. In memory only. */
+export type GenProgress = { phase: string; done: number; total: number; step: number; steps: number; started: number };
+// On globalThis: the generation route writes it and the buyers route reads it, and a dev server may load this module once per route.
+const genProgress: Map<string, GenProgress> = ((globalThis as { __genProgress?: Map<string, GenProgress> }).__genProgress ??= new Map());
+export function generationProgress(tree_id: string): GenProgress | null {
+  return genProgress.get(tree_id) ?? null;
+}
+const GEN_STEPS = 5;
+function step(tree_id: string, n: number, phase: string, total = 0) {
+  const prev = genProgress.get(tree_id);
+  genProgress.set(tree_id, { phase, done: 0, total, step: n, steps: GEN_STEPS, started: prev?.started ?? Date.now() });
+}
+
+async function launchAll(deps: EvolveDeps, vs: Variant[], onLaunched?: () => void): Promise<Variant[]> {
   return Promise.all(
     vs.map(async (v) => {
       try {
         const { creem_product_id, checkout_url } = await deps.creem.launch(v);
+        onLaunched?.();
         return { ...v, status: "live" as const, creem_product_id, checkout_url };
       } catch (e) {
         console.error(`[evolve] launch failed for ${v.id}: ${String(e).slice(0, 200)}`);
@@ -148,7 +162,10 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
     runGeneration(tree_id) {
       const running = inFlight.get(tree_id);
       if (running) return running;
-      const p = runOnce(tree_id).finally(() => inFlight.delete(tree_id));
+      const p = runOnce(tree_id).finally(() => {
+        inFlight.delete(tree_id);
+        genProgress.delete(tree_id);
+      });
       inFlight.set(tree_id, p);
       return p;
     },
@@ -180,6 +197,8 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       const rows = outcomes(live, sales, exposures);
 
       // 2. Correct the world model: twins that predicted wrong die.
+      const t0 = Date.now();
+      step(tree_id, 1, "correcting the market twin from this round's orders");
       const upd = await deps.world.update({ twins: s.twins.filter((t) => t.tree_id === tree_id), buyer_types, variants: live, sales, exposures, generation: gen });
 
       // 3. Selection from the corrected world model's posteriors (see the header): die only when confidently worse.
@@ -206,18 +225,39 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       const audiences = buyer_types.map((b) => b.label);
       const parents = winners.map((id) => byId.get(id)!);
       const partners = [...parents, ...carried]; // the surviving parents: winners first, then variants staying live
+      const t1 = Date.now();
+      // Counted as each batch of versions comes back, so the status line moves while the model writes.
+      step(tree_id, 2, "writing new versions", winners.length * RULES.childrenPerWinner + Math.max(0, short));
+      const wrote = (vs: Variant[]) => {
+        const g = genProgress.get(tree_id);
+        if (g && g.step === 2) g.done = Math.min(g.total, g.done + vs.length);
+        return vs;
+      };
       const [kids, fresh] = await Promise.all([
-        Promise.all(parents.map((p) => deps.variants.mutate(p, RULES.childrenPerWinner, { audiences, partners, focus, need }))),
-        short > 0 && need ? deps.variants.generate(need, short, { generation: gen + 1, audiences }) : Promise.resolve([] as Variant[]),
+        Promise.all(parents.map((p) => deps.variants.mutate(p, RULES.childrenPerWinner, { audiences, partners, focus, need }).then(wrote))),
+        short > 0 && need ? deps.variants.generate(need, short, { generation: gen + 1, audiences }).then(wrote) : Promise.resolve([] as Variant[]),
       ]);
       const children = kids.flat();
+      const t2 = Date.now();
+      step(tree_id, 3, `the market twin scores ${children.length + fresh.length} versions`);
       const pool = await deps.world.score([...children, ...fresh], upd.twins, buyer_types);
 
       // 5. Launch the next shelf into the free card slots, chosen by the world model.
       const slots = Math.min(RULES.launches, RULES.maxCards - carried.length);
       const picks = slots > 0 ? deps.pick(pool, upd.twins, buyer_types, slots) : [];
       const written = deps.variants.writeContent(picks, need?.text ?? "");
-      const launched = new Map((await launchAll(deps, picks)).map((v) => [v.id, v]));
+      const t3 = Date.now();
+      step(tree_id, 4, "putting the next versions on sale", picks.length);
+      const launched = new Map(
+        (
+          await launchAll(deps, picks, () => {
+            const g = genProgress.get(tree_id);
+            if (g && g.step === 4) g.done++;
+          })
+        ).map((v) => [v.id, v]),
+      );
+      step(tree_id, 5, "saving the generation");
+      if (deps.mode() === "live") console.log(`[evolve] ${tree_id} gen ${gen}: twin update ${((t1 - t0) / 1000).toFixed(1)} s · new versions ${((t2 - t1) / 1000).toFixed(1)} s · scoring ${((t3 - t2) / 1000).toFixed(1)} s · CREEM launches ${((Date.now() - t3) / 1000).toFixed(1)} s`);
       const nextPool = pool.map((v) => launched.get(v.id) ?? v);
 
       const report: GenerationReport = { tree_id, generation: gen, rows, error: upd.error, twins_alive: upd.twins.filter((t) => t.alive).length, killed, cloned: winners };

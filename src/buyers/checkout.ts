@@ -16,7 +16,7 @@ export async function payTestCheckout(opts: { url: string; email: string; name: 
   const ctx = await (await getBrowser()).newContext();
   const p = await ctx.newPage();
   try {
-    await p.goto(opts.url, { waitUntil: "networkidle", timeout: 60_000 });
+    await p.goto(opts.url, { waitUntil: "load", timeout: 60_000 }); // the fill below waits for the form itself; "networkidle" added seconds of idle waiting
     await p.fill("input[type=email]", opts.email);
     await p.fill('input[placeholder="John Doe"]', opts.name);
     await p.click("button[type=submit]");

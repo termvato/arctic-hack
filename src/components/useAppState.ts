@@ -4,7 +4,7 @@ import type { AppState } from "@/contracts";
 
 /** Polls GET /api/state. Keeps the last good state when a poll fails. Trees that appear after the first poll are
  * reported in `fresh` for `freshMs`, so the dashboard can highlight a new branch. */
-export function useAppState(intervalMs = 2000, freshMs = 5000) {
+export function useAppState(intervalMs = 2000, freshMs = 5000, fast?: { current: boolean }, fastMs = 700) {
   const [state, setState] = useState<AppState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
@@ -33,13 +33,19 @@ export function useAppState(intervalMs = 2000, freshMs = 5000) {
         if (alive) setError(e instanceof Error ? e.message : String(e));
       }
     };
-    tick();
-    const t = setInterval(tick, intervalMs);
+    // Self-scheduling, so the pace can change between polls: `fast.current` (a run is in flight) polls every `fastMs`,
+    // so sales and views land on screen as they happen; otherwise every `intervalMs`.
+    let t: ReturnType<typeof setTimeout>;
+    const loop = async () => {
+      await tick();
+      if (alive) t = setTimeout(loop, fast?.current ? fastMs : intervalMs);
+    };
+    loop();
     return () => {
       alive = false;
-      clearInterval(t);
+      clearTimeout(t);
     };
-  }, [intervalMs, freshMs]);
+  }, [intervalMs, freshMs, fast, fastMs]);
 
   return { state, error, updatedAt, fresh };
 }
