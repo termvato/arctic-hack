@@ -34,10 +34,8 @@
   --color-accent: var(--accent);
   --color-sale: var(--sale);
   --color-death: var(--death);
-  /* The pitch site's type (docs/sites/): Geist body and UI, Instrument Serif headlines and big numbers, Geist Mono labels. */
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, var(--font-geist-sans), "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", var(--font-geist-mono), monospace;
   --radius-2xl: 20px;
 }
 
@@ -52,17 +50,7 @@ body {
 /* Type: size-specific tracking (tight for display, neutral for body). */
 .display { font-size: clamp(2.25rem, 3.2vw, 3.5rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .title { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; }
-.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; color: var(--ink-3); }
-.display, .title { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
-
-/* Pitch-site type applied by role, so components keep their classes (unlayered: wins over Tailwind utilities).
-   Headlines and big numbers: Instrument Serif. Tile headers and small uppercase tags: Geist Mono labels. */
-.font-semibold.tracking-tight,
-.font-semibold.tabular-nums:is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl),
-.digits, .punch { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
-em { font-family: var(--font-serif); font-style: italic; }
-.font-medium.tracking-wide, .uppercase.tracking-wider { font-family: var(--font-mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
-.text-sm.font-medium.tracking-wide { font-size: 0.75rem; line-height: 1.4; }
+.eyebrow { font-size: 0.75rem; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--ink-3); }
 
 /* Frosted chrome: content scrolls under the header. */
 .chrome { background: rgba(10, 10, 12, 0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
