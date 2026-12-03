@@ -1,39 +1,30 @@
 // Kirill's lane: evolve. The generation loop, and the only thing /api/trees calls.
-// createTree:    need -> world.build -> N variants -> world.score -> launch top 4 + 1 most uncertain on CREEM.
+// createTree:    need -> world.build -> N variants -> world.score -> world's pickLive chooses 5 -> launch on CREEM.
 // runGeneration: read real sales/views of live variants -> world.update (twins die) -> kill / pick winners
-//                -> 2 children per winner -> top the sim pool up to N -> rescore -> launch the next shelf.
-// Rules set by the lead at 10:55 (judges are the buyers): live = top 4 by p_buy + 1 highest uncertainty, max 6 cards;
-// kill = live with views >= 3 and 0 sales; winners = top 2 by real rate, 2 children each; pool N = 24.
-import type { AppState, CreemLane, EvolveLane, GenerationReport, NeedsLane, Sale, Exposure, Tree, Variant, WorldLane } from "@/contracts";
+//                -> 2 children per winner + fresh variants = N new -> rescore -> pickLive -> launch the next shelf.
+// Rules (lead, 10:55 and 11:13): launches chosen by `pickLive` from @/world (5 per generation, max 6 cards);
+// kill = live with views >= 3 and 0 sales; winners = top 2 by real rate, 2 children each; N = 24 new variants per generation.
+import type { AppState, BuyerType, CreemLane, EvolveLane, GenerationReport, NeedsLane, Sale, Exposure, Tree, Twin, Variant, WorldLane } from "@/contracts";
 import { load, mode, update } from "@/db";
 import { creemLane } from "@/creem";
 import { needsLane } from "@/needs";
 import { variantsLane, type VariantsLaneX } from "@/variants";
-import { worldLane } from "@/world";
+import { pickLive, worldLane } from "@/world";
 import { rngFrom, stableId } from "./util";
 
-export const RULES = { poolSize: 24, top: 4, uncertain: 1, maxCards: 6, killMinViews: 3, winners: 2, childrenPerWinner: 2 } as const;
+export const RULES = { poolSize: 24, launches: 5, maxCards: 6, killMinViews: 3, winners: 2, childrenPerWinner: 2 } as const;
 
 export type EvolveDeps = {
   needs: NeedsLane;
   variants: VariantsLaneX;
   world: WorldLane;
+  /** Launch picker; the world lane's `pickLive` in production. */
+  pick: (variants: Variant[], twins: Twin[], buyer_types: BuyerType[], k: number) => Variant[];
   creem: Pick<CreemLane, "launch">;
   store: { load: () => AppState; update: (fn: (s: AppState) => void) => AppState };
   mode: () => "mock" | "live";
   now: () => string;
 };
-
-/** Pick the next shelf: the `top` best by p_buy, then the most uncertain of the rest. Ties break on id (deterministic). */
-export function selectLaunches(pool: Variant[], slots: number = RULES.top + RULES.uncertain): Variant[] {
-  if (slots <= 0) return [];
-  const nUnc = slots >= 2 ? RULES.uncertain : 0;
-  const nTop = Math.min(RULES.top, slots - nUnc);
-  const byP = [...pool].sort((a, b) => (b.sim?.p_buy ?? 0) - (a.sim?.p_buy ?? 0) || a.id.localeCompare(b.id));
-  const top = byP.slice(0, nTop);
-  const rest = byP.slice(nTop).sort((a, b) => (b.sim?.uncertainty ?? 0) - (a.sim?.uncertainty ?? 0) || a.id.localeCompare(b.id));
-  return [...top, ...rest.slice(0, nUnc)];
-}
 
 /** Real outcome of each live variant: views (human + agent), sales, rate. */
 export function outcomes(live: Variant[], sales: Sale[], exposures: Exposure[]): GenerationReport["rows"] {
@@ -88,7 +79,7 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       const tree: Tree = { id: tree_id, title: need.text.slice(0, 80), origin: input.origin, created_at: deps.now(), generation: 0 };
       const { buyer_types, twins } = await deps.world.build(need);
       const scored = await deps.world.score(await deps.variants.generate(need, RULES.poolSize), twins, buyer_types);
-      const launched = new Map((await launchAll(deps, selectLaunches(scored))).map((v) => [v.id, v]));
+      const launched = new Map((await launchAll(deps, deps.pick(scored, twins, buyer_types, RULES.launches))).map((v) => [v.id, v]));
       const variants = scored.map((v) => launched.get(v.id) ?? v);
       deps.store.update((s) => {
         s.mode = deps.mode();
@@ -137,18 +128,18 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       const status = new Map<string, Variant["status"]>([...winners.map((id) => [id, "winner"] as const), ...killed.map((id) => [id, "dead"] as const)]);
       const carried = live.filter((v) => !status.has(v.id));
 
-      // 4. Next pool: 2 children per winner + unlaunched sims, topped up with fresh variants to N.
+      // 4. Next generation: N new variants = 2 children per winner + fresh ones. Older unlaunched sims stay in the
+      //    tree as history but don't compete again.
       const children = (await Promise.all(winners.map((id) => deps.variants.mutate(live.find((v) => v.id === id)!, RULES.childrenPerWinner)))).flat();
-      const sims = mine.filter((v) => v.status === "sim");
-      let fresh: Variant[] = [];
-      const short = RULES.poolSize - children.length - sims.length;
       const need = s.needs.find((n) => n.tree_id === tree_id);
-      if (short > 0 && need) fresh = await deps.variants.generate(need, short, { generation: gen + 1 });
-      const pool = await deps.world.score([...children, ...sims, ...fresh], upd.twins, buyer_types);
+      const short = RULES.poolSize - children.length;
+      const fresh = short > 0 && need ? await deps.variants.generate(need, short, { generation: gen + 1 }) : [];
+      const pool = await deps.world.score([...children, ...fresh], upd.twins, buyer_types);
 
-      // 5. Launch the next shelf into the free card slots.
-      const slots = Math.min(RULES.top + RULES.uncertain, RULES.maxCards - carried.length);
-      const launched = new Map((await launchAll(deps, selectLaunches(pool, slots))).map((v) => [v.id, v]));
+      // 5. Launch the next shelf into the free card slots, chosen by the world model.
+      const slots = Math.min(RULES.launches, RULES.maxCards - carried.length);
+      const picks = slots > 0 ? deps.pick(pool, upd.twins, buyer_types, slots) : [];
+      const launched = new Map((await launchAll(deps, picks)).map((v) => [v.id, v]));
       const nextPool = pool.map((v) => launched.get(v.id) ?? v);
 
       const report: GenerationReport = { tree_id, generation: gen, rows, error: upd.error, twins_alive: upd.twins.filter((t) => t.alive).length, killed, cloned: winners };
@@ -175,6 +166,7 @@ export const evolveLane: EvolveLane = createEvolve({
   needs: needsLane,
   variants: variantsLane,
   world: worldLane,
+  pick: (v, t, b, k) => pickLive(v, t, b, k),
   creem: creemLane,
   store: { load, update },
   mode,

@@ -70,14 +70,27 @@ async function completeJsonText(v: Variant, needText: string): Promise<string | 
   }
 }
 
+/** Selling angles for mock pitches. Each one speaks to different buyer cares (price, time, trust, spec), so the world model's match factor varies. */
+const ANGLES = [
+  (t: string, a: string) => `The simple, cheap ${t} for ${a}. No setup, no subscription, a low price.`,
+  (t: string, a: string) => `Save hours every week: a fast ${t} built for busy ${a}.`,
+  (t: string, a: string) => `A trusted, quality ${t} for ${a}, tested on real cases.`,
+  (t: string, a: string) => `A ${t} with a precise spec for ${a}: clear inputs and outputs, ready in one step.`,
+];
+
+/** Mock specs are stratified, not random: every product type gets low, middle and high prices, and pitches rotate
+ *  through the angles, so the sim shows real contrast across the tree. The salt only shuffles audiences. */
 function mockSpecs(need: Need, n: number, salt: string): Spec[] {
   const r = rngFrom(`${need.id}|${salt}`);
   const short = need.text.replace(/^(a|an|the)\s+/i, "").split(/\s+/).slice(0, 4).join(" ");
+  const cap = short.charAt(0).toUpperCase() + short.slice(1);
+  const off = Math.floor(r() * PRICE_BANDS.length);
   return Array.from({ length: n }, (_, i) => {
     const product_type = TYPES[i % TYPES.length];
+    const price_cents = PRICE_BANDS[(off + i * 3 + Math.floor(i / TYPES.length)) % PRICE_BANDS.length];
     const audience = pick(r, AUDIENCES);
-    const cap = short.charAt(0).toUpperCase() + short.slice(1);
-    return { product_type, title: `${cap} ${product_type} #${i + 1}`, pitch: `A ready-to-use ${product_type} for ${audience}: ${need.text.toLowerCase()}.`, price_cents: pick(r, PRICE_BANDS), audience };
+    const pitch = ANGLES[(i + Math.floor(i / TYPES.length)) % ANGLES.length](product_type, audience);
+    return { product_type, title: `${cap} ${product_type} #${i + 1}`, pitch, price_cents, audience };
   });
 }
 
