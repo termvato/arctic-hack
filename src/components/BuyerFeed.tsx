@@ -5,6 +5,13 @@ import type { Variant } from "@/contracts";
 import { fmtEur, Label } from "./Label";
 import { POP, SPRING } from "./springs";
 
+/** Buys and visits in the latest round (for the Live / Buyers switch). */
+export function latestRound(decisions: AgentDecision[]) {
+  const at = decisions.reduce((m, d) => (d.at > m ? d.at : m), "");
+  const round = decisions.filter((d) => d.at === at);
+  return { visits: round.length, buys: round.filter((d) => d.buy).length };
+}
+
 /** The latest buyer round, newest first: who visited, what they did, and why in their own words.
  * A purchase pops green (it really paid through the CREEM test checkout); a pass stays grey. */
 export function BuyerFeed({ decisions, variants, running }: { decisions: AgentDecision[]; variants: Variant[]; running: boolean }) {
@@ -12,12 +19,11 @@ export function BuyerFeed({ decisions, variants, running }: { decisions: AgentDe
   const round = decisions.filter((d) => d.at === at);
   const byId = new Map(variants.map((v) => [v.id, v]));
   const bought = round.filter((d) => d.buy).length;
-  const rows = round.map((d, i) => ({ d, key: `${d.at}:${i}` })).reverse().slice(0, 12);
-  if (!round.length && !running) return null;
+  const rows = round.map((d, i) => ({ d, key: `${d.at}:${i}` })).reverse().slice(0, 20);
+  if (!round.length && !running) return <div className="py-8 text-ink-3">No buyers yet. Send buyers to see who buys and why.</div>;
   return (
-    <div className="flex min-h-0 flex-col gap-2 border-t border-hairline pt-4">
-      <div className="flex items-baseline justify-between">
-        <div className="eyebrow">Buyer feed</div>
+    <div className="flex min-h-0 flex-col gap-2">
+      <div className="flex items-baseline justify-end">
         <div className="text-sm text-ink-2">
           {running && <span className="mr-2 inline-flex items-center gap-1.5 text-accent"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />shopping</span>}
           {bought} of {round.length} bought

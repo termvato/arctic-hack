@@ -14,7 +14,8 @@ import { MotionConfig } from "motion/react";
 import { StageRail, type Stage } from "./StageRail";
 import { Planting } from "./Planting";
 import { SPRING } from "./springs";
-import { BuyerFeed } from "./BuyerFeed";
+import { BuyerFeed, latestRound } from "./BuyerFeed";
+import { motion } from "motion/react";
 import { GenSummary, type GenResult } from "./GenSummary";
 import { Button } from "./Button";
 import { Label } from "./Label";
@@ -95,6 +96,13 @@ export function Dashboard() {
   const shopped = agentVisits.some((v) => liveIds.has(v.variant_id));
   const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
   const nextIsBuyers = stage === 1;
+  // Right column: Live cards or the Buyer feed. Follows the demo (Buyers while shopping and until the next generation);
+  // a click overrides it until the stage changes.
+  const [tabPick, setTabPick] = useState<{ tab: "live" | "buyers"; stage: Stage } | null>(null);
+  const autoTab: "live" | "buyers" = stage >= 2 ? "buyers" : "live";
+  const tab = tabPick && tabPick.stage === stage ? tabPick.tab : autoTab;
+  const round = latestRound(buyers.decisions);
+  const liveCount = view.variants.filter((v) => v.status === "live").length;
 
   const run = async (what: "gen" | "buyers" | "sim") => {
     if (!treeId) return;
@@ -129,7 +137,7 @@ export function Dashboard() {
 
   return (
     <MotionConfig reducedMotion="user" transition={SPRING}>
-    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_minmax(0,1fr)_250px]">
+    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_minmax(0,1fr)_215px]">
       <header className="chrome sticky top-0 z-40 flex flex-wrap items-center gap-6 border-b border-hairline px-10 py-4 lg:col-span-2 lg:flex-nowrap">
         <div className="flex shrink-0 items-baseline gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Primordial</h1>
@@ -192,31 +200,52 @@ export function Dashboard() {
         </div>
       </main>
 
-      <aside className="flex max-h-[90vh] min-h-0 flex-col gap-3 border-t border-hairline px-8 pt-6 lg:max-h-none lg:border-t-0 lg:border-l">
+      <aside className="flex max-h-[90vh] min-h-0 flex-col gap-3 border-t border-hairline px-8 pt-5 lg:max-h-none lg:border-t-0 lg:border-l">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="eyebrow mb-1.5">On sale now</div>
-            <div className="title">Live</div>
+          <div className="flex rounded-full border border-hairline bg-white p-1" role="tablist" aria-label="Right panel">
+            {(
+              [
+                ["live", "Live", `${liveCount}`],
+                ["buyers", "Buyers", round.visits ? `${round.buys}/${round.visits}` : "–"],
+              ] as const
+            ).map(([id, label, count]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                onClick={() => setTabPick({ tab: id, stage })}
+                className={`press relative rounded-full px-4 py-1.5 text-base ${tab === id ? "text-ink" : "text-ink-2 hover:text-ink"}`}
+              >
+                {tab === id && <motion.span layoutId="aside-tab" className="absolute inset-0 rounded-full bg-[#ececf0]" />}
+                <span className="relative flex items-center gap-2 font-medium">
+                  {id === "buyers" && buyers.running && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />}
+                  {label}
+                  <span className="tabular-nums text-ink-3">{count}</span>
+                </span>
+              </button>
+            ))}
           </div>
-          {tree && (
-            <Button busy={busy.has("sim")} onClick={() => run("sim")} title="POST /api/sim: the simulated crowd shops the current generation">
+          {tree && tab === "live" && (
+            <Button busy={busy.has("sim")} title={`POST /api/sim: the simulated crowd shops the current generation (○ simulated vs ● real buy rate on each card)${sim ? ` · last run: ${new Set(sim.per_persona.map((p) => p.persona_id)).size} personas, ${sim.backend}` : ""}`} onClick={() => run("sim")}>
               {busy.has("sim") ? "Simulating…" : "Simulate"}
             </Button>
           )}
         </div>
-        <div className="text-sm text-ink-2">
-          ○ simulated vs ● real buy rate
-          {sim && <span className="text-ink-3"> · {new Set(sim.per_persona.map((p) => p.persona_id)).size} personas, {sim.backend}</span>}
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-          <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
-        </div>
-        <div className="flex max-h-[45%] min-h-0 flex-col">
-          <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
-        </div>
+        {tab === "live" ? (
+          <>
+            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+              <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
+            </div>
+          </>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
+          </div>
+        )}
       </aside>
 
-      <section className="grid min-h-0 grid-cols-1 gap-12 border-t border-hairline px-10 py-6 lg:col-span-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="grid min-h-0 grid-cols-1 gap-12 border-t border-hairline px-10 py-5 lg:col-span-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} />
         <TwinStrip twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
         <BacktestPanel data={backtest} />
