@@ -9,9 +9,9 @@
   --ink: #f5f5f7;
   --ink-2: #a1a1a6;
   --ink-3: #6e6e73;
-  --hairline: #26262b;
+  --hairline: #2a2a2d;
   --accent: #2997ff; /* live and winner */
-  --sale: #30d158;
+  --sale: #4ade80;
   --death: #ff453a;
   /* Springs (Apple "Designing Fluid Interfaces"): sampled step responses for CSS linear().
      --spring: damping 1.0, response 0.4 s (no overshoot; the default for everything).
@@ -34,8 +34,11 @@
   --color-accent: var(--accent);
   --color-sale: var(--sale);
   --color-death: var(--death);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, var(--font-geist-sans), "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", var(--font-geist-mono), monospace;
+  /* The pitch site's type (docs/sites/): Geist body and UI, Instrument Serif headlines and big numbers, Geist Mono labels. */
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-2xl: 20px;
 }
 
 body {
@@ -49,7 +52,17 @@ body {
 /* Type: size-specific tracking (tight for display, neutral for body). */
 .display { font-size: clamp(2.25rem, 3.2vw, 3.5rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .title { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; }
-.eyebrow { font-size: 0.75rem; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--ink-3); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; color: var(--ink-3); }
+.display, .title { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
+
+/* Pitch-site type applied by role, so components keep their classes (unlayered: wins over Tailwind utilities).
+   Headlines and big numbers: Instrument Serif. Tile headers and small uppercase tags: Geist Mono labels. */
+.font-semibold.tracking-tight,
+.font-semibold.tabular-nums:is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl),
+.digits, .punch { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
+em { font-family: var(--font-serif); font-style: italic; }
+.font-medium.tracking-wide, .uppercase.tracking-wider { font-family: var(--font-mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
+.text-sm.font-medium.tracking-wide { font-size: 0.75rem; line-height: 1.4; }
 
 /* Frosted chrome: content scrolls under the header. */
 .chrome { background: rgba(10, 10, 12, 0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
@@ -134,9 +147,41 @@ body {
 .sheen::after { width: 38%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.045), transparent); animation: sheen var(--sheen-period, 40s) linear var(--sheen-delay, 0s) infinite; }
 .btn-sheen { position: relative; overflow: hidden; }
 .btn-sheen::after { --sheen-frac: 0.1; width: 45%; background: linear-gradient(90deg, transparent, rgba(41, 151, 255, 0.35), transparent); animation: sheen 12s linear -6s infinite; }
-/* Slow colour drift behind the whole page. */
-@keyframes aurora { 0% { transform: translate3d(-6%, -4%, 0) scale(1); } 50% { transform: translate3d(6%, 5%, 0) scale(1.15); } 100% { transform: translate3d(-6%, -4%, 0) scale(1); } }
-.aurora { position: fixed; inset: -20%; z-index: 0; pointer-events: none; background: radial-gradient(38% 32% at 22% 28%, rgba(41, 151, 255, 0.10), transparent 70%), radial-gradient(34% 30% at 78% 68%, rgba(48, 209, 88, 0.07), transparent 70%), radial-gradient(28% 26% at 62% 18%, rgba(191, 90, 242, 0.06), transparent 70%); animation: aurora 22s ease-in-out infinite; }
+/* Colour waves, from the pitch site: its green glow rising from the bottom of a near-black page, here as soft bands
+   that drift slowly. Only transforms animate (compositor only); cards are opaque, so text over a wave stays low contrast. */
+.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(60% 55% at 50% 100%, rgba(74, 222, 128, 0.10), transparent 100%); }
+.aurora::before, .aurora::after { content: ""; position: absolute; inset: -30% -40%; will-change: transform; }
+.aurora::before {
+  background:
+    radial-gradient(42% 9% at 30% 40%, rgba(74, 222, 128, 0.09), transparent 70%),
+    radial-gradient(48% 7% at 64% 58%, rgba(74, 222, 128, 0.06), transparent 70%),
+    radial-gradient(40% 6% at 46% 74%, rgba(237, 237, 232, 0.035), transparent 70%);
+  transform: rotate(-9deg);
+  animation: wave-a 32s ease-in-out infinite alternate;
+}
+.aurora::after {
+  background:
+    radial-gradient(38% 8% at 70% 30%, rgba(237, 237, 232, 0.03), transparent 70%),
+    radial-gradient(50% 10% at 38% 66%, rgba(74, 222, 128, 0.05), transparent 70%);
+  transform: rotate(7deg);
+  animation: wave-b 40s ease-in-out infinite alternate;
+}
+@keyframes wave-a { from { transform: translate3d(-8%, -4%, 0) rotate(-9deg); } to { transform: translate3d(8%, 5%, 0) rotate(-4deg); } }
+@keyframes wave-b { from { transform: translate3d(7%, 4%, 0) rotate(7deg); } to { transform: translate3d(-7%, -5%, 0) rotate(2deg); } }
+/* The same wave as a quiet fill inside the hero and on the guided tour's full-screen cards. */
+.wave { position: relative; }
+.wave, [data-tour-overlay] .rounded-3xl.px-16 { isolation: isolate; }
+.wave::before, [data-tour-overlay] .rounded-3xl.px-16::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(40% 22% at 25% 40%, rgba(74, 222, 128, 0.06), transparent 70%),
+    radial-gradient(46% 18% at 75% 62%, rgba(237, 237, 232, 0.03), transparent 70%),
+    radial-gradient(34% 16% at 55% 20%, rgba(74, 222, 128, 0.04), transparent 70%);
+  background-size: 200% 100%;
+  animation: wave-fill 28s ease-in-out infinite alternate;
+}
+@keyframes wave-fill { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+
 /* A sale: the number punches and flashes green; a coin floats up. */
 @keyframes punch { 0% { transform: scale(1); } 22% { transform: scale(1.32); color: var(--sale); text-shadow: 0 0 22px var(--sale); } 100% { transform: scale(1); } }
 .punch { display: inline-block; animation: punch 620ms var(--spring-pop) both; }
@@ -168,7 +213,7 @@ body {
 .eq > span { display: inline-block; width: 3px; height: 14px; margin-right: 2px; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: eq 900ms ease-in-out infinite; }
 .eq > span:nth-child(2) { animation-delay: 150ms; } .eq > span:nth-child(3) { animation-delay: 320ms; } .eq > span:nth-child(4) { animation-delay: 480ms; }
 @media (prefers-reduced-motion: reduce) {
-  .sheen::after, .btn-sheen::after, .aurora, .ping, .ping-sale, .svg-ping, .win-pulse, .marquee, .digits, .eq > span, .punch, .shake-out { animation: none !important; }
+  .sheen::after, .btn-sheen::after, .aurora::before, .aurora::after, .wave::before, [data-tour-overlay] .rounded-3xl.px-16::before, .ping, .ping-sale, .svg-ping, .win-pulse, .marquee, .digits, .eq > span, .punch, .shake-out { animation: none !important; }
   .coin { display: none; }
   .digits { -webkit-text-fill-color: currentColor; background: none; }
 }
