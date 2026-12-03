@@ -96,26 +96,25 @@ export function Humans({ treeId, leaderId, shelfKey, className = "", i = 0 }: { 
 
   return (
     <Tile className={className} title={title} i={i}>
-      {p.origin === "recorded" && <div className="mb-3 rounded-lg border border-hairline px-3 py-2 text-xs text-ink-3">Recorded run (fixture mode): the panel&apos;s answers for “{p.idea}”, not for the idea on screen. In live mode the panel looks at your versions.</div>}
+      {p.origin === "recorded" && <div className="mb-3 text-xs text-ink-3" title={`The panel's answers for "${p.idea}". In live mode the panel looks at your versions.`}>Fixture mode: recorded panel for another idea.</div>}
       {p.origin !== "recorded" && e?.busy && <div className="mb-3 text-xs text-ink-3">The versions on sale changed: the panel is looking again…</div>}
-      <div className="grid grid-cols-12 gap-x-8 gap-y-5">
+      <div className="grid grid-cols-12 gap-x-8 gap-y-5" title={`Modelled, not measured: synthetic humans, calibrated to recorded shop data (${cal.fitted_on}). In the human-market prediction each version's result is worth ${cal.prior_visits} visits of evidence: ${cal.prior_reason}. Pilot results outweigh it after that many visits. Synthetic humans are never counted as orders or revenue.${cal.held_out_ratio !== null ? ` Held-out check: predicted buy rate ×${cal.held_out_ratio.toFixed(2)} of the recorded one (median). ${cal.shape_transfers ? "The price response transfers." : "The price response does not transfer reliably."}` : ""}${pos.length > 1 ? ` Shelf order is shuffled per person. Picked by position: ${pos.map((x) => `${x.position}: ${x.chosen}`).join(" · ")}.` : ""}`}>
         <div className="col-span-12 lg:col-span-5">
           <div className="flex items-baseline gap-2">
             <span className="text-5xl font-semibold tabular-nums tracking-tight text-ink">{p.n}</span>
             <span className="text-sm text-ink-2">synthetic people saw the shelf · <span className="text-sale">{buys} bought</span> · <span style={{ color: DOT.consider }}>{considers} considering</span> · {p.n - buys - considers} left</span>
           </div>
-          <div className="mt-3 flex flex-wrap gap-[5px]" aria-label="One dot per synthetic person">
+          <div className="mt-3 flex flex-wrap gap-[5px]" aria-label="One dot per synthetic person" title={`Filled dot: belongs to one of the idea's buyer types. Ring: not in the market (${out} of ${p.n}).`}>
             {dots.map((r) => (
               <span key={r.human_id} title={`${r.backstory}\n\n“${r.reason}”`} className="h-2.5 w-2.5 rounded-full" style={r.in_market ? { background: DOT[r.decision] } : { border: `1px solid ${r.decision === "pass" ? "#4a4a50" : DOT[r.decision]}` }} />
             ))}
           </div>
-          <div className="mt-2 text-xs text-ink-3">Filled dot: belongs to one of the idea&apos;s buyer types. Ring: not in the market ({out} of {p.n}); most visitors to a page are not.</div>
           <table className="mt-4 w-full text-sm">
             <thead><tr className="text-left text-xs text-ink-3"><th className="pb-1 font-normal">Version</th><th className="pb-1 text-right font-normal">Price</th><th className="pb-1 text-right font-normal">Bought</th><th className="pb-1 text-right font-normal">Human sales per 1,000</th></tr></thead>
             <tbody>
               {ests.slice(0, 5).map(({ v, est }) => (
                 <tr key={v.id} className="border-t border-hairline">
-                  <td className="max-w-0 truncate py-1.5 pr-2 text-ink-2" title={v.title}>{v.title}</td>
+                  <td className="py-1.5 pr-2 leading-snug text-ink-2">{v.title}</td>
                   <td className="py-1.5 text-right tabular-nums text-ink-2">{eur(v.price_cents)}</td>
                   <td className="py-1.5 text-right tabular-nums text-ink-3">{est!.buy}/{est!.n}</td>
                   <td className="py-1.5 text-right tabular-nums text-ink">{num(est!.per_1000.sales)} <span className="text-xs text-ink-3">({num(est!.per_1000.lo)}–{num(est!.per_1000.hi)})</span></td>
@@ -126,18 +125,13 @@ export function Humans({ treeId, leaderId, shelfKey, className = "", i = 0 }: { 
         </div>
         <div className="col-span-12 flex flex-col gap-2 lg:col-span-7">
           <div className="text-sm text-ink-2">In their own words</div>
-          {quotes.map((r) => (
+          {quotes.slice(0, 2).map((r) => (
             <div key={r.human_id} className="rounded-xl border border-hairline px-3 py-2">
               <div className="text-sm leading-snug text-ink">“{r.reason}”</div>
               <div className="mt-1 text-xs text-ink-3"><span style={{ color: DOT[r.decision] === DOT.pass ? "var(--ink-2)" : DOT[r.decision] }}>{r.decision === "buy" ? "bought" : r.decision === "consider" ? "considering" : "left"}</span>{r.price_cents ? ` · ${eur(r.price_cents)}, shown ${r.position}${["st", "nd", "rd"][r.position! - 1] ?? "th"}` : ""} · {r.backstory}</div>
             </div>
           ))}
-          {pos.length > 1 && <div className="text-xs text-ink-3">Shelf order is shuffled per person. Picked by position: {pos.map((x) => `${x.position}: ${x.chosen}`).join(" · ")}.</div>}
         </div>
-      </div>
-      <div className="mt-4 border-t border-hairline pt-3 text-xs leading-relaxed text-ink-3">
-        Modelled, not measured: synthetic humans, calibrated to recorded shop data ({cal.fitted_on}). In the human-market prediction each version&apos;s result is <span className="text-ink-2">worth {cal.prior_visits} visits of evidence</span>: {cal.prior_reason}. Pilot results outweigh it after that many visits. Synthetic humans are never counted as orders or revenue.{" "}
-        {cal.held_out_ratio !== null && <>Held-out check: predicted buy rate ×{cal.held_out_ratio.toFixed(2)} of the recorded one (median). {cal.shape_transfers ? "The price response transfers." : "The price response does not transfer reliably."}</>}
       </div>
     </Tile>
   );
