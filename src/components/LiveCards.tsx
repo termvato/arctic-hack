@@ -2,10 +2,11 @@
 import { useMemo } from "react";
 import QRCode from "qrcode";
 import type { Variant } from "@/contracts";
-import { fmtEur, Label } from "./Label";
+import { fmtEur, fmtPct, Label } from "./Label";
+import type { Rates } from "./market";
 
 /** QR as SVG with the standard 4-module quiet zone. */
-function Qr({ text, size = 124 }: { text: string; size?: number }) {
+function Qr({ text, size = 104 }: { text: string; size?: number }) {
   const { path, n } = useMemo(() => {
     const m = QRCode.create(text, { errorCorrectionLevel: "M" }).modules;
     let d = "";
@@ -13,47 +14,71 @@ function Qr({ text, size = 124 }: { text: string; size?: number }) {
     return { path: d, n: m.size + 8 };
   }, [text]);
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges" className="shrink-0 rounded bg-white">
+    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges" className="shrink-0 bg-white">
       <path d={path} fill="#000" />
     </svg>
   );
 }
 
-export function LiveCards({ variants, salesBy, viewsBy }: { variants: Variant[]; salesBy: Map<string, number>; viewsBy: Map<string, number> }) {
-  const live = variants.filter((v) => v.status === "live").sort((a, b) => b.generation - a.generation || (salesBy.get(b.id) ?? 0) - (salesBy.get(a.id) ?? 0));
-  if (!live.length) return <div className="text-sm text-zinc-500">Nothing live right now.</div>;
+/** Simulated (white dot, modelled) vs real (grey dot, measured) buy rate on one hairline track. */
+function RateTrack({ r, max }: { r: Rates | undefined; max: number }) {
+  const pos = (p: number) => `${Math.min(100, (p / max) * 100)}%`;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-1">
+      <div className="relative h-4">
+        <div className="absolute inset-x-0 top-1/2 h-px bg-hairline" />
+        {r?.sim != null && <span title={`simulated buy rate ${fmtPct(r.sim)} (modelled, ${r.simViews} sim views)`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink-3 bg-white" style={{ left: pos(r.sim) }} />}
+        {r?.real != null && <span title={`real buy rate ${fmtPct(r.real)} (measured, ${r.sales}/${r.realViews})`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e8e93]" style={{ left: pos(r.real) }} />}
+      </div>
+      <div className="flex justify-between text-sm text-ink-2">
+        <span>
+          ○ {r?.sim != null ? fmtPct(r.sim) : "–"}
+          <Label kind="modelled" />
+        </span>
+        <span>
+          ● {r?.real != null ? fmtPct(r.real) : "–"}
+          <Label kind="measured" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Variant[]; salesBy: Map<string, number>; viewsBy: Map<string, number>; rates: Rates[] }) {
+  const live = variants.filter((v) => v.status === "live").sort((a, b) => b.generation - a.generation || (salesBy.get(b.id) ?? 0) - (salesBy.get(a.id) ?? 0));
+  const byId = new Map(rates.map((r) => [r.variant_id, r]));
+  const max = Math.max(0.05, ...rates.flatMap((r) => [r.sim ?? 0, r.real ?? 0])) * 1.15;
+  if (!live.length) return <div className="py-8 text-ink-3">Nothing live.</div>;
+  return (
+    <div className="flex flex-col">
       {live.map((v) => {
         const sales = salesBy.get(v.id) ?? 0;
         const views = viewsBy.get(v.id) ?? 0;
         return (
-          <div key={`${v.id}-${sales}`} className="live-card flex gap-3 rounded-xl border border-amber-500/50 bg-amber-950/30 p-3">
+          <div key={v.id} className="row-in flex gap-4 border-b border-hairline py-4 last:border-b-0">
             {v.checkout_url ? (
               <a href={v.checkout_url} target="_blank" rel="noreferrer">
                 <Qr text={v.checkout_url} />
               </a>
             ) : (
-              <div className="grid h-[124px] w-[124px] place-items-center rounded bg-zinc-800 text-xs text-zinc-500">no link</div>
+              <div className="grid h-[104px] w-[104px] shrink-0 place-items-center bg-white text-sm text-ink-3">no link</div>
             )}
-            <div className="flex min-w-0 flex-col gap-1">
-              <div className="text-xs text-amber-400">gen {v.generation} · live</div>
-              <div className="font-semibold leading-tight text-amber-100">{v.title}</div>
-              <div className="text-2xl font-bold text-white">
-                {fmtEur(v.price_cents)}
-                <Label kind="cited" href={v.checkout_url} />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex items-center gap-2 text-base font-medium leading-snug">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
+                <span className="line-clamp-2">{v.title}</span>
               </div>
-              <div className="text-sm text-zinc-300">
-                <span className="whitespace-nowrap">
-                  {views} {views === 1 ? "view" : "views"}
-                  <Label kind="measured" />
-                </span>{" "}
-                ·{" "}
-                <span className="whitespace-nowrap text-emerald-300">
-                  {sales} {sales === 1 ? "sale" : "sales"}
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-2xl font-semibold">
+                  {fmtEur(v.price_cents)}
+                  <Label kind="cited" href={v.checkout_url} />
+                </span>
+                <span className="whitespace-nowrap text-sm text-ink-2">
+                  <span key={sales} className={`row-in inline-block ${sales ? "text-sale" : ""}`}>{sales} sold</span> / {views} seen
                   <Label kind="measured" />
                 </span>
               </div>
+              <RateTrack r={byId.get(v.id)} max={max} />
             </div>
           </div>
         );

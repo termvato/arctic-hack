@@ -1,19 +1,32 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useAppState } from "./useAppState";
+import { useBuyers } from "./useBuyers";
 import { Forest } from "./Forest";
 import { ErrorChart } from "./ErrorChart";
 import { TwinStrip } from "./TwinStrip";
 import { LiveCards } from "./LiveCards";
 import { FounderInput } from "./FounderInput";
+import { BacktestPanel } from "./BacktestPanel";
+import { Button } from "./Button";
 import { Label } from "./Label";
+import { buyRates, latestAgentVisits, simVisits, type SimRun } from "./market";
 
 type Toast = { id: number; msg: string; kind: "error" | "ok" };
+
+async function post<T>(url: string, body?: unknown): Promise<T> {
+  const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = (await res.json().catch(() => ({}))) as T & { ok?: boolean; error?: string };
+  if (!res.ok || j.ok === false) throw new Error(`${url}: ${j.error ?? `HTTP ${res.status}`}`);
+  return j;
+}
 
 export function Dashboard() {
   const { state, error, updatedAt, fresh } = useAppState(2000);
   const [picked, setPicked] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
+  const [sims, setSims] = useState<Record<string, SimRun>>({});
 
   const toast = (msg: string, kind: Toast["kind"]) => {
     const id = Date.now() + Math.random();
@@ -25,6 +38,10 @@ export function Dashboard() {
   // Follow the newest tree unless the user clicked a branch that still exists.
   const tree = trees.find((t) => t.id === picked) ?? trees[0];
   const treeId = tree?.id;
+  const need = state?.needs.find((n) => n.tree_id === treeId);
+  const buyers = useBuyers(treeId);
+  // A sim run describes one generation's shelf; drop it once the branch evolves.
+  const sim = treeId && sims[treeId]?.generation === tree?.generation ? sims[treeId] : undefined;
 
   const view = useMemo(() => {
     const all = state?.variants ?? [];
@@ -33,95 +50,146 @@ export function Dashboard() {
     for (const s of state?.sales ?? []) salesBy.set(s.variant_id, (salesBy.get(s.variant_id) ?? 0) + 1);
     const viewsBy = new Map<string, number>();
     for (const e of state?.exposures ?? []) viewsBy.set(e.variant_id, (viewsBy.get(e.variant_id) ?? 0) + e.views);
+    const live = variants.filter((v) => v.status === "live").map((v) => v.id);
     return {
       all,
       variants,
       salesBy,
       viewsBy,
+      rates: buyRates(live, sim, salesBy, viewsBy),
       reports: (state?.reports ?? []).filter((r) => r.tree_id === treeId),
       twins: (state?.twins ?? []).filter((t) => t.tree_id === treeId),
       totalSales: variants.reduce((a, v) => a + (salesBy.get(v.id) ?? 0), 0),
     };
-  }, [state, treeId]);
+  }, [state, treeId, sim]);
+
+  const agentVisits = useMemo(() => latestAgentVisits(buyers.decisions), [buyers.decisions]);
+  const visits = useMemo(() => [...simVisits(sim), ...agentVisits], [sim, agentVisits]);
+  const agentBuys = agentVisits.filter((v) => v.buy).length;
+
+  const run = async (what: "gen" | "buyers" | "sim") => {
+    if (!treeId) return;
+    if (busy.has(what)) return;
+    setBusy((b) => new Set(b).add(what));
+    try {
+      if (what === "gen") {
+        const { report } = await post<{ report?: { generation: number; killed: string[]; cloned: string[] } }>(`/api/trees/${encodeURIComponent(treeId)}/generation`);
+        toast(report ? `Generation ${report.generation}: ${report.cloned.length} winners, ${report.killed.length} variants died.` : "Next generation done.", "ok");
+      } else if (what === "buyers") {
+        const r = await post<{ already_running?: boolean }>("/api/buyers", { tree_id: treeId });
+        toast(r.already_running ? "Buyers are already shopping." : state?.mode === "live" ? "Agent buyers sent." : "Mock mode: agent buyers only shop in live mode.", "ok");
+      } else {
+        const r = await post<SimRun>("/api/sim", { tree_id: treeId });
+        setSims((s) => ({ ...s, [treeId]: r }));
+      }
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), "error");
+    } finally {
+      setBusy((b) => {
+        const n = new Set(b);
+        n.delete(what);
+        return n;
+      });
+    }
+  };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 gap-3 lg:h-screen lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_minmax(0,1fr)_230px] bg-zinc-950 p-3 text-zinc-100">
-      <header className="flex flex-wrap items-center gap-4 lg:col-span-2 lg:flex-nowrap">
-        <h1 className="text-2xl font-black tracking-tight">
-          <span className="text-emerald-400">Primordial</span>
-        </h1>
-        <span className="hidden text-sm text-zinc-400 2xl:inline">evolve in sim, test in reality, fix the sim</span>
+    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[auto_minmax(0,1fr)_270px]">
+      <header className="flex flex-wrap items-center gap-6 border-b border-hairline px-8 py-4 lg:col-span-2 lg:flex-nowrap">
+        <h1 className="text-2xl font-semibold tracking-tight">Primordial</h1>
         <FounderInput onToast={toast} onStarted={() => setPicked(null)} />
-        <div className="flex shrink-0 items-center gap-3 text-sm">
-          {error && <span className="rounded bg-red-900/60 px-2 py-0.5 text-red-200">state offline: {error}</span>}
-          {state && (
-            <span className={`rounded px-2 py-0.5 font-mono uppercase ${state.mode === "live" ? "bg-emerald-900/60 text-emerald-200" : "bg-zinc-800 text-zinc-300"}`}>
-              {state.mode}
-            </span>
-          )}
-          <span className="font-mono text-zinc-500">{updatedAt ? new Date(updatedAt).toLocaleTimeString() : "loading…"}</span>
+        <div className="flex shrink-0 items-center gap-4 text-sm text-ink-2">
+          {error && <span className="text-death">offline</span>}
+          {state && <span className="uppercase tracking-wider">{state.mode}</span>}
+          <span className="tabular-nums text-ink-3">{updatedAt ? new Date(updatedAt).toLocaleTimeString() : "…"}</span>
         </div>
       </header>
 
-      <main className="flex h-[70vh] min-h-0 flex-col gap-2 lg:h-auto rounded-2xl border border-zinc-800 bg-zinc-900/30 p-4">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 className="text-xl font-bold">{tree ? tree.title : "The tree of ideas"}</h2>
-          <span className="text-sm text-zinc-400">
-            {trees.length} {trees.length === 1 ? "branch" : "branches"}
-          </span>
-          <span className="ml-auto text-sm text-zinc-300">
-            selected: {view.variants.length} variants · {view.totalSales} sales<Label kind="measured" />
-          </span>
+      <main className="flex h-[75vh] min-h-0 flex-col gap-3 px-8 pt-5 lg:h-auto">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xl font-semibold">{need?.text ?? tree?.title ?? "No branch yet"}</div>
+            {tree && (
+              <div className="text-sm text-ink-2">
+                gen {tree.generation} · {view.variants.length} variants · {view.totalSales} sold
+                <Label kind="measured" />
+                {(buyers.running || agentVisits.length > 0) && (
+                  <span>
+                    {" "}
+                    · {buyers.running ? "buyers shopping…" : `${agentVisits.length} agent visits, ${agentBuys} bought`}
+                    {!buyers.running && <Label kind="measured" />}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+          {tree && (
+            <div className="flex gap-2">
+              <Button busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="POST /api/buyers: Claude agent buyers visit the live variants">
+                {buyers.running ? "Shopping…" : "Send buyers"}
+              </Button>
+              <Button primary busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="POST /api/trees/:id/generation: kill wrong twins, mutate winners">
+                {busy.has("gen") ? "Evolving…" : "Next generation"}
+              </Button>
+            </div>
+          )}
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
-          <span>
-            card: price<Label kind="cited" /> · p_buy<Label kind="modelled" /> · sales<Label kind="measured" />
-          </span>
-          <span><span className="text-zinc-300">■</span> sim: world model only</span>
-          <span><span className="text-amber-400">■</span> live on CREEM</span>
-          <span><span className="text-emerald-400">■</span> winner: real sales, gets children</span>
-          <span><span className="text-red-400">■</span> dead: pruned</span>
-          <span><span className="text-zinc-300">×3</span> folded siblings (hover)</span>
-          <span className="text-zinc-500">click a branch to select it</span>
+        <div className="flex flex-wrap gap-x-5 text-sm text-ink-2">
+          <span><Dot c="border border-ink-3 bg-white" /> variant</span>
+          <span><Dot c="border-[3px] border-accent bg-white" /> live</span>
+          <span><Dot c="bg-accent" /> winner</span>
+          <span><Dot c="bg-death" /> dead</span>
+          <span><Dot c="bg-sale" /> sale</span>
+          <span><Dot c="border border-[#8e8e93] bg-white" small /> simulated buyer</span>
+          <span><Dot c="bg-[#8e8e93]" small /> agent buyer</span>
         </div>
         <div className="min-h-0 flex-1">
-          <Forest
-            trees={state?.trees ?? []}
-            needs={state?.needs ?? []}
-            variants={view.all}
-            salesBy={view.salesBy}
-            selectedId={treeId}
-            fresh={fresh}
-            onSelect={setPicked}
-          />
+          <Forest trees={state?.trees ?? []} needs={state?.needs ?? []} variants={view.all} salesBy={view.salesBy} selectedId={treeId} fresh={fresh} visits={visits} onSelect={setPicked} />
         </div>
       </main>
 
-      <aside className="flex max-h-[80vh] min-h-0 flex-col gap-3 lg:max-h-none rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-        <div className="flex items-baseline justify-between">
-          <h2 className="truncate text-lg font-bold text-amber-300">Live now: scan to buy</h2>
-          <span className="text-xs text-zinc-400">CREEM test card</span>
+      <aside className="flex max-h-[90vh] min-h-0 flex-col gap-2 border-t border-hairline px-8 pt-5 lg:max-h-none lg:border-t-0 lg:border-l">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="text-xl font-semibold">Live</div>
+            <div className="text-sm text-ink-2">
+              ○ simulated vs ● real buy rate
+              {sim && (
+                <span className="text-ink-3">
+                  {" "}
+                  · {new Set(sim.per_persona.map((p) => p.persona_id)).size} personas, {sim.backend}
+                </span>
+              )}
+            </div>
+          </div>
+          {tree && (
+            <Button busy={busy.has("sim")} onClick={() => run("sim")} title="POST /api/sim: the simulated crowd shops the current generation">
+              {busy.has("sim") ? "Simulating…" : "Simulate"}
+            </Button>
+          )}
         </div>
-        <div className="min-h-0 flex-1 overflow-auto pr-1">
-          <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} />
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
         </div>
       </aside>
 
-      <section className="grid min-h-0 grid-cols-1 gap-6 lg:col-span-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <section className="grid min-h-0 grid-cols-1 gap-10 border-t border-hairline px-8 py-5 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <ErrorChart reports={view.reports} twinsTotal={view.twins.length} />
-        <TwinStrip twins={view.twins} />
+        <TwinStrip twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
+        <BacktestPanel />
       </section>
 
-      <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2">
         {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`toast pointer-events-auto rounded-lg px-4 py-3 text-sm shadow-xl ${t.kind === "error" ? "bg-red-600 text-white" : "bg-emerald-600 text-white"}`}
-          >
+          <div key={t.id} className={`toast pointer-events-auto rounded-full bg-ink px-5 py-2.5 text-base ${t.kind === "error" ? "text-[#ff6961]" : "text-white"}`}>
             {t.msg}
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+function Dot({ c, small }: { c: string; small?: boolean }) {
+  return <span className={`inline-block rounded-full align-middle ${small ? "h-2.5 w-2.5" : "h-3.5 w-3.5"} ${c}`} />;
 }

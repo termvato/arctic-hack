@@ -1,14 +1,8 @@
 export type Kind = "measured" | "modelled" | "cited";
 
-const STYLE: Record<Kind, string> = {
-  measured: "text-emerald-300 border-emerald-400/40",
-  modelled: "text-sky-300 border-sky-400/40",
-  cited: "text-violet-300 border-violet-400/40",
-};
-
-/** Small provenance tag shown next to every number on screen. */
+/** Tiny provenance tag shown next to every number on screen. */
 export function Label({ kind, href }: { kind: Kind; href?: string | null }) {
-  const cls = `ml-1 inline-block rounded border px-1 align-middle text-[0.6em] font-medium uppercase leading-tight tracking-wide ${STYLE[kind]}`;
+  const cls = "ml-1 align-super text-[0.55em] font-medium uppercase tracking-wider text-ink-3";
   return href ? (
     <a href={href} target="_blank" rel="noreferrer" className={`${cls} underline`}>
       {kind}

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Button } from "./Button";
 
 export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, kind: "error" | "ok") => void; onStarted: () => void }) {
   const [text, setText] = useState("");
@@ -20,7 +21,7 @@ export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, ki
         const body = await res.text().catch(() => "");
         throw new Error(`POST /api/trees failed: HTTP ${res.status}${body && body.length < 160 ? ` ${body}` : ""}`);
       }
-      onToast("Tree started. Watch it grow.", "ok");
+      onToast("New branch planted.", "ok");
       setText("");
       setUrl("");
       onStarted();
@@ -31,32 +32,14 @@ export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, ki
     }
   };
 
+  const field = "min-w-0 rounded-full border border-hairline bg-white px-5 py-2 text-base text-ink outline-none placeholder:text-ink-3 focus:border-ink-2";
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 lg:basis-auto lg:flex-nowrap">
-      <label htmlFor="idea" className="shrink-0 text-sm font-semibold uppercase tracking-wider text-zinc-400">
-        Your idea
-      </label>
-      <input
-        id="idea"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="I'd pay for a simple way to track freelance invoices"
-        className="min-w-0 flex-1 basis-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-base lg:basis-auto text-zinc-100 outline-none focus:border-emerald-500"
-      />
-      <input
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        type="url"
-        placeholder="Product URL (optional)"
-        className="min-w-0 flex-1 rounded-lg lg:w-56 lg:flex-none border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-500"
-      />
-      <button
-        type="submit"
-        disabled={busy}
-        className="rounded-lg bg-emerald-500 px-5 py-2 text-base font-bold text-black transition hover:bg-emerald-400 disabled:opacity-50"
-      >
-        {busy ? "Starting…" : "Start"}
-      </button>
+      <input id="idea" aria-label="Your idea" value={text} onChange={(e) => setText(e.target.value)} placeholder="An idea, in one sentence" className={`${field} flex-1 basis-full lg:basis-auto`} />
+      <input aria-label="Product URL (optional)" value={url} onChange={(e) => setUrl(e.target.value)} type="url" placeholder="URL (optional)" className={`${field} flex-1 lg:w-56 lg:flex-none`} />
+      <Button primary busy={busy}>
+        {busy ? "Planting…" : "Start"}
+      </Button>
     </form>
   );
 }
