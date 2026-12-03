@@ -1,10 +1,12 @@
 "use client";
 // Guided demo (docs/TOUR.md): a spotlight tour the founder drives while pitching. It points at the app and reads its
-// state; the one thing it does is start a live run (autopilot) once per tour start. Edit the words in STEPS.
+// state; while it plays, the dashboard replays a recorded run of one idea (replay.ts). Edit the words in STEPS.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { AppState } from "@/contracts";
 import type { FlowData } from "./Flow";
+import { pickReplayTree, replayClock, replaySpans, replaySpeed, type Replay } from "./replay";
 import { META, RACE } from "./raceData";
 import { SPRING } from "./springs";
 
@@ -31,12 +33,17 @@ export type TourStep = {
   extra?: boolean;
   /** In the auto run, wait up to this many extra seconds for ready(). */
   hold?: number;
+  /** Show the idea's text being typed into the target's input (visual only, never submitted). */
+  typing?: boolean;
 };
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
 const t = (id: string) => `[data-tour="${id}"]`;
 
 /** The one-minute walkthrough, in pitch order, then the extra stops. Edit the words here. */
+/** Typed into the idea box on the first 20-second stop when no idea is selected (a picture only). */
+export const TOUR_EXAMPLE_IDEA = "calibration data for the SO-101 robot arm";
+
 export const STEPS: TourStep[] = [
   { id: "open", target: null, seconds: 6, headline: "No founder should launch on gut." },
   { id: "predict", chapter: "PREDICT", target: `${t("idea")}, ${t("twin")}`, headline: "Type an idea; the market twin predicts sales", tech: "200 candidate demand curves: a particle filter over buyers", waiting: "waiting for an idea to be planted…", ready: (d) => d.idea != null && !d.planting && d.twinsAlive > 0 },
@@ -49,16 +56,35 @@ export const STEPS: TourStep[] = [
   { id: "challenge", extra: true, target: t("challenge"), sheet: "challenge", prefer: "above", headline: "Your turn: can you beat it?", tech: "Pick a price; we race it on the same visits" },
 ];
 
+/** The default 20-second version (`/?demo=1`, the button): 4 stops of 5 s, then the overlay fades out by itself. */
+export const QUICK_STEPS: TourStep[] = [
+  { id: "q-idea", target: t("idea"), seconds: 5, typing: true, headline: "You type an idea." },
+  { id: "q-predict", target: t("twin"), seconds: 5, headline: "It predicts every version." },
+  { id: "q-correct", target: t("buyers"), seconds: 5, headline: "Real checkouts correct it." },
+  { id: "q-launch", target: t("launch"), seconds: 5, headline: "It tells you what to launch." },
+];
+
 export const secondsOf = (s: TourStep) => s.seconds ?? 10;
+/** A tour: its steps; `last` is the end card it stops on, or steps.length when it fades out by itself. */
+export type Route = { steps: TourStep[]; last: number; seconds: number };
+const route = (steps: TourStep[], endCard: boolean): Route => {
+  const auto = steps.filter((x) => !x.extra);
+  const last = endCard ? steps.map((x) => !x.extra).lastIndexOf(true) : auto.length;
+  return { steps, last, seconds: auto.reduce((a, x) => a + secondsOf(x), 0) };
+};
+export const LONG = route(STEPS, true);
+export const QUICK = route(QUICK_STEPS, false);
+/** `/?demo=60` is the one-minute version; anything else the 20-second one. */
+export const routeFor = (demo: string | null) => (demo === "60" ? LONG : QUICK);
 /** The auto run stops on its last stop (the end card). */
-export const RUN_LAST = STEPS.map((s) => !s.extra).lastIndexOf(true);
-export const runStart = (i: number) => STEPS.slice(0, i).filter((s) => !s.extra).reduce((a, s) => a + secondsOf(s), 0);
-export const RUN_SECONDS = runStart(RUN_LAST) + secondsOf(STEPS[RUN_LAST]);
+export const RUN_LAST = LONG.last;
+export const runStart = (i: number, r: Route = LONG) => r.steps.slice(0, i).filter((x) => !x.extra).reduce((a, x) => a + secondsOf(x), 0);
+export const RUN_SECONDS = LONG.seconds;
 
 /** The step counter: "3 of 6" in the auto run, none on the end card, just the number on the extra stops. */
-export function counter(i: number): string | null {
-  if (STEPS[i]?.extra) return `${i + 1}`;
-  return i < RUN_LAST ? `${i + 1} of ${RUN_LAST}` : null;
+export function counter(i: number, r: Route = LONG): string | null {
+  if (r.steps[i]?.extra) return `${i + 1}`;
+  return i < r.last ? `${i + 1} of ${r.last}` : null;
 }
 
 /** Auto run: move on after the step's seconds, or, on a hold step that is not ready yet, when it is (at most `hold` s later). */
@@ -67,32 +93,7 @@ export function autoNext(s: TourStep, ms: number, ready: boolean): boolean {
   return ms >= due && (ready || !s.hold || ms >= due + s.hold * 1000);
 }
 
-/** Planted when the tour starts and no idea is selected. */
-export const TOUR_EXAMPLE_IDEA = "calibration data for the SO-101 robot arm";
-export type LiveRun = "running" | "autopilot" | "plant";
-export const liveRunPlan = (treeId: string | undefined, running: boolean): LiveRun => (running ? "running" : treeId ? "autopilot" : "plant");
-
-/** The live run behind the tour: start() once per tour start; update() on every state change. */
-export function liveRunner(run: (treeId: string) => void, plant: (text: string) => Promise<string | undefined>) {
-  let pending: string | null = null; // "" while the example idea is being planted, then its id
-  return {
-    start(treeId: string | undefined, running: boolean): LiveRun {
-      const plan = liveRunPlan(treeId, running);
-      if (plan === "autopilot") run(treeId!);
-      if (plan === "plant" && pending == null) {
-        pending = "";
-        void plant(TOUR_EXAMPLE_IDEA).then((id) => { pending = id ?? null; }, () => { pending = null; });
-      }
-      return plan;
-    },
-    /** After the example plant: start autopilot once the dashboard shows the new idea. */
-    update(treeId: string | undefined, planting: boolean) {
-      if (pending && !planting && treeId === pending) { pending = null; run(treeId); }
-    },
-  };
-}
-
-export type TourLive = { treeId: string | undefined; autopilot: (treeId: string) => unknown; onPlanted: (treeId?: string) => void; onBusy: (busy: boolean) => void };
+export type TourReplay = { state: AppState | null; treeId: string | undefined; decisions?: Replay["decisions"]; onReplay: (r: Replay | null) => void };
 
 export type TourAction = number | "exit" | "auto";
 /** Keys: Right, Space or Page Down next; Left or Page Up back; 1 to 9 jump (0 is step 10); Home first, End last; A auto; Esc exit. */
@@ -182,52 +183,77 @@ const PAD = 10, RX = 26;
 type Geo = { holes: Rect[]; view: Size; card: Size };
 
 /** The "Guided demo" header button plus the overlay. `?demo=1` in the URL starts it. */
-export function Tour({ d, onSheet, live }: { d: FlowData; onSheet: (s: TourSheet | null) => void; live: TourLive }) {
+export function Tour({ d, onSheet, replay }: { d: FlowData; onSheet: (s: TourSheet | null) => void; replay: TourReplay }) {
   const [i, setI] = useState<number | null>(null);
   const [auto, setAuto] = useState(false);
+  const [r, setR] = useState<Route>(QUICK);
+  const [leaving, setLeaving] = useState(false);
+  const rr = useRef(r);
   const at = useRef<number | null>(null);
-  const now = useRef({ d, live });
-  useEffect(() => { at.current = i; now.current = { d, live }; });
+  const now = useRef({ d, replay });
+  useEffect(() => { at.current = i; now.current = { d, replay }; rr.current = r; });
 
-  // The same plant call as the idea box.
-  const runner = useRef<ReturnType<typeof liveRunner> | null>(null);
-  runner.current ??= liveRunner(
-    (id) => void now.current.live.autopilot(id),
-    async (text) => {
-      const l = now.current.live;
-      l.onBusy(true);
-      try {
-        const res = await fetch("/api/trees", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
-        if (!res.ok) return undefined;
-        const { tree } = (await res.json().catch(() => ({}))) as { tree?: { id?: string } };
-        l.onPlanted(tree?.id);
-        return tree?.id;
-      } finally {
-        l.onBusy(false);
-      }
-    },
-  );
-  useEffect(() => { runner.current?.update(live.treeId, d.planting); }, [live.treeId, d.planting]);
+  // The recorded run of one idea, its clock mapped onto the auto run; the view snaps back on exit and at the end card.
+  const [speed, setSpeed] = useState<string | null>(null);
+  const play = useRef<(() => void) | null>(null);
+  const started = useRef<number | null>(null); // tour start, while the replay waits for the first state
+  const stopReplay = () => { started.current = null; play.current?.(); play.current = null; };
+  const startReplay = (t0: number) => {
+    const { state, treeId } = now.current.replay;
+    if (!state) { started.current = t0; return; }
+    // A running autopilot follows the selected idea; switching or cutting its view would steer the live run.
+    if (now.current.d.auto) return;
+    const tree = pickReplayTree(state, treeId);
+    if (!tree) return;
+    let alive = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    play.current = () => { alive = false; clearInterval(timer); setSpeed(null); now.current.replay.onReplay(null); };
+    const known = tree === treeId ? Promise.resolve({ decisions: now.current.replay.decisions }) : null;
+    void (known ?? fetch(`/api/buyers?tree_id=${encodeURIComponent(tree)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : {}))
+      .catch(() => ({})))
+      .then((j: { decisions?: Replay["decisions"] }) => {
+        if (!alive) return;
+        const decisions = j.decisions ?? [];
+        const spans = replaySpans(state, tree, decisions);
+        if (!spans.length || spans.at(-1)!.end <= spans[0].start) return;
+        const total = runStart(rr.current.last, rr.current) * 1000;
+        setSpeed(replaySpeed(spans, total / 1000));
+        const tick = () => now.current.replay.onReplay({ tree, t: replayClock(spans, (performance.now() - t0) / total), decisions });
+        tick();
+        timer = setInterval(tick, 150);
+      });
+  };
+  useEffect(() => stopReplay, []);
+  useEffect(() => {
+    if (started.current != null && replay.state) { const t0 = started.current; started.current = null; startReplay(t0); }
+  });
 
-  const go = (n: number | null) => {
-    const prev = at.current == null ? undefined : STEPS[at.current];
-    const next = n == null ? undefined : STEPS[n];
+  const go = (n: number | null, start?: Route) => {
+    if (start && at.current == null) { rr.current = start; setR(start); }
+    const steps = rr.current.steps;
+    const prev = at.current == null ? undefined : steps[at.current];
+    const next = n == null ? undefined : steps[n];
+    setLeaving(false);
     if (next?.sheet) onSheet(next.sheet);
     else if (next || prev?.sheet) onSheet(null);
     if (n == null) setAuto(false);
     else if (at.current == null) {
       setAuto(true);
       (document.activeElement as HTMLElement | null)?.blur?.();
-      runner.current?.start(now.current.live.treeId, !!now.current.d.auto);
+      stopReplay();
+      startReplay(performance.now());
     }
+    if (n == null || n === rr.current.last) stopReplay();
     setI(n);
   };
   const goRef = useRef(go);
   useEffect(() => { goRef.current = go; });
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("demo") !== "1") return;
-    const timer = setTimeout(() => goRef.current(0), 0);
+    const demo = new URLSearchParams(window.location.search).get("demo");
+    if (demo !== "1" && demo !== "60") return;
+    const timer = setTimeout(() => goRef.current(0, routeFor(demo)), 0);
     return () => clearTimeout(timer);
   }, []);
 
@@ -240,7 +266,7 @@ export function Tour({ d, onSheet, live }: { d: FlowData; onSheet: (s: TourSheet
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const a = tourKey(e.key, i, STEPS.length);
+      const a = tourKey(e.key, i, rr.current.steps.length);
       if (a == null) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -253,24 +279,29 @@ export function Tour({ d, onSheet, live }: { d: FlowData; onSheet: (s: TourSheet
   }, [i]);
 
   useEffect(() => {
-    if (i == null || !auto || STEPS[i].extra || i >= RUN_LAST) return;
+    const steps = r.steps;
+    if (i == null || !auto || steps[i].extra || i >= r.last) return;
     const t0 = performance.now();
     const timer = setInterval(() => {
-      if (autoNext(STEPS[i], performance.now() - t0, stepStatus(STEPS[i], now.current.d) !== "waiting")) goRef.current(i + 1);
+      if (!autoNext(steps[i], performance.now() - t0, stepStatus(steps[i], now.current.d) !== "waiting")) return;
+      if (i + 1 < r.last) goRef.current(i + 1);
+      else if (i + 1 < steps.length && !steps[i + 1].extra) goRef.current(i + 1);
+      // No end card: fade the overlay out and leave the live dashboard.
+      else { clearInterval(timer); setLeaving(true); setTimeout(() => goRef.current(null), 600); }
     }, 200);
     return () => clearInterval(timer);
-  }, [i, auto]);
+  }, [i, auto, r]);
 
   return (
     <>
-      <button type="button" onClick={() => go(0)} title="Guided demo for the pitch (or add ?demo=1 to the URL)" className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Guided demo</button>
-      {i != null && createPortal(<Overlay i={i} d={d} auto={auto} onAuto={() => setAuto((x) => !x)} onGo={go} />, document.body)}
+      <button type="button" onClick={() => go(0, QUICK)} title="Guided demo for the pitch (or add ?demo=1 to the URL)" className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Guided demo</button>
+      {i != null && createPortal(<Overlay r={r} leaving={leaving} i={i} d={d} speed={speed} auto={auto} onAuto={() => setAuto((x) => !x)} onGo={go} />, document.body)}
     </>
   );
 }
 
-function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: boolean; onAuto: () => void; onGo: (n: number | null) => void }) {
-  const step = STEPS[i];
+function Overlay({ r, leaving, i, d, speed, auto, onAuto, onGo }: { r: Route; leaving: boolean; i: number; d: FlowData; speed: string | null; auto: boolean; onAuto: () => void; onGo: (n: number | null) => void }) {
+  const step = r.steps[i];
   const still = useReducedMotion();
   const card = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<Geo>({ holes: [], view: { w: 1440, h: 900 }, card: { w: 0, h: 0 } });
@@ -319,7 +350,7 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
   const wide = !full && cardW > 640;
   const small = "text-[clamp(16px,1.15vw,21px)]";
   const chapter = step.chapter && <span className="font-semibold tracking-[0.18em] text-accent">{step.chapter}</span>;
-  const count = counter(i);
+  const count = counter(i, r);
   const badge = count && <span className="grid h-[1.9em] min-w-[1.9em] place-items-center rounded-full bg-accent px-2 font-semibold text-black tabular-nums">{i + 1}</span>;
   const notes = (
     <AnimatePresence mode="wait" initial={false}>
@@ -330,14 +361,14 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
             <span className={`h-2.5 w-2.5 rounded-full bg-[#ff9f0a] ${still ? "" : "animate-pulse"}`} />{step.waiting}
           </div>
         )}
-        {d.auto && (
-          <div className={`mt-3 flex items-center gap-2.5 ${small} text-sale`} title={d.auto.step}>
-            <span className={`h-2.5 w-2.5 rounded-full bg-sale ${still ? "" : "animate-pulse"}`} />live run · round {d.auto.round} · {d.auto.step}
+        {speed && (
+          <div className={`mt-3 flex items-center gap-2.5 ${small} text-ink-3`}>
+            <span className={`h-2.5 w-2.5 rounded-full bg-ink-3 ${still ? "" : "animate-pulse"}`} />recorded run · replayed at {speed}
           </div>
         )}
         {status === "ready" && flash > 0 && (
           <motion.div key={flash} className={`mt-2 flex items-center gap-2.5 ${small} font-medium text-sale`} initial={still ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={SPRING}>
-            <span className="h-2.5 w-2.5 rounded-full bg-sale shadow-[0_0_10px_var(--sale)]" />here it is, live
+            <span className="h-2.5 w-2.5 rounded-full bg-sale shadow-[0_0_10px_var(--sale)]" />here it is{speed ? "" : ", live"}
           </motion.div>
         )}
       </motion.div>
@@ -346,14 +377,14 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
   const controls = (
     <div className={`flex items-center gap-4 ${wide ? "shrink-0" : "w-full"}`}>
       <div className="flex items-center gap-1.5">
-        {STEPS.map((s, k) => (
+        {r.steps.map((s, k) => (
           <button key={s.id} type="button" onClick={() => onGo(k)} aria-label={`Step ${k + 1}: ${s.headline}`} className="grid h-5 place-items-center px-0.5">
             <span className={`block h-2.5 rounded-full transition-all duration-300 ${s.extra ? "scale-75" : ""} ${k === i ? "w-6 bg-accent" : k < i ? "w-2.5 bg-ink-2" : "w-2.5 bg-[#ffffff26]"}`} />
           </button>
         ))}
       </div>
       <div className="ml-auto flex items-center gap-3 text-sm text-ink-3">
-        <button type="button" onClick={onAuto} aria-pressed={auto} title={`Advance automatically, ${RUN_SECONDS} s in all (A)`} className={`relative overflow-hidden rounded-full border px-3 py-0.5 ${auto ? "border-accent text-ink" : "border-hairline hover:text-ink-2"}`}>
+        <button type="button" onClick={onAuto} aria-pressed={auto} title={`Advance automatically, ${r.seconds} s in all (A)`} className={`relative overflow-hidden rounded-full border px-3 py-0.5 ${auto ? "border-accent text-ink" : "border-hairline hover:text-ink-2"}`}>
           auto
         </button>
         {!wide && <span className="hidden whitespace-nowrap xl:inline">← → · Esc</span>}
@@ -361,11 +392,12 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
       </div>
     </div>
   );
-  const from = (runStart(i) / RUN_SECONDS) * 100, to = ((runStart(i) + secondsOf(step)) / RUN_SECONDS) * 100;
+  const from = (runStart(i, r) / r.seconds) * 100, to = ((runStart(i, r) + secondsOf(step)) / r.seconds) * 100;
   const tone = status === "waiting" ? "#ff9f0a" : "var(--accent)";
 
   return (
-    <div className="fixed inset-0 z-[80]" style={{ pointerEvents: "none" }} data-tour-overlay={step.id}>
+    <motion.div className="fixed inset-0 z-[80]" style={{ pointerEvents: "none" }} data-tour-overlay={step.id} initial={false} animate={{ opacity: leaving ? 0 : 1 }} transition={{ duration: still ? 0 : 0.5 }}>
+      {step.typing && step.target && <Typing target={step.target} text={d.idea ?? TOUR_EXAMPLE_IDEA} still={!!still} />}
       <svg className="absolute inset-0 h-full w-full" aria-hidden>
         <defs>
           <mask id="tour-mask">
@@ -408,11 +440,11 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
           <motion.div key={step.id} initial={still ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
             {!wide && (
               <div className="mb-3 flex items-center gap-3 text-[clamp(15px,1.05vw,19px)] font-medium text-ink-3">
-                {badge}{count?.includes(" of ") && <span className="tabular-nums">of {RUN_LAST}</span>}{chapter}
+                {badge}{count?.includes(" of ") && <span className="tabular-nums">of {r.last}</span>}{chapter}
               </div>
             )}
             <div className={`flex items-baseline gap-4 font-semibold leading-[1.08] tracking-tight ${full ? "text-[clamp(52px,5vw,96px)]" : "text-[clamp(30px,2.4vw,44px)]"}`}>
-              {wide && <span className="relative -top-1.5 flex items-center gap-3 text-[clamp(15px,1.05vw,19px)]">{badge}{chapter}</span>}{step.headline}
+              {wide && <span className="relative -top-1.5 flex items-center gap-3 text-[clamp(15px,1.05vw,19px)] font-medium text-ink-3">{badge}{count?.includes(" of ") && <span className="tabular-nums">of {r.last}</span>}{chapter}</span>}{step.headline}
             </div>
             {!wide && notes}
           </motion.div>
@@ -422,6 +454,37 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
           {controls}
         </div>
       </motion.div>
+    </motion.div>
+  );
+}
+
+/** Types the idea over the idea box's input as a picture only: the input itself is never changed or submitted. */
+function Typing({ target, text, still }: { target: string; text: string; still: boolean }) {
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number; bg: string; font: string } | null>(null);
+  const [n, setN] = useState(still ? text.length : 0);
+  useEffect(() => {
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = () => {
+      const el = document.querySelector<HTMLElement>(`${target} input, ${target} textarea`);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        let bg = "transparent";
+        for (let p: HTMLElement | null = el; p && /transparent|rgba\(0, 0, 0, 0\)/.test(bg); p = p.parentElement) bg = getComputedStyle(p).backgroundColor;
+        const next = { x: r.left, y: r.top, w: r.width, h: r.height, bg, font: getComputedStyle(el).font };
+        setBox((b) => (b && JSON.stringify(b) === JSON.stringify(next) ? b : next));
+      }
+      if (!still) setN(Math.min(text.length, Math.floor(((performance.now() - t0 - 400) / 2600) * text.length)));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, text, still]);
+  if (!box) return null;
+  return (
+    <div aria-hidden className="absolute z-[1] flex items-center overflow-hidden whitespace-nowrap text-ink" style={{ left: box.x, top: box.y, width: box.w, height: box.h, background: box.bg, font: box.font }}>
+      {text.slice(0, Math.max(0, n))}
+      <span className={`ml-0.5 inline-block h-[1.1em] w-[2px] bg-accent ${still ? "" : "animate-pulse"}`} />
     </div>
   );
 }
