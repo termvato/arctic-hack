@@ -24,7 +24,7 @@ Judge's idea → Plant → Send buyers → read one buyer's reason aloud → Nex
 "We tested the method on 1.6 million real shop sessions. Against the usual rule, where you drop anything that doesn't sell in its first visits, it earns twice the revenue: 63% of the best possible against 32%. And 91% of the time it ends on a truly top-3 product, against 52%. On 19 real launches, replayed with Keenable's Time Machine so there's no hindsight, it ranks them at 0.53, against 0.11 for price alone."
 
 **Business (10 s)**
-"Founders pay before they build: free for one idea in simulation, €49 a month to run pilots on your own CREEM store, €2 per extra pilot run, billed through CREEM. Tools that only survey simulated people charge six figures a year and never run a pilot."
+"Founders pay before they build: free for one idea in simulation, €49 a month to run pilots on your own CREEM store, €2 per extra pilot run, billed through CREEM. Tools that only survey simulated people are sold to enterprises and never run a pilot."
 
 **Close (5 s)**
 "Founders shouldn't launch on gut. Simulate, pilot, then decide with numbers."
