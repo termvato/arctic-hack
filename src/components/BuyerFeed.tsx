@@ -9,7 +9,10 @@ import { POP, SPRING } from "./springs";
 export function latestRound(decisions: AgentDecision[]) {
   const at = decisions.reduce((m, d) => (d.at > m ? d.at : m), "");
   const round = decisions.filter((d) => d.at === at);
-  return { visits: round.length, buys: round.filter((d) => d.buy).length };
+  const by = new Map<string, number>();
+  for (const d of round) if (d.engine) by.set(d.engine, (by.get(d.engine) ?? 0) + 1);
+  const engines = [...by].sort((a, b) => b[1] - a[1]).map(([e, n]) => `${e} ${n}`).join(" · ");
+  return { visits: round.length, buys: round.filter((d) => d.buy).length, engines };
 }
 
 /** The latest buyer round, newest first: who visited, what they did, and why in their own words.
@@ -50,9 +53,9 @@ export function BuyerFeed({ decisions, variants, running }: { decisions: AgentDe
                   </div>
                   <div className="line-clamp-2 text-sm leading-snug text-ink-2">“{d.reason}”</div>
                   {(v || d.engine) && (
-                    <div className="mt-0.5 truncate text-xs text-ink-3">
-                      {v?.title}
-                      {d.engine ? ` · ${d.engine}` : ""}
+                    <div className="mt-1 flex items-center gap-2 text-xs text-ink-3">
+                      {d.engine && <span className="shrink-0 rounded-full border border-hairline px-1.5 py-px text-[10px] uppercase tracking-wider">{d.engine}</span>}
+                      <span className="truncate">{v?.title}</span>
                     </div>
                   )}
                 </div>

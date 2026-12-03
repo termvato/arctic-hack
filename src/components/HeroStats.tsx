@@ -19,8 +19,12 @@ function Stat({ i, eyebrow, value, fmt, kind, note, tone }: { i: number; eyebrow
 }
 
 /** Four numbers an investor reads in two seconds: the model is learning, money is real, buyers convert, and it holds on real history. */
-export function HeroStats({ reports, errorFrom, sales, revenueCents, visits, buys, backtest }: { reports: GenerationReport[]; errorFrom?: string | null; sales: number; revenueCents: number; visits: number; buys: number; backtest: Backtest | null }) {
-  const errs = [...reports].sort((a, b) => a.generation - b.generation).filter((r) => r.error != null);
+export function HeroStats({ reports, errorFrom, engines, sales, revenueCents, visits, buys, backtest }: { reports: GenerationReport[]; errorFrom?: string | null; engines?: string; sales: number; revenueCents: number; visits: number; buys: number; backtest: Backtest | null }) {
+  // Only generations that real buyers actually saw; the error is pooled calibration: |predicted − real sales| / views.
+  const errs = [...reports].sort((a, b) => a.generation - b.generation).filter((r) => r.error != null && r.rows.some((x) => x.real_views > 0));
+  const lastRows = errs.at(-1)?.rows ?? [];
+  const predicted = lastRows.reduce((a, x) => a + x.predicted_p_buy * x.real_views, 0);
+  const got = lastRows.reduce((a, x) => a + x.real_sales, 0);
   const first = errs[0]?.error ?? null;
   const last = errs.at(-1)?.error ?? null;
   const drop = first != null && last != null && errs.length > 1 && first > 0 ? (first - last) / first : null;
@@ -37,12 +41,13 @@ export function HeroStats({ reports, errorFrom, sales, revenueCents, visits, buy
         kind="measured"
         tone={drop != null && drop > 0 ? "good" : undefined}
         note={
-          (drop == null ? "sim vs real, per generation" : `${drop > 0 ? "↓" : "↑"} ${Math.abs(drop * 100).toFixed(0)}% since generation ${errs[0].generation}`) +
-          (errorFrom ? ` · ${errorFrom.length > 28 ? errorFrom.slice(0, 27) + "…" : errorFrom}` : "")
+          (lastRows.length ? `predicted ${predicted.toFixed(1)} sales, got ${got}` : "sim vs real, per generation") +
+          (drop != null ? ` · ${drop > 0 ? "↓" : "↑"}${Math.abs(drop * 100).toFixed(0)}% since gen ${errs[0].generation}` : "") +
+          (errorFrom ? ` · ${errorFrom.length > 24 ? errorFrom.slice(0, 23) + "…" : errorFrom}` : "")
         }
       />
       <Stat i={1} eyebrow="Real sales" value={sales} fmt={(v) => Math.round(v).toString()} kind="measured" note={`€${(revenueCents / 100).toFixed(0)} through CREEM test checkout`} />
-      <Stat i={2} eyebrow="Agent buy rate" value={visits ? buys / visits : null} fmt={(v) => `${(v * 100).toFixed(0)}%`} kind="measured" note={visits ? `${buys} of ${visits} Claude buyers paid` : "send buyers to measure"} />
+      <Stat i={2} eyebrow="Agent buy rate" value={visits ? buys / visits : null} fmt={(v) => `${(v * 100).toFixed(0)}%`} kind="measured" note={visits ? `${buys} of ${visits} agent buyers bought${engines ? ` · ${engines}` : ""}` : "send buyers to measure"} />
       <Stat
         i={3}
         eyebrow={`Backtest · ${backtest?.n ?? 19} real launches`}

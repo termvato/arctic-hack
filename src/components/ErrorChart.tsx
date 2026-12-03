@@ -7,7 +7,8 @@ const M = { l: 44, r: 44, t: 16, b: 30 };
 
 /** World model error (measured, left axis) and twins alive (modelled, right axis) per generation. */
 export function ErrorChart({ reports, twinsTotal }: { reports: GenerationReport[]; twinsTotal: number }) {
-  const rs = [...reports].sort((a, b) => a.generation - b.generation);
+  // Only generations that real buyers saw: a generation with no views has no measured error to draw.
+  const rs = [...reports].sort((a, b) => a.generation - b.generation).filter((r) => r.rows.some((x) => x.real_views > 0));
   const maxGen = Math.max(1, ...rs.map((r) => r.generation));
   const maxErr = Math.max(0.05, ...rs.map((r) => r.error ?? 0)) * 1.15;
   const maxTw = Math.max(1, twinsTotal, ...rs.map((r) => r.twins_alive));

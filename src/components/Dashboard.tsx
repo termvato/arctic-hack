@@ -81,9 +81,10 @@ export function Dashboard() {
   // so a freshly planted idea never blanks the headline during the demo.
   const heroErr = useMemo(() => {
     const all = state?.reports ?? [];
-    if (view.reports.some((r) => r.error != null)) return { reports: view.reports, from: null as string | null };
+    const seen = (r: (typeof all)[number]) => r.error != null && r.rows.some((x) => x.real_views > 0);
+    if (view.reports.some(seen)) return { reports: view.reports, from: null as string | null };
     const byTree = new Map<string, number>();
-    for (const r of all) if (r.error != null) byTree.set(r.tree_id, (byTree.get(r.tree_id) ?? 0) + 1);
+    for (const r of all) if (seen(r)) byTree.set(r.tree_id, (byTree.get(r.tree_id) ?? 0) + 1);
     const best = [...byTree].sort((a, b) => b[1] - a[1])[0]?.[0];
     const t = state?.trees.find((x) => x.id === best);
     return { reports: all.filter((r) => r.tree_id === best), from: t ? (state?.needs.find((n) => n.tree_id === t.id)?.text ?? t.title) : null };
@@ -157,7 +158,7 @@ export function Dashboard() {
       </header>
 
       <section className="border-b border-hairline px-10 py-5 lg:col-span-2">
-        <HeroStats reports={heroErr.reports} errorFrom={heroErr.from} sales={view.allSales} revenueCents={view.allRevenue} visits={agentVisits.length} buys={agentBuys} backtest={backtest} />
+        <HeroStats reports={heroErr.reports} errorFrom={heroErr.from} engines={round.engines} sales={view.allSales} revenueCents={view.allRevenue} visits={agentVisits.length} buys={agentBuys} backtest={backtest} />
       </section>
 
       <main className="flex h-[75vh] min-h-0 flex-col gap-3 px-10 pt-6 lg:h-auto">
