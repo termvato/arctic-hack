@@ -19,3 +19,4 @@
 - 12:00 Vato: design theme Apple aluminium: white/grey dots for agents, colour pops only for events, very clean, bare-minimum UI. Saved in docs/protocols/design.md.
 - 12:00 Vato: integrate as we build; keep him in the loop with visuals; check on Kirill often. Saved in docs/protocols/integration.md.
 - 12:00 Merged #10, the Verda sim swarm. Live: the buy-rate ranking by price is right, but the level is about 10x too high, so residual calibration is needed.
+- 12:15 PROVEN LIVE: tree-602b76deba (Airbnb hosts checklist). Real LLM variants, CREEM test products, 15 Claude agent visits, 6 buys, 6 paid, 5 `ord_` sales recorded by the webhook. 6 of 15 decisions were truncated JSON at maxTokens 120, now raised to 400.
