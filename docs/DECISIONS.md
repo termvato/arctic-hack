@@ -57,3 +57,8 @@
 - LLM buyers are 10-25x too eager and about 5x too price-sensitive; our price curve is too steep too. The kill rule (3 views, 0 sales) would kill 79% of good real products.
 - Next: priors from REES46 (interest centred at about 3%, WTP sigma about 1.6); a posterior-based kill rule (Kirill's lane).
 - Added src/proxy.ts: basic auth when DEMO_PASSWORD is set, for exposing the laptop through a tunnel (Vato is in Finland, the laptop in Luton).
+
+## 14:40 Merges, error metric, side bet
+- PR #15 and PR #16 merged (Kirill: audiences from buyer types; dashboard design with motion). The app was restarted in live mode.
+- World `error` changed to pooled calibration: |predicted sales - real sales| / views. Stored reports recomputed: meal prep 0.133 → 0.064; drone 0.114 → 0.243 (agents bought 0/15 in gen 0, then 4/15).
+- Side bet: storefront pipeline proven in test mode (PDF delivered through CREEM's File Downloads feature). Live publishing waits for Vato's key and his yes.

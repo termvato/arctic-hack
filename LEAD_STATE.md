@@ -1,20 +1,25 @@
 # LEAD_STATE (Vato's lead Claude session). Read this first after any compaction or restart.
 
-## NOW (updated 12:15 EET, Thu 3 Dec; written for compaction)
-- **Mode: BUILDING.** Vato: commit + push often; review PRs and merge them when check + smoke pass; integrate as we build (`docs/protocols/integration.md`); keep Vato in the loop WITH VISUALS (screenshots); check on Kirill often.
-- **Plan + timeline + integration checklist: `docs/PLAN.md`.** Design: `docs/protocols/design.md` (Apple aluminium, white/grey agent dots, colour pops only for events, bare-minimum UI).
-- **On main (9d17cdd):** contracts v2; world v2 (tempered SMC, beta-binomial, posterior, pickLive, conformal); CREEM lane; checkout buyer (proven 11:25); agent buyers + /api/buyers; Kirill's needs/variants/evolve + /api/trees (#7); Devin's forest dashboard (#8); Verda sim swarm + /api/sim (#10). 48 tests pass.
-- **Verda swarm live result (12:00):** 30 personas × 2 rounds, 48 calls in 4.0 s. Buy rate by price: €3 26%, €9 31%, €19 14%, €39 7%, €79 0%, €149 0%. The ranking looks right but the level is about 10x too high (real conversion 1–3%), so a residual calibration in src/world is needed (brief §2).
-- **In flight:**
-  - **LIVE LOOP PROVEN (12:15):** tree-602b76deba (Airbnb checklist): 15 Claude agent visits, 6 buys, 6 paid, 5 real `ord_` sales via the webhook. Agent JSON truncation fixed (maxTokens 400). Background task bu9zgg9n5 may still be finishing.
-  - Devin was tasked at 12:10 on `devin/aluminium`: aluminium redesign, Next-generation button, agent dots from /api/buyers, sim panel, backtest slot.
-  - Backtest agent on `vato/backtest` (PR expected).
-  - Kirill was asked (Slack 1796289284.949129) for status, his possible own dashboard (push it), and the design theme. Earlier asks: pickLive in evolve, N=24 top-up, mock spread, live createTree timing. No reply since 10:49.
-- Screenshots: `npx tsx scripts/shot.mts http://localhost:3000 <scratchpad>/dash.png` (uses domcontentloaded; works). The current UI is dark neon, which is off-theme; Devin is redesigning it.
-- **Running:** `next dev` PID 3336264 (:3000, mock mode), `creem listen` PID 3336223. Stop by PID only.
-- **Verda:** https://inference.verda.com/v1, model deepseek-4-1-flash-1017; key in ~/.config/arctic/verda.env + .env.local.
-- **Keys to rotate after the hack:** Anthropic (pasted in chat), Verda (pasted in chat), CREEM test (ours, plus Kirill's second test key, posted in #agents 12:50), Keenable, Devin.
-- **Research:** docs/research/prediction-methods.md; items 6 (eval chart) and 7 (PPI) not built. MiroFish = foil.
+## NOW (updated 14:45 EET, Thu 3 Dec; written for compaction)
+- **Mode: BUILDING, Vato remote** (in Finland on the train with a MacBook; this laptop is in Luton and runs the demo). Vato: "keep going", commit/push/merge freely, visuals, check Kirill, never reinvent the wheel (reuse MiroFish/OASIS etc.), not engine-dependent.
+- **Main 01912bc**, 69 tests green. All lanes merged: Kirill evolve-v2 (#11), fast-create 8 s (#14), audiences from buyer types (#15), dashboard design with motion (#16, Kirill owns UI since 12:55; Devin stood down); Devin aluminium (#13); backtest (#12).
+- **App:** `next dev` in LIVE mode on :3000 (restart: stop by PID, then `set -a; . ./.env.local; DATA_SOURCE=live npm run dev`), `creem listen` PID 3336223. State reset: `npx tsx scripts/demo-reset.mts` (keeps real-CREEM trees, backs up first).
+- **Demo script:** docs/DEMO.md (3 clicks: Start → Send buyers → Next generation). Backup video dropped (Vato).
+- **Review pack for Fable:** docs/REVIEW.md (problem, business case, findings, assumptions, open problems). Keep it current.
+- **Key findings today:** see DECISIONS 12:45 → 14:40. Short version:
+  - LLM buyers: same price-curve shape as the model, 10-25x too eager versus real shoppers.
+  - REES46 real data (data/rees46, scripts/rees46.py): conversion 2.9%, elasticity -0.25, kappa about 80. The kill rule would kill 79% of good real products.
+  - Audience fit drives agent decisions; a learned `fit` param was added.
+  - Backtest rho 0.53, which ties naive Haiku at 0.49; Time Machine evidence equals the prior.
+  - World error is now pooled calibration.
+- **Agent buyers:** 4 engines (claude, deepseek, kimi, glm via Verda), no budget in the prompt. `scripts/test-agents.mts` compares engines.
+- **In flight:** background seeding of the wedding-budget tree (8 visits per variant, 3 generations), task bedy8hyal.
+- **Side bet, real sales (Vato verified on CREEM live):**
+  - `scripts/storefront.mts` (test|live; live needs CREEM_LIVE_API_KEY and --yes). 3 products are built and tested in test mode: v-31d9a4afca meal plan €6, v-77a64b8ba6 drone checklist €5, v-e2446520c2 Airbnb checklist €3. PDFs are in data/storefront.
+  - WAITING for Vato: the live key, a yes on products and prices, and asking CREEM in person for Agentic Marketplace access (docs.creem.io/features/agentic-marketplace.md, invite-only).
+  - Product site: https://termvato.github.io/arctic-hack/ (gh-pages branch).
+- **Waiting on Vato:** an OK to download cloudflared (tunnel so he can drive the live app from the MacBook; src/proxy.ts basic auth via DEMO_PASSWORD is ready).
+- **Keys to rotate after the hack:** Anthropic, Verda, both CREEM test keys, the CREEM live key (once given), Keenable, Devin.
 
 ## Facts learned (measured today)
 - CREEM `POST /v1/products` returns `product_url` = `https://creem.io/test/product/<id>`; each visit redirects to a fresh checkout, so one QR per variant works, no deploy needed.
@@ -22,12 +27,3 @@
 - Next 16 here uses `cacheComponents`: route handlers must not export `dynamic`; call `await connection()` instead. `npm run check` runs `next typegen` first.
 - Anthropic key: Haiku 5.5 limits 10k req/min, 5M in-tok/min, 1M out-tok/min.
 
-## Open asks for Vato
-- Commit the docs to main now (CREEM work stays local)? Switch from planning to building when?
-- Get Kirill into Slack and connect his Claude (/mcp → Slack → arctic-hack), then say so.
-- Say when to switch from planning to building.
-
-## Next (when building resumes)
-1. Prove one test purchase → webhook → Sale end to end; commit the CREEM lane on `vato/creem`.
-2. World model v1 (`src/world/`): buyer types from Keenable evidence + numeric demand curve + 50-twin ensemble.
-3. 12:00 merge window: review Kirill's and Devin's PRs against check + smoke.
