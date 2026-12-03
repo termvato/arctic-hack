@@ -294,6 +294,9 @@ export function Dashboard() {
         </Sheet>
         <Sheet open={sheet === "buyers"} title="Agent buyers: who bought and why" onClose={() => setSheet(null)}>
           <div className="mx-auto max-w-5xl">
+            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Impact on real purchase data (REES46, 1.6M sessions) · measured</div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static chart, see docs/DECISIONS.md 14:30 */}
+            <img src="/revenue-race.png" alt="Revenue over 2,000 real visits by launch rule" className="mb-8 w-full rounded-xl bg-white" />
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · 3 Dec · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/chart-agent-tests.py */}
             <img src="/agent-tests.png" alt="Price sweeps, what agents buy, and the SO-101 tree" className="mb-8 w-full rounded-xl bg-white" />

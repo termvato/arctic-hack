@@ -30,6 +30,8 @@ often** than real shoppers. So Primordial uses simulation only to choose what to
 
 ## What we measured
 
+![Revenue over 2,000 real visits](docs/img/revenue-race.png)
+
 ![Agent-buyer tests](docs/img/agent-tests.png)
 
 - **The loop runs for real.** A new idea becomes 5 CREEM products in about 10 s. A round of agent buyers takes about
