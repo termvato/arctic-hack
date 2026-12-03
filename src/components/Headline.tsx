@@ -1,6 +1,6 @@
 "use client";
 import type { GenerationReport } from "@/contracts";
-import { calibration, gapText } from "@/world/calibration";
+import { calibration, gapText, type Calibration } from "@/world/calibration";
 import { useCountUp } from "./useCountUp";
 
 /**
@@ -24,11 +24,11 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
       <div>
         <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">
           Predicted vs actual sales so far (test-mode orders)
-          {from && <span className="text-ink-3" title={from}> · no generation judged for this idea yet; showing an earlier idea: {from.length > 34 ? from.slice(0, 33) + "…" : from}</span>}
+          {from && <span className="text-ink-3" title={from}> · from an earlier idea</span>}
         </div>
         {has ? (
           <div className="flex items-end gap-6 leading-none">
-            <Num value={p} digits={1} label="predicted, each generation before its buyers came" tone="text-ink-2" />
+            <Num value={p} digits={1} label="predicted, before buyers came" tone="text-ink-2" />
             <span className="arrow-nudge pb-9 text-6xl font-light text-ink-3">→</span>
             <Num value={g} digits={0} label={`actual sales · ${c.views} agent-buyer visits`} tone={close ? "text-sale" : "text-ink"} />
           </div>
@@ -45,11 +45,7 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
             <circle cx={endA[0]} cy={endA[1]} r={4.5} fill="var(--ink)" />
             <circle cx={endA[0]} cy={endA[1]} r={4.5} fill="none" stroke="var(--ink)" strokeWidth={1.5} className="svg-ping" />
           </svg>
-          <div className="text-sm text-ink-3">
-            sales so far over visits: <span className="text-ink-2">— actual</span> · - - predicted
-            <br />
-            {gapText(c)}
-          </div>
+          <div className="text-sm text-ink-3" title={`Sales so far over visits: solid = actual, dashed = predicted. ${gapText(c)}`}>{plainGap(c)}</div>
         </div>
       )}
     </div>
@@ -63,4 +59,12 @@ function Num({ value, digits, label, tone }: { value: number | null; digits: num
       <span className="text-sm text-ink-3">{label}</span>
     </div>
   );
+}
+
+/** gapText without the statistics words, for the main page. */
+function plainGap(c: Calibration): string {
+  if (c.gap_se == null) return "";
+  const gap = c.actual - c.predicted;
+  if (Math.abs(c.gap_se) < 2) return "Actual matches the prediction, within noise";
+  return `The twin ${gap > 0 ? "under" : "over"}-predicts by ${Math.abs(gap).toFixed(1)} sales`;
 }

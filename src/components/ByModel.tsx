@@ -133,8 +133,8 @@ export function ByModel({ decisions, variants }: { decisions: AgentDecision[]; v
                   </span>
                 </td>
                 <td className="py-1.5 text-right text-ink">{m.perVisit == null ? "–" : `€${(m.perVisit / 100).toFixed(2)}`}</td>
-                <td className="max-w-0 py-1.5 pl-4">
-                  {m.best ? <span className="block truncate text-ink-2" title={`${m.best.variant.title}\n${m.best.k} of ${m.best.n} visits bought`}><span className="font-medium text-ink">{fmtEur(m.best.variant.price_cents)}</span> · {m.best.variant.title}</span> : <span className="text-ink-3">{m.visits ? "nothing bought yet" : "no visits yet"}</span>}
+                <td className="py-1.5 pl-4">
+                  {m.best ? <span className="block text-ink-2" title={`${m.best.variant.title}\n${m.best.k} of ${m.best.n} visits bought`}>{m.best.variant.audience} · {m.best.variant.product_type} · <span className="font-medium text-ink">{fmtEur(m.best.variant.price_cents)}</span></span> : <span className="text-ink-3">{m.visits ? "nothing bought yet" : "no visits yet"}</span>}
                 </td>
               </tr>
             ))}
@@ -145,8 +145,7 @@ export function ByModel({ decisions, variants }: { decisions: AgentDecision[]; v
           <div className="grid gap-[3px] text-xs tabular-nums" style={{ gridTemplateColumns: `4.5rem repeat(${data.versions.length}, minmax(0, 1fr))` }}>
             <span />
             {data.versions.map((v) => (
-              <span key={v.id} className="min-w-0 pb-0.5 text-center leading-tight text-ink-3" title={v.title}>
-                <span className="block truncate">{v.title}</span>
+              <span key={v.id} className="min-w-0 pb-0.5 text-center leading-tight text-ink-3" title={`${v.title}\n${v.audience} · ${v.product_type}`}>
                 <span className="font-medium text-ink-2">{fmtEur(v.price_cents)}</span>
               </span>
             ))}
@@ -164,13 +163,12 @@ export function ByModel({ decisions, variants }: { decisions: AgentDecision[]; v
               }),
             ])}
           </div>
-          <div className="mt-1.5 text-xs text-ink-3">Different versions, not one product at different prices. Versions that sell get more visits.</div>
           {data.sameListing.length ? (
             <div className="mt-2 border-t border-hairline pt-1.5 text-xs tabular-nums">
               <div className="mb-0.5 text-ink-3">Same listing, different prices · all models pooled</div>
               {data.sameListing.map((l) => (
                 <div key={l.title} className="flex min-w-0 items-baseline gap-3 py-0.5">
-                  <span className="min-w-0 flex-1 truncate text-ink-2" title={l.title}>{l.title}</span>
+                  <span className="min-w-0 flex-1 break-words text-ink-2" title={l.title}>{l.title}</span>
                   {l.prices.map((p) => (
                     <span key={p.price_cents} className={`shrink-0 ${p.n < MIN_CELL ? "text-ink-3" : "text-ink"}`} title={`${p.k} of ${p.n} bought${p.n < MIN_CELL ? " (few visits)" : ""}`}>
                       {fmtEur(p.price_cents)}: {Math.round(p.rate * 100)}% ({p.n})
