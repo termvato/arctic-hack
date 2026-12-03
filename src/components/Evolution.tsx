@@ -39,16 +39,25 @@ function Chip({ v, sales, i }: { v: Variant; sales: number; i: number }) {
 /** The selected idea as a timeline: one column per generation, only the variants that went on sale.
  * Live = blue ring, winner = filled blue (it breeds), dead = struck red, benched = grey. Untested ones are a count. */
 export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy: Map<string, number> }) {
-  const gens = [...new Set(variants.map((v) => v.generation))].sort((a, b) => a - b);
+  const all = [...new Set(variants.map((v) => v.generation))].sort((a, b) => a - b);
+  // The newest generations matter on stage; the full history is one click away (All ideas).
+  const gens = all.slice(-MAX_COLS);
+  const hidden = all.length - gens.length;
   if (!gens.length) return <div className="grid flex-1 place-items-center text-xl text-ink-3">Plant an idea to start.</div>;
   return (
-    <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto pb-1">
+    <div className="flex min-h-0 flex-1 gap-4 overflow-hidden pb-1">
+      {hidden > 0 && (
+        <div className="flex w-10 shrink-0 flex-col items-center justify-center gap-1 text-xs text-ink-3" title={`${hidden} earlier generations: open All ideas`}>
+          <span className="text-lg">⋯</span>
+          <span>+{hidden}</span>
+        </div>
+      )}
       {gens.map((g) => {
         const vs = variants.filter((v) => v.generation === g);
         const shown = vs.filter((v) => v.status !== "sim" || v.creem_product_id).sort((a, b) => order(a) - order(b) || b.price_cents - a.price_cents);
         const untested = vs.length - shown.length;
         return (
-          <div key={g} className="flex min-w-[150px] flex-1 flex-col gap-2">
+          <div key={g} className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex items-baseline justify-between border-b border-hairline pb-2">
               <span className="text-[15px] font-semibold">Gen {g}</span>
               <span className="text-xs text-ink-3">{untested ? `+${untested} untested` : ""}</span>
@@ -62,4 +71,5 @@ export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy:
     </div>
   );
 }
+const MAX_COLS = 5;
 const order = (v: Variant) => ({ winner: 0, live: 1, sim: 2, dead: 3 })[v.status];
