@@ -16,3 +16,12 @@
 - 11:05 Vato: replaces the QR plan. A judge says an idea, we type it in, and it appears as a new branch on one big tree. Real buyers are Claude agent buyers; human QR scans are a bonus and aren't counted. No tunnel. Devin asked for the single-tree view (branch devin/forest).
 - 11:25 PROVEN: CREEM test product → Playwright pays with the test card → `checkout.completed` webhook reaches /api/creem/webhook (ch_4I9St1AbqLTLda3otlPY5R). Gotcha: the card must be typed key by key (pressSequentially), because fill() leaves Pay inert. One checkout takes about 40–70 s.
 - 11:40 Verda: hosted OpenAI-compatible models at `https://inference.verda.com/v1` (`/models` lists deepseek-4-1-flash-1017, glm-5-4, kimi-k3-1-pro). Bearer = Verda inference key (dc_…). No deployment needed. The simulated buyers use deepseek flash (about 2 s per call; glm-5-4 is a reasoning model and returns empty content at small max_tokens).
+- 12:00 Vato: design theme Apple aluminium: white/grey dots for agents, colour pops only for events, very clean, bare-minimum UI. Saved in docs/protocols/design.md.
+- 12:00 Vato: integrate as we build; keep him in the loop with visuals; check on Kirill often. Saved in docs/protocols/integration.md.
+- 12:00 Merged #10, the Verda sim swarm. Live: the buy-rate ranking by price is right, but the level is about 10x too high, so residual calibration is needed.
+- 12:15 PROVEN LIVE: tree-602b76deba (Airbnb hosts checklist). Real LLM variants, CREEM test products, 15 Claude agent visits, 6 buys, 6 paid, 5 `ord_` sales recorded by the webhook. 6 of 15 decisions were truncated JSON at maxTokens 120, now raised to 400.
+
+## 12:25 PR #11 merged; twin write-back fix
+- Kirill's evolve-v2 merged: pickLive launches, 24 new variants per generation, stratified mock. Gate green.
+- His twins_alive 50→1 report traced to evolve's write-back (newborn SMC twins dropped by an id map). Fixed in 5565e52; ensemble stays at 50. Verified on :3000: 3 generations, error 0.097 → 0.145 → 0.069.
+- Claude token usage now persists to data/llm_usage.jsonl; `npx tsx scripts/usage.mts` sums it.
