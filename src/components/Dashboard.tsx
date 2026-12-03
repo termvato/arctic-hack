@@ -25,7 +25,7 @@ export function Dashboard() {
   const { state, error, updatedAt, fresh } = useAppState(2000);
   const [picked, setPicked] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [busy, setBusy] = useState<"gen" | "buyers" | "sim" | null>(null);
+  const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
   const [sims, setSims] = useState<Record<string, SimRun>>({});
 
   const toast = (msg: string, kind: Toast["kind"]) => {
@@ -40,7 +40,8 @@ export function Dashboard() {
   const treeId = tree?.id;
   const need = state?.needs.find((n) => n.tree_id === treeId);
   const buyers = useBuyers(treeId);
-  const sim = treeId ? sims[treeId] : undefined;
+  // A sim run describes one generation's shelf; drop it once the branch evolves.
+  const sim = treeId && sims[treeId]?.generation === tree?.generation ? sims[treeId] : undefined;
 
   const view = useMemo(() => {
     const all = state?.variants ?? [];
@@ -68,11 +69,12 @@ export function Dashboard() {
 
   const run = async (what: "gen" | "buyers" | "sim") => {
     if (!treeId) return;
-    setBusy(what);
+    if (busy.has(what)) return;
+    setBusy((b) => new Set(b).add(what));
     try {
       if (what === "gen") {
-        const { report } = await post<{ report?: { generation: number; killed: string[] } }>(`/api/trees/${encodeURIComponent(treeId)}/generation`);
-        toast(report ? `Generation ${report.generation}: ${report.killed.length} twins died.` : "Next generation done.", "ok");
+        const { report } = await post<{ report?: { generation: number; killed: string[]; cloned: string[] } }>(`/api/trees/${encodeURIComponent(treeId)}/generation`);
+        toast(report ? `Generation ${report.generation}: ${report.cloned.length} winners, ${report.killed.length} variants died.` : "Next generation done.", "ok");
       } else if (what === "buyers") {
         const r = await post<{ already_running?: boolean }>("/api/buyers", { tree_id: treeId });
         toast(r.already_running ? "Buyers are already shopping." : state?.mode === "live" ? "Agent buyers sent." : "Mock mode: agent buyers only shop in live mode.", "ok");
@@ -83,7 +85,11 @@ export function Dashboard() {
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), "error");
     } finally {
-      setBusy(null);
+      setBusy((b) => {
+        const n = new Set(b);
+        n.delete(what);
+        return n;
+      });
     }
   };
 
@@ -119,11 +125,11 @@ export function Dashboard() {
           </div>
           {tree && (
             <div className="flex gap-2">
-              <Button busy={busy === "buyers" || buyers.running} onClick={() => run("buyers")} title="POST /api/buyers: Claude agent buyers visit the live variants">
+              <Button busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="POST /api/buyers: Claude agent buyers visit the live variants">
                 {buyers.running ? "Shopping…" : "Send buyers"}
               </Button>
-              <Button primary busy={busy === "gen"} onClick={() => run("gen")} title="POST /api/trees/:id/generation: kill wrong twins, mutate winners">
-                {busy === "gen" ? "Evolving…" : "Next generation"}
+              <Button primary busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="POST /api/trees/:id/generation: kill wrong twins, mutate winners">
+                {busy.has("gen") ? "Evolving…" : "Next generation"}
               </Button>
             </div>
           )}
@@ -157,8 +163,8 @@ export function Dashboard() {
             </div>
           </div>
           {tree && (
-            <Button busy={busy === "sim"} onClick={() => run("sim")} title="POST /api/sim: the simulated crowd shops the current generation">
-              {busy === "sim" ? "Simulating…" : "Simulate"}
+            <Button busy={busy.has("sim")} onClick={() => run("sim")} title="POST /api/sim: the simulated crowd shops the current generation">
+              {busy.has("sim") ? "Simulating…" : "Simulate"}
             </Button>
           )}
         </div>
