@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { BuyerType, Variant } from "@/contracts";
-import { mockDecide, parseDecision, samplePersonas, simulateMarket, type Proof } from "@/sim-buyers";
+import { buildPrompt, mockDecide, parseDecision, samplePersonas, simulateMarket, systemFor, type Proof } from "@/sim-buyers";
 
 const bts: BuyerType[] = [
   { id: "bt-1", need_id: "n", label: "budget freelancer", kind: "human", share: 0.4, wtp_median_cents: 900, wtp_spread: 0.5, cares_about: ["price"], evidence_urls: [] },
@@ -102,4 +102,26 @@ test("parser handles messy LLM output", () => {
   expect(parseDecision('{"choice": "v-9", "p_buy": 0.5, "reason": "x"}', ids)).toBeNull(); // unknown id
   expect(parseDecision("I would not buy anything.", ids)).toBeNull();
   expect(parseDecision('{"choice": "v-1", "reason": "no prob"}', ids)).toBeNull();
+});
+
+test("the prompt describes what is in the feed: offers are not called digital products, prices and budgets are not clipped", () => {
+  const offer: Variant = { ...variant(7, 20000), product_type: "other", title: "iPhone 11 64GB, Refurbished", pitch: "Refurbished iPhone 11, 12-month warranty.", audience: "students" };
+  const digital = variants.slice(0, 2);
+  expect(systemFor(digital)).toContain("small digital products");
+  expect(systemFor([offer])).toContain("physical products or services");
+  expect(systemFor([offer])).not.toContain("digital products");
+  expect(systemFor([offer, ...digital])).toContain("digital products and offers of physical products or services");
+  // Same bar for buying whatever the kind: the two system prompts differ only in the line that describes the feed.
+  const rest = (s: string) => s.split("\n").filter((l) => !l.startsWith("You see a short feed")).join("\n");
+  expect(rest(systemFor([offer]))).toBe(rest(systemFor(digital)));
+
+  const rich: BuyerType[] = [{ ...bts[1], wtp_median_cents: 25000 }];
+  const p = samplePersonas(rich, 50, 1).sort((a, b) => a.budget_cents - b.budget_cents)[25];
+  expect(p.budget_cents).toBeGreaterThan(15000); // a 250 euro median stays a 250 euro median
+  const prompt = buildPrompt({ ...p, budget_cents: 25000 }, [offer], new Map());
+  expect(prompt).toContain("€200");
+  expect(prompt).toContain("€250");
+  expect(prompt).toContain("(offer: physical product or service)");
+  expect(prompt).not.toContain("(other)");
+  expect(buildPrompt(p, digital, new Map())).toContain("(template)");
 });

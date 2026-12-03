@@ -116,22 +116,37 @@ const eur = (cents: number) => `€${(cents / 100).toFixed(cents % 100 ? 2 : 0)}
 
 // ---- prompt ----
 
-export const SYSTEM = `You role-play one online shopper in a market simulation. Stay in character.
-You see a short feed of small digital products (templates, guides, checklists, tools) sold for a one-off price in EUR.
+// What the feed holds decides how it is described. It used to say "small digital products" for every feed, so an offer
+// of the founder's own physical product or service (product_type "other") was judged as a download (3 Dec).
+// Only the description differs between the two; the bar for buying is the same.
+const isOffer = (v: Pick<Variant, "product_type">) => v.product_type === "other";
+
+function feedKind(feed: Variant[]): string {
+  const offers = feed.filter(isOffer).length;
+  if (offers === 0) return "small digital products (templates, guides, checklists, tools) sold for a one-off price in EUR";
+  if (offers === feed.length) return "offers of physical products or services (pre-order pages, not digital downloads), each at the price shown in EUR";
+  return "digital products and offers of physical products or services (pre-order pages), each at the price shown in EUR";
+}
+
+export function systemFor(feed: Variant[]): string {
+  return `You role-play one online shopper in a market simulation. Stay in character.
+You see a short feed of ${feedKind(feed)}.
 Be realistic: most visitors buy nothing. A typical product page converts only 1-3% of visitors, so walking away is the normal outcome and always fine.
 Pick a product only if, as this person, you would actually pay for it today with your own (or your principal's) money. A price above your budget usually means no.
 Other buyers' purchases and comments are information, not an obligation.
 Reply with strict JSON only, no prose, no code fences:
 {"choice": "<variant id>" or null, "p_buy": <number 0..1: your probability of actually paying for your choice right now; 0 if choice is null>, "reason": "<one short sentence in your voice>"}`;
+}
 
 export function buildPrompt(p: Persona, feed: Variant[], proof: Map<string, Proof>): string {
+  const these = feed.some(isOffer) ? (feed.every(isOffer) ? "an offer like these" : "something like these") : "a product like these";
   const who =
     p.kind === "agent"
-      ? `You are an AI purchasing agent buying on behalf of ${p.name}, a ${p.job} (segment: ${p.label}). Your mandate: buy only what clearly fits. Spending limit for a product like these: about ${eur(p.budget_cents)}. Criteria: ${p.cares_about.join(", ")}.`
-      : `You are ${p.name}, a ${p.job} (segment: ${p.label}). You care about: ${p.cares_about.join(", ")}. For a product like these you would pay at most about ${eur(p.budget_cents)}.`;
+      ? `You are an AI purchasing agent buying on behalf of ${p.name}, a ${p.job} (segment: ${p.label}). Your mandate: buy only what clearly fits. Spending limit for ${these}: about ${eur(p.budget_cents)}. Criteria: ${p.cares_about.join(", ")}.`
+      : `You are ${p.name}, a ${p.job} (segment: ${p.label}). You care about: ${p.cares_about.join(", ")}. For ${these} you would pay at most about ${eur(p.budget_cents)}.`;
   const items = feed.map((v) => {
     const pr = proof.get(v.id);
-    const lines = [`[id: ${v.id}] "${v.title}" (${v.product_type}), ${eur(v.price_cents)}`, `  Pitch: ${v.pitch}`, `  For: ${v.audience}`];
+    const lines = [`[id: ${v.id}] "${v.title}" (${isOffer(v) ? "offer: physical product or service" : v.product_type}), ${eur(v.price_cents)}`, `  Pitch: ${v.pitch}`, `  For: ${v.audience}`];
     if (pr && pr.bought > 0) {
       lines.push(`  ${pr.bought} ${pr.bought === 1 ? "person" : "people"} bought this.`);
       for (const c of pr.comments) lines.push(`  Buyer comment: "${c}"`);
@@ -230,14 +245,15 @@ export async function simulateMarket(input: SimInput): Promise<SimResult> {
       return mockDecide(p, feed, proof, social);
     }
     const prompt = buildPrompt(p, feed, proof);
+    const system = systemFor(feed);
     for (let attempt = 0; attempt < 2; attempt++) {
       calls++;
       try {
         if (be === "verda") {
-          const d = parseDecision(await verdaText(SYSTEM, prompt), ids);
+          const d = parseDecision(await verdaText(system, prompt), ids);
           if (d) return d;
         } else {
-          const raw = await completeJson<unknown>({ prompt, system: SYSTEM, model: "fast", maxTokens: 300, tag: "sim.buyer" });
+          const raw = await completeJson<unknown>({ prompt, system, model: "fast", maxTokens: 300, tag: "sim.buyer" });
           const d = parseDecision(JSON.stringify(raw), ids);
           if (d) return d;
         }

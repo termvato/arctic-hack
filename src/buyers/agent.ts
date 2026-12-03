@@ -42,17 +42,29 @@ export function samplePersona(types: BuyerType[], r: () => number) {
   return { type: t, budget_cents, label: `${t.label} (${t.kind})` };
 }
 
-const SYSTEM = `You are a shopper deciding whether to buy one digital product right now.
+// What the page sells decides how the shopper is briefed. Root cause of offers being under-bought for the wrong reason
+// (3 Dec): this said "one digital product" and "(one-time)" for every variant, so a refurbished phone at 200 euros or a
+// dog-walking plan at 150 was judged as a download. An offer (product_type "other", see variants/index.ts) is the founder's
+// own physical product or service on a pre-order page. Only the description differs; the bar for buying is the same.
+export const isOffer = (v: Pick<Variant, "product_type">) => v.product_type === "other";
+
+const REPLY = `Reply with JSON only: {"buy": true|false, "reason": "<one short sentence in first person>"}`;
+const shopperSystem = (offer: boolean) =>
+  offer
+    ? `You are a shopper on an offer page: a pre-order for a physical product or a service (not a digital download), at the price shown.
+Most visitors leave without buying (typical conversion is 1-5%). Buy only if this offer clearly fits your situation, you'd use it, and the price is within your budget and feels worth it. Walking away is normal.
+${REPLY}`
+    : `You are a shopper deciding whether to buy one digital product right now.
 Most visitors leave without buying (typical conversion is 1-5%). Buy only if this product clearly fits your situation, you'd use it this week, and the price is within your budget and feels worth it. Walking away is normal.
-Reply with JSON only: {"buy": true|false, "reason": "<one short sentence in first person>"}`;
+${REPLY}`;
 
 // Buyer types of kind "agent" shop like an AI agent on the CREEM Agentic Marketplace (Vato, 14:55: "we need products agents
 // will buy"). For agent buyers, LLM buyers are the real target population, not a stand-in for humans.
-const AGENT_SYSTEM = `You are an autonomous AI agent working for an owner who set you a task and a spending limit.
-You are reading one listing on an agent marketplace. Buy only if it clearly helps finish your current task faster, cheaper
+const agentSystem = (offer: boolean) => `You are an autonomous AI agent working for an owner who set you a task and a spending limit.
+You are reading one listing on an agent marketplace${offer ? ": an offer of a physical product or a service (a pre-order), not a digital download" : ""}. Buy only if it clearly helps finish your current task faster, cheaper
 (in tokens or time) or more reliably than doing it yourself, and the price is worth it to your owner. You can do a lot
 yourself, so most listings are not worth buying. Skipping is normal.
-Reply with JSON only: {"buy": true|false, "reason": "<one short sentence in first person>"}`;
+${REPLY}`;
 
 const AGENT_TASKS = [
   "building a small SaaS for a client and wiring up payments this week",
@@ -70,29 +82,41 @@ const SITUATIONS = [
   "in a hurry, with a problem to solve today",
 ];
 
-export async function decide(v: Variant, persona: ReturnType<typeof samplePersona>, engine: Engine = "claude"): Promise<{ buy: boolean; reason: string }> {
-  // No budget and no cares list from our world model: the agent forms its own willingness to pay, so its decisions
-  // test our WTP assumptions instead of echoing them (12:40: with the budget shown, agents bought 6/6 under budget, 0/3 over).
+/** The system + user prompt one visit sends. No budget and no cares list from our world model: the agent forms its own
+ *  willingness to pay, so its decisions test our WTP assumptions instead of echoing them (12:40: with the budget shown,
+ *  agents bought 6/6 under budget, 0/3 over). The price is shown as it is, at any size; an offer's terms (per month,
+ *  what is included) are in its title and pitch, so only a digital product is labelled "(one-time)". */
+export function buyerPrompt(v: Variant, persona: ReturnType<typeof samplePersona>): { system: string; prompt: string } {
+  const offer = isOffer(v);
+  const price = `Price: €${(v.price_cents / 100).toFixed(2)}${offer ? "" : " (one-time)"}`;
   if (persona.type.kind === "agent") {
-    const prompt = `You are: ${persona.label}, currently ${AGENT_TASKS[persona.budget_cents % AGENT_TASKS.length]}.
+    return {
+      system: agentSystem(offer),
+      prompt: `You are: ${persona.label}, currently ${AGENT_TASKS[persona.budget_cents % AGENT_TASKS.length]}.
 
 The listing:
 Headline: ${v.title}
-Price: €${(v.price_cents / 100).toFixed(2)} (one-time)
+${price}
 For: ${v.audience}
-What it does: ${v.pitch}`;
-    const out = await completeJsonOn<{ buy?: unknown; reason?: unknown }>(engine, { prompt, system: AGENT_SYSTEM, maxTokens: 400, tag: `agent-buyer:${engine}` });
-    return { buy: out.buy === true, reason: typeof out.reason === "string" ? out.reason.slice(0, 200) : "" };
+${offer ? "What is offered" : "What it does"}: ${v.pitch}`,
+    };
   }
-  const prompt = `Who you are: ${persona.label}, ${SITUATIONS[persona.budget_cents % SITUATIONS.length]}.
+  return {
+    system: shopperSystem(offer),
+    prompt: `Who you are: ${persona.label}, ${SITUATIONS[persona.budget_cents % SITUATIONS.length]}.
 Decide from your own sense of what this is worth to you.
 
-The product page:
+The ${offer ? "offer" : "product"} page:
 Title: ${v.title}
-Price: €${(v.price_cents / 100).toFixed(2)} (one-time)
+${price}
 For: ${v.audience}
-${v.pitch}`;
-  const out = await completeJsonOn<{ buy?: unknown; reason?: unknown }>(engine, { prompt, system: SYSTEM, maxTokens: 400, tag: `agent-buyer:${engine}` });
+${v.pitch}`,
+  };
+}
+
+export async function decide(v: Variant, persona: ReturnType<typeof samplePersona>, engine: Engine = "claude"): Promise<{ buy: boolean; reason: string }> {
+  const { system, prompt } = buyerPrompt(v, persona);
+  const out = await completeJsonOn<{ buy?: unknown; reason?: unknown }>(engine, { prompt, system, maxTokens: 400, tag: `agent-buyer:${engine}` });
   return { buy: out.buy === true, reason: typeof out.reason === "string" ? out.reason.slice(0, 200) : "" };
 }
 
