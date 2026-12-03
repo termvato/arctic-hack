@@ -2,6 +2,8 @@
 // createTree:    need -> world.build -> N variants -> world.score -> world's pickLive chooses 5 -> launch on CREEM.
 // runGeneration: read real sales/views of live variants -> world.update (twins die) -> kill / pick winners
 //                -> 2 children per winner + fresh variants = N new -> rescore -> pickLive -> launch the next shelf.
+//                Children cross the surviving parents or change one or two axes; the axis that explains the most spread
+//                in buy rate so far (`axisEffects` over the tree) is the one explored next (docs/VARIANTS.md).
 // Rules (lead, 10:55 and 11:13): launches chosen by `pickLive` from @/world (5 per generation, max 6 cards);
 // Selection is posterior-based (lead 12:35, REES46: "3 views, 0 sales" kills 79% of good real products):
 //   killed  = the world model's Beta posterior says P(rate < half the best live variant's) > 0.9;
@@ -12,7 +14,7 @@ import type { AppState, BuyerType, CreemLane, EvolveLane, GenerationReport, Need
 import { load, mode, update } from "@/db";
 import { creemLane } from "@/creem";
 import { needsLane } from "@/needs";
-import { variantsLane, type VariantsLaneX } from "@/variants";
+import { AXES, axisEffects, variantsLane, type VariantsLaneX } from "@/variants";
 import { betaCdf, pickLive, posterior, worldLane } from "@/world";
 import { rngFrom, stableId } from "./util";
 
@@ -198,9 +200,15 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       //    tree as history but don't compete again.
       const need = s.needs.find((n) => n.tree_id === tree_id);
       const short = RULES.poolSize - winners.length * RULES.childrenPerWinner;
+      const mineIds = new Set(mine.map((v) => v.id));
+      const effects = axisEffects(mine, { sales: s.sales.filter((x) => mineIds.has(x.variant_id)), exposures: s.exposures.filter((x) => mineIds.has(x.variant_id)) });
+      const focus = effects.top ?? AXES[gen % AXES.length];
+      const audiences = buyer_types.map((b) => b.label);
+      const parents = winners.map((id) => byId.get(id)!);
+      const partners = [...parents, ...carried]; // the surviving parents: winners first, then variants staying live
       const [kids, fresh] = await Promise.all([
-        Promise.all(winners.map((id) => deps.variants.mutate(live.find((v) => v.id === id)!, RULES.childrenPerWinner, { audiences: buyer_types.map((b) => b.label) }))),
-        short > 0 && need ? deps.variants.generate(need, short, { generation: gen + 1 }) : Promise.resolve([] as Variant[]),
+        Promise.all(parents.map((p) => deps.variants.mutate(p, RULES.childrenPerWinner, { audiences, partners, focus, need }))),
+        short > 0 && need ? deps.variants.generate(need, short, { generation: gen + 1, audiences }) : Promise.resolve([] as Variant[]),
       ]);
       const children = kids.flat();
       const pool = await deps.world.score([...children, ...fresh], upd.twins, buyer_types);
