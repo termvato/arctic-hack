@@ -41,3 +41,9 @@
 - "a weekly meal prep plan for student athletes": createTree 9.8 s (incl. 5 CREEM launches), agent buyers 36.5 s, 15 visits, 4 buys, 4 paid, 4 webhooks 200. No budget shown to agents.
 - Found: 3/5 live variants had off-need audiences ("indie hackers"), and agents passed for that reason. Sent to Kirill (variants lane).
 - Earlier lost sale explained: one 10:13 webhook got 503 (15 s timeout while dev compiled); now ~30 ms.
+
+## 13:10 World: learned audience fit (fit param)
+- Seeded meal-prep tree (2 live generations, 22 agent sales) showed error stuck at 0.29 → 0.28. Cause: agents buy on audience fit (every variant with no buyer-type words on the page sold 0/3), and the old match factor only spans 0.9 to 1.1.
+- New: `fitScore` (buyer label on the page + cares_about) enters predict as exp(fit * (score - 0.5)); `fit` is a twin param (prior median 1.5), learned by the SMC.
+- Replay test (scripts/test-fit.mts, fresh twins, update on gen g, predict g+1, 10 seeds): |error| 0.355 → 0.214, log-lik -1.59 → -1.03. Caveat: fitScore was designed looking at this tree; confirm on the next fresh live tree.
+- Backtest unchanged (world rho 0.53, AUROC 0.86). Note the 3-visit noise floor: a perfect model still scores ~0.2 |error| at n = 3.

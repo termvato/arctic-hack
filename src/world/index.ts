@@ -17,6 +17,8 @@ const K_MH = 5; // MH rejuvenation sweeps per resample
 const MAX_DEAD_KEPT = 100; // dead twins kept in the stored list (genealogy UI), most recent first to go last
 export const KAPPA0_CAP = 20; // the sim is never worth more than 20 real views (brief §3.2)
 const KAPPA0_MIN = 2;
+const FIT_MEDIAN = 1.5; // prior median: perfect fit x2.1, no fit x0.47 (13:05 agent data: fit drives most of the spread)
+const FIT_LEGACY = 0.2; // twins stored before the fit param (~ the old 0.9..1.1 match factor)
 
 // ---- seeded randomness ----
 
@@ -68,6 +70,7 @@ export function samplePrior(r: () => number, widen = 1): Record<string, number> 
     interest_rate: Math.min(0.95, Math.exp(lc - lh + r() * 2 * lh)), // log-uniform 0.01..0.9 (widen 1)
   };
   for (const t of PRODUCT_TYPES) params[`aff_${t}`] = Math.exp(0.3 * widen * normal(r)); // log-normal, median 1
+  params.fit = FIT_MEDIAN * Math.exp(0.6 * widen * normal(r)); // how much audience fit matters; learned from sales
   return params;
 }
 
@@ -178,12 +181,26 @@ export function pWtpAtLeast(price_cents: number, bt: BuyerType, params: Record<s
   return 1 - phi((Math.log(price_cents) - Math.log(median)) / sigma);
 }
 
-/** One twin's chance that a matching visitor buys this variant. */
+/**
+ * Audience fit of a variant for one buyer type, in [0, 1]: half "the buyer type's label words appear in the title, pitch or
+ * audience" (does the page say it is for me?), half the share of its `cares_about` words that appear. 13:05 live data
+ * (meal-prep tree): all 5 variants with label fit 0 sold 0/3 to agents; most with fit >= 0.7 sold 2-3/3.
+ */
+export function fitScore(v: Variant, bt: BuyerType): number {
+  const text = new Set(tokens(`${v.title} ${v.pitch} ${v.audience}`).map((w) => w.slice(0, 5)));
+  const label = tokens(bt.label).filter((w) => w.length >= 4 && !STOP.has(w)).some((w) => text.has(w.slice(0, 5))) ? 1 : 0;
+  const cares = (matchFactor(v, bt) - 0.9) / 0.2;
+  return 0.5 * label + 0.5 * cares;
+}
+const STOP = new Set(["buyer", "agent", "user", "people", "owner", "first", "time", "self", "team", "lead", "with", "that", "their"]);
+
+/** One twin's chance that a matching visitor buys this variant. Fit enters as exp(fit * (score - 0.5)); fit is a learned twin param. */
 export function predict(params: Record<string, number>, v: Variant, buyer_types: BuyerType[]): number {
   const interest = params.interest_rate ?? 0.1;
   const aff = params[`aff_${v.product_type}`] ?? 1;
   let p = 0;
-  for (const bt of buyer_types) p += bt.share * interest * aff * pWtpAtLeast(v.price_cents, bt, params) * matchFactor(v, bt);
+  const fit = params.fit ?? FIT_LEGACY;
+  for (const bt of buyer_types) p += bt.share * interest * aff * pWtpAtLeast(v.price_cents, bt, params) * Math.exp(fit * (fitScore(v, bt) - 0.5));
   return Math.min(1, Math.max(0, p));
 }
 
