@@ -1,41 +1,41 @@
 # No founder should launch on gut.
 
-## Deck script: follows the Framer pitch site slide by slide (https://adaptable-office-877201.framer.app, arrow keys; about 100 s plus the live demo)
+## Deck script: spoken over the Framer pitch site, one part per slide; the slide shows the facts, the voice tells the story (https://adaptable-office-877201.framer.app, arrow keys; about 100 s plus the live demo)
 
 ```
-Don't guess what to launch. Evolve it. You type a product idea. Primordial finds which version to launch, and at what price, tested with real checkouts.
+Right now a founder somewhere is about to spend six months building the wrong version of a good idea. We built Primordial so they don't have to guess.
 
 [click]
 
-Your idea becomes 24 versions. Each one changes the price, the audience, the format or the pitch.
+Because one idea is never one product. It is hundreds of possible launches, and only a few of them sell.
 
 [click]
 
-Every founder makes the same blind bet: which product, for whom, at what price. Get it wrong and months of work go into something nobody buys. Today founders choose by gut, by A/B test, or by asking an AI. All three fail.
+Today you pick one blind. Gut is a guess. An A/B test needs a finished product and traffic you don't have. And an AI says yes to everything: we measured that. No founder should launch like this.
 
 [click]
 
-So what if products evolved like living things? Mutate: one idea becomes many versions. Select: the best go on sale, and sales decide what survives. Breed: winners have children. Today we have proven it on price. The same architecture handles audience, format and pitch; that only takes more compute.
+So we stopped trying to pick the winner, and let the market breed it. Today we have proven that on price. Nothing in the architecture is specific to price: audience, format and wording run through the same loop. That is just more compute.
 
 [click]
 
-Three steps. Simulate: Keenable reads the live market, and a market twin with a panel of synthetic humans, calibrated on real data, 1.6 million recorded shop sessions, predicts how each version would sell, before you build anything. Pilot: every best bet becomes a real CREEM product with a real checkout. Buyers pay, and CREEM's webhooks report every order. Decide: you get numbers, not opinions: which version, for whom, at what price.
+Here is what happens when you type an idea. Keenable goes out and reads the live market for it. That feeds a model of your buyers, calibrated on real data: 1.6 million recorded shop sessions. It predicts how each version would sell, before you build anything. Then CREEM makes it real. Every promising version becomes a product with a real checkout, in seconds, and CREEM's webhooks tell us about every order.
 
 [click]
 
-It's how robots learn, applied to selling. Instead of one guess, it keeps 200 candidate demand curves. Every sale reweights them, and the ones that predicted wrong die out. The model corrects itself, live.
+We are robotics people. You never trust a simulation: you test on hardware and you fix the model. This is the same loop. Every order is a measurement, and the model corrects itself, live.
 
 [click]
 
-Our first founder was us. We had robot-arm data and no idea what to charge. Over three generations Primordial bred 15 versions and tested them on agent buyers across four AI models. The raw data pack at 49 euros earned the most per visit. It is on sale on CREEM right now.
+We were our own first customer. We had data from our robot arm and honestly no idea what it was worth. Primordial told us. It is on sale on CREEM right now.
 
 [click]
 
-And we tested it on recorded purchases from real shops. From the same 2,000 visits, our launch rule earned 1,222 dollars; a tuned A/B test earned 1,026. It won on all three datasets. And with Keenable's Time Machine we replayed 19 real launches, using only pages from before each launch.
+Does it hold on real people? On real purchase records it beat a tuned A/B test: about twenty percent more revenue from the same visitors, on all three datasets. And Keenable's Time Machine let us replay 19 real launches blind, using only what was on the web before each one.
 
 [click]
 
-No founder should launch on gut. Give me something to sell.
+No founder should launch on gut. So: give me something to sell.
 
 [live demo]
 ```
