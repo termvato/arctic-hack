@@ -13,7 +13,7 @@
 - Screenshots: `npx tsx scripts/shot.mts http://localhost:3000 <scratchpad>/dash.png` (uses domcontentloaded; works). The current UI is dark neon, which is off-theme; Devin is redesigning it.
 - **Running:** `next dev` PID 3336264 (:3000, mock mode), `creem listen` PID 3336223. Stop by PID only.
 - **Verda:** https://inference.verda.com/v1, model deepseek-4-1-flash-1017; key in ~/.config/arctic/verda.env + .env.local.
-- **Keys to rotate after the hack:** Anthropic (pasted in chat), Verda (pasted in chat), CREEM test, Keenable, Devin.
+- **Keys to rotate after the hack:** Anthropic (pasted in chat), Verda (pasted in chat), CREEM test (ours, plus Kirill's second test key, posted in #agents 12:50), Keenable, Devin.
 - **Research:** docs/research/prediction-methods.md; items 6 (eval chart) and 7 (PPI) not built. MiroFish = foil.
 
 ## Facts learned (measured today)
