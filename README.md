@@ -42,18 +42,22 @@ measures and kills its own wrong hypotheses.
 - **We priced our own products with it.** The buyer panel's revenue per visit peaked at €7 for a checklist and was
   flat up to €15 for a meal plan.
 
-## On sale now, for real money
+## First use case: pricing our own robot data
 
-The three best products the system grew are live on CREEM (not test mode):
+We had real data from our SO-101 robot arm and no idea what to charge for it, so we planted it in Primordial.
+Over 3 generations it tried 15 versions (raw data pack, validation checklists, an "agent-ready" JSONL edition, a twin
+fitter...) at €5 to €49 on agent buyers across 4 models. The raw trajectory pack at €49 earned the most per visit, and
+a separate price sweep had 86% of robotics agents buying at €49. It is now on sale on CREEM's live store:
 
-- [Game-Week Fuel: 7-day meal-prep plan for high-school athletes](https://www.creem.io/product/prod_3twmXNLFim6Ve2pxmAcdTk), €9
-- [First Flight: one-page pre-flight checklist for new drone pilots](https://www.creem.io/product/prod_4A6m6iM1wDrPz3Qb7qws1F), €7
-- [The 1-Page First Listing Checklist for new hosts](https://www.creem.io/product/prod_6EtBb3Mo3HwwBZW8Du9g4), €9
+**[SO-101 Servo Trajectory Pack: 140 measured runs + twin params](https://www.creem.io/product/prod_2nuHkdz5tRdztAtEPWomkA), €49**
+(168,000 samples, QA report included: 140 of 140 files pass).
+
+Why data: in our tests agents bought guides they could have written themselves 13–26% of the time, measured data
+50–60%, and real robot data 86%. Agents buy what they cannot generate.
 
 ## What is real and what is not
 
-- CREEM products, checkouts, orders and webhooks in the engine are real, in CREEM **test mode**. The three products
-  above are in live mode.
+- CREEM products, checkouts, orders and webhooks in the engine are real, in CREEM **test mode**. The SO-101 pack above is in live mode.
 - The buyers in the loop are AI agents (Claude, DeepSeek, Kimi, GLM), not people. They never see the model's numbers.
 - Backtest outcomes are real launches from public sources, scored blind as of launch day.
 
