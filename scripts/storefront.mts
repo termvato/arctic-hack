@@ -3,7 +3,8 @@
 // product file (CREEM's File Downloads add-on delivers it to the buyer) and creates a one-time product.
 // Usage:
 //   npx tsx scripts/storefront.mts test <variant_id>...         # test store (CREEM_API_KEY, creem_test_)
-//   npx tsx scripts/storefront.mts live <variant_id>... --yes   # live store (CREEM_LIVE_API_KEY, creem_live_), real money
+//   npx tsx scripts/storefront.mts live <variant_id>... --yes   # live store (CREEM_LIVE_API_KEY), real money
+//   npx tsx scripts/storefront.mts test|live --file <path> --name "<name>" --price <cents> --desc "<text>" [--yes]  # any file (e.g. a dataset zip)
 // Agent buyers never run against live products.
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -12,11 +13,13 @@ import { load } from "../src/db";
 import { complete } from "../src/llm";
 
 const [env, ...rest] = process.argv.slice(2);
-const ids = rest.filter((x) => !x.startsWith("--"));
+const ids = rest.filter((x, i) => !x.startsWith("--") && !(i > 0 && ["--file", "--name", "--price", "--desc"].includes(rest[i - 1])));
 if (env !== "test" && env !== "live") throw new Error("first arg: test | live");
 if (env === "live" && !rest.includes("--yes")) throw new Error("live publishes real products for real money: add --yes");
 const key = env === "live" ? process.env.CREEM_LIVE_API_KEY ?? "" : process.env.CREEM_API_KEY ?? "";
-if (!key.startsWith(env === "live" ? "creem_live_" : "creem_test_")) throw new Error(`missing or wrong ${env} key`);
+// Live keys look like creem_<id> (no "live" in them); test keys are creem_test_<id>.
+const keyOk = env === "live" ? key.startsWith("creem_") && !key.startsWith("creem_test_") : key.startsWith("creem_test_");
+if (!keyOk) throw new Error(`missing or wrong ${env} key`);
 const BASE = env === "live" ? "https://api.creem.io/v1" : "https://test-api.creem.io/v1";
 
 async function api<T>(path: string, body: unknown): Promise<T> {
@@ -30,6 +33,36 @@ const SYSTEM = `You write small, genuinely useful paid digital products. Practic
 Markdown only: a title, a one-line "who this is for", then the content (checklists use "- [ ]" items, plans use tables).
 Aim for 2 printed pages. End with a short "Notes" section with any safety or legal caveats that apply (e.g. local drone
 rules, nutrition is general guidance and not medical advice). Never invent statistics or cite sources you are not sure of.`;
+
+const arg = (k: string) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : undefined; };
+const filePath = arg("--file");
+
+async function uploadAndCreate(buf: Buffer, fileName: string, contentType: string, name: string, desc: string, price: number, metadata: Record<string, string>) {
+  const up = await api<{ id: string; upload_url: string; upload_fields: Record<string, string> }>("/files", {
+    purpose: "product_file", filename: fileName, content_type: contentType, size: buf.length, sha256: crypto.createHash("sha256").update(buf).digest("base64") });
+  const form = new FormData();
+  for (const [k, val] of Object.entries(up.upload_fields)) form.append(k, val);
+  form.append("file", new Blob([new Uint8Array(buf)], { type: contentType }), fileName);
+  const put = await fetch(up.upload_url, { method: "POST", body: form });
+  if (!put.ok) throw new Error(`upload ${put.status}: ${(await put.text()).slice(0, 200)}`);
+  await api(`/files/${up.id}/confirm`, {});
+  return api<{ id: string; product_url?: string }>("/products", {
+    name: name.slice(0, 120), description: desc.slice(0, 500), price, currency: "EUR", billing_type: "onetime", tax_mode: "inclusive",
+    tax_category: contentType === "application/pdf" ? "ebooks" : "digital-goods-service",
+    features: [{ type: "file", description: "Your download", file: { files: [{ id: up.id }] } }], metadata });
+}
+
+if (filePath) {
+  const name = arg("--name"), price = Number(arg("--price")), desc = arg("--desc") ?? "";
+  if (!name || !price) throw new Error("--file needs --name and --price (cents)");
+  const buf = fs.readFileSync(filePath);
+  const ct = filePath.endsWith(".zip") ? "application/zip" : filePath.endsWith(".pdf") ? "application/pdf" : "application/octet-stream";
+  const prod = await uploadAndCreate(buf, filePath.split("/").pop()!, ct, name, desc, price, { source: "storefront-file" });
+  fs.mkdirSync(`data/storefront/${env}`, { recursive: true });
+  fs.appendFileSync(`data/storefront/${env}/files.jsonl`, JSON.stringify({ product_id: prod.id, url: prod.product_url, name, price, file: filePath }) + "\n");
+  console.log(`${env} ${prod.id} €${price / 100} ${name} -> ${prod.product_url}`);
+  process.exit(0);
+}
 
 const s = load();
 const dir = `data/storefront/${env}`;
