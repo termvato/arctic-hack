@@ -22,27 +22,27 @@ export function pickReplayTree(s: AppState, selected: string | undefined, fixed 
   return best && judged(s, best.id) > judged(s, selected ?? "") ? best.id : selected;
 }
 
-/** Time span of each generation 0..tree.generation, from the tree's planting and its sales/decisions timestamps. */
+/**
+ * Time span of each generation 0..tree.generation. A generation starts at its versions' first sale or decision (gen 0
+ * at planting) and runs until the next one starts; versions carried over keep selling inside the newer span.
+ */
 export function replaySpans(s: AppState, treeId: string, decisions: AgentDecision[] = []): Span[] {
   const tree = s.trees.find((t) => t.id === treeId);
   if (!tree) return [];
   const genOf = new Map(s.variants.filter((v) => v.tree_id === treeId).map((v) => [v.id, v.generation]));
-  const last = new Map<number, number>();
+  const first = new Map<number, number>();
+  let last = ms(tree.created_at);
   const note = (variant: string, at: string) => {
     const g = genOf.get(variant);
     if (g == null || Number.isNaN(ms(at))) return;
-    last.set(g, Math.max(last.get(g) ?? -Infinity, ms(at)));
+    first.set(g, Math.min(first.get(g) ?? Infinity, ms(at)));
+    last = Math.max(last, ms(at));
   };
   for (const x of s.sales) note(x.variant_id, x.at);
   for (const d of decisions) note(d.variant_id, d.at);
-  const spans: Span[] = [];
-  let start = ms(tree.created_at);
-  for (let g = 0; g <= tree.generation; g++) {
-    const end = Math.max(start, last.get(g) ?? start);
-    spans.push({ gen: g, start, end });
-    start = end + 1;
-  }
-  return spans;
+  const starts = [ms(tree.created_at)];
+  for (let g = 1; g <= tree.generation; g++) starts.push(Math.max(starts[g - 1] + 1, Math.min(first.get(g) ?? Infinity, last + 1)));
+  return starts.map((start, g) => ({ gen: g, start, end: g < tree.generation ? starts[g + 1] - 1 : Math.max(start, last) }));
 }
 
 const genAt = (spans: Span[], t: number) => spans.filter((x) => x.start <= t).at(-1)?.gen ?? 0;

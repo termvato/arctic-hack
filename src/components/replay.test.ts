@@ -13,7 +13,8 @@ const v = (id: string, generation: number, status: Variant["status"], tree_id = 
 const report = (generation: number, killed: string[], tree_id = "a") => ({ tree_id, generation, rows: [], error: 0.2, twins_alive: 10, killed, cloned: [] });
 const decision = (variant_id: string, sec: number): AgentDecision => ({ at: T(sec), tree_id: "a", variant_id, persona: "p", budget_cents: 1000, buy: true, reason: "", paid: true });
 
-// Idea "a": generation 0 sells at 10 s and 20 s, generation 1 at 40 s, now at generation 2. Idea "b" is untouched.
+// Idea "a": generation 0 sells at 10 s and 20 s, generation 1 at 30 s and 40 s while a1 (carried over) sells at 35 s;
+// now at generation 2. Idea "b" is untouched.
 const S: AppState = {
   mode: "mock", needs: [], buyer_types: [],
   trees: [{ id: "a", title: "a", origin: "founder", created_at: T(0), generation: 2 }, { id: "b", title: "b", origin: "founder", created_at: T(0), generation: 0 }],
@@ -21,7 +22,9 @@ const S: AppState = {
   sales: [
     { id: "s1", variant_id: "a1", source: "agent", amount_cents: 900, at: T(10) },
     { id: "s2", variant_id: "a1", source: "agent", amount_cents: 900, at: T(20) },
-    { id: "s3", variant_id: "a3", source: "agent", amount_cents: 900, at: T(40) },
+    { id: "s3", variant_id: "a3", source: "agent", amount_cents: 900, at: T(30) },
+    { id: "s5", variant_id: "a1", source: "agent", amount_cents: 900, at: T(35) },
+    { id: "s6", variant_id: "a3", source: "agent", amount_cents: 900, at: T(40) },
     { id: "s4", variant_id: "b0", source: "agent", amount_cents: 900, at: T(99) },
   ],
   exposures: [{ variant_id: "a1", source: "agent", views: 10 }, { variant_id: "a3", source: "agent", views: 10 }, { variant_id: "b0", source: "agent", views: 5 }],
@@ -34,13 +37,13 @@ const S: AppState = {
 };
 
 describe("replaySpans", () => {
-  it("spans each generation from planting through its last sale or decision", () => {
+  it("starts each generation at its versions' first sale or decision; carried-over sales do not stretch the old one", () => {
     expect(replaySpans(S, "a")).toEqual([
-      { gen: 0, start: ms(0), end: ms(20) },
-      { gen: 1, start: ms(20) + 1, end: ms(40) },
+      { gen: 0, start: ms(0), end: ms(30) - 1 },
+      { gen: 1, start: ms(30), end: ms(40) },
       { gen: 2, start: ms(40) + 1, end: ms(40) + 1 },
     ]);
-    expect(replaySpans(S, "a", [decision("a4", 50)]).at(-1)).toEqual({ gen: 2, start: ms(40) + 1, end: ms(50) });
+    expect(replaySpans(S, "a", [decision("a4", 50)]).slice(1)).toEqual([{ gen: 1, start: ms(30), end: ms(50) - 1 }, { gen: 2, start: ms(50), end: ms(50) }]);
     expect(replaySpans(S, "nope")).toEqual([]);
   });
 });
@@ -56,8 +59,9 @@ describe("stateAsOf", () => {
   });
 
   it("spreads exposures evenly over their generation's span", () => {
-    expect(stateAsOf(S, "a", ms(5)).exposures.map((e) => e.views)).toEqual([3, 5]);
-    const g1 = stateAsOf(S, "a", ms(30));
+    expect(stateAsOf(S, "a", ms(15)).exposures.map((e) => e.views)).toEqual([5, 5]);
+    const g1 = stateAsOf(S, "a", ms(35));
+    expect(g1.sales.map((x) => x.id)).toEqual(["s1", "s2", "s3", "s5", "s4"]);
     expect(g1.exposures.map((e) => e.views)).toEqual([10, 5, 5]);
     expect(g1.reports.filter((r) => r.tree_id === "a").map((r) => r.generation)).toEqual([0]);
     expect(g1.variants.find((x) => x.id === "a0")!.status).toBe("dead");
@@ -94,9 +98,9 @@ describe("replay clock", () => {
   const spans = replaySpans(S, "a");
   it("gives every generation an equal slot, moving then holding", () => {
     expect(replayClock(spans, 0)).toBe(ms(0));
-    expect(replayClock(spans, 0.4 / 3)).toBe(ms(10));
-    expect(replayClock(spans, 0.9 / 3)).toBe(ms(20));
-    expect(replayClock(spans, 1 / 3)).toBe(ms(20) + 1);
+    expect(replayClock(spans, 0.9 / 3)).toBe(ms(30) - 1);
+    expect(replayClock(spans, 1 / 3)).toBe(ms(30));
+    expect(replayClock(spans, 1.4 / 3)).toBeCloseTo(ms(35), 0);
     expect(replayClock(spans, 1)).toBe(ms(40) + 1);
     expect(replayClock(spans, 2)).toBe(ms(40) + 1);
     expect(replayClock([], 0.5)).toBe(0);
