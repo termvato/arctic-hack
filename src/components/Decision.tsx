@@ -9,8 +9,7 @@ import { useHumanMarket } from "./Humans";
 import { aliveTwins, fitTerms, predictAt } from "./twinCurve";
 import { useCountUp } from "./useCountUp";
 import { fmtEur } from "./Label";
-import { truncate, twinByParam, versionTitle } from "./whatMattered";
-import { VersionLabel } from "./WhatMattered";
+import { twinByParam, versionTitle } from "./whatMattered";
 
 // Small seeded generator: the same data always shows the same confidence.
 function rng(seed: number) {
@@ -63,41 +62,25 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
   const human = useHumanMarket(pick?.v, pick?.real ?? null, pick?.n ?? 0) ?? { rate: pick?.real ?? 0, lo: 0, hi: 0, prior_visits: 0, pilot_visits: 1 }; // the range is shown only while the synthetic panel is the whole estimate
   if (!pick) return <div className="grid flex-1 place-items-center py-6 text-center text-ink-3">Send buyers to see which version to launch.</div>;
   const clear = pick.sure >= CLEAR_WINNER;
+  const per1000 = Math.round(human.rate * 1000);
   return (
-    <div className="flex min-h-0 flex-col">
-      <div className="text-xs font-medium uppercase tracking-wider text-ink-3">{clear ? "1 · launch this" : "1 · leading so far"}</div>
-      <div className="mt-1 flex items-start justify-between gap-4">
-        <dl className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[17px] leading-snug" title={versionTitle(pick.v)}>
-          <dt className="text-ink-3">For</dt><dd className="truncate font-semibold">{pick.v.audience}</dd>
-          <dt className="text-ink-3">Format</dt><dd className="truncate font-semibold">{pick.v.product_type}</dd>
-          <dt className="text-ink-3">Wording</dt><dd className="truncate font-semibold">“{truncate(pick.v.pitch, 90)}”</dd>
-          <dt className="text-ink-3">Price</dt><dd className="truncate font-semibold tabular-nums">{fmtEur(pick.v.price_cents)}</dd>
+    <div className="flex min-h-0 flex-col" title={`${versionTitle(pick.v)}\nAgent market (measured): ${pick.k} of ${pick.n} visits bought, €${(perVisit ?? 0).toFixed(2)} per visit.\nHuman market (modelled: ${human.prior_visits > 0 ? `synthetic humans as a prior worth ${human.prior_visits} visits, then ` : ""}the pilot ranking rescaled to recorded human shop sessions, REES46): about ${per1000} in 1,000 visitors${human.pilot_visits === 0 && human.hi > human.lo ? ` (${Math.round(human.lo * 1000)}–${Math.round(human.hi * 1000)})` : ""}, €${Math.round(per1000 * (pick.v.price_cents / 100)).toLocaleString()} per 1,000 visitors.${pick.top.length > 1 ? `\nRunners-up: ${pick.top.slice(1).map((r) => `${r.v.audience} · ${r.v.product_type} · ${fmtEur(r.v.price_cents)} (${Math.round(r.share * 100)}%)`).join("; ")}` : ""}`}>
+      <div className="flex items-start justify-between gap-4">
+        <dl className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[17px] leading-snug">
+          <dt className="text-ink-3">For</dt><dd className="font-semibold">{pick.v.audience}</dd>
+          <dt className="text-ink-3">Format</dt><dd className="font-semibold">{pick.v.product_type}</dd>
+          <dt className="text-ink-3">Wording</dt><dd className="font-semibold">“{pick.v.pitch}”</dd>
+          <dt className="text-ink-3">Price</dt><dd className="font-semibold tabular-nums">{fmtEur(pick.v.price_cents)}</dd>
         </dl>
         <div className="shrink-0 text-right">
+          <div className="text-xs text-ink-3">ahead in</div>
           <div className={`text-4xl font-semibold tabular-nums tracking-tight ${clear ? "text-sale" : "text-ink"}`}>{Math.round(sure ?? 0)}%</div>
-          <div className="text-xs text-ink-3">of draws ahead</div>
+          <div className="text-xs text-ink-3">of simulations</div>
         </div>
       </div>
-      <div className="mt-3 text-sm">
-        <div className="font-medium text-ink">Agent market · <span className="text-sale">measured</span></div>
-        <div className="truncate text-ink-2">bought {pick.k} of {pick.n} agent visits · €{(perVisit ?? 0).toFixed(2)} per agent visit</div>
-        <div className="mt-2 border-t border-hairline pt-2 font-medium text-ink">Human market · <span className="text-ink-3">modelled</span></div>
-        <div className="truncate text-ink-2" title="Synthetic humans as a capped prior, then the pilot's ranking rescaled to the buy-rate level of recorded human shop sessions (REES46). docs/SYNTHETIC_HUMANS.md">about {Math.round(human.rate * 1000)} in 1,000 visitors{human.pilot_visits === 0 && human.hi > human.lo ? ` (${Math.round(human.lo * 1000)}–${Math.round(human.hi * 1000)})` : ""} · €{Math.round(human.rate * 1000 * (pick.v.price_cents / 100)).toLocaleString()} per 1,000 visitors</div>
-        <div className="truncate text-xs text-ink-3">{human.prior_visits > 0 ? `synthetic humans, calibrated to recorded shop data · worth ${human.prior_visits} visits of evidence` : "modelled from recorded shop data, not measured"}</div>
+      <div className="mt-3 text-sm text-ink-2">
+        Agent buyers bought {pick.k} of {pick.n} <span className="text-sale">(measured)</span> · humans: about {per1000} in 1,000 <span className="text-ink-3">(modelled)</span>
       </div>
-      {pick.top.length > 1 && (
-        <ol className="mt-3 border-t border-hairline">
-          {pick.top.slice(1).map((r, i) => (
-            <li key={r.v.id} className="flex items-center gap-3 border-b border-hairline py-1.5 text-sm last:border-b-0">
-              <span className="w-4 shrink-0 tabular-nums text-ink-3">{i + 2}</span>
-              <VersionLabel v={r.v} className="flex-1 text-ink-2" />
-              <span className="shrink-0 tabular-nums text-ink-3">{r.k}/{r.n}</span>
-              <span className="relative h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-card-2"><span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${Math.round(r.share * 100)}%` }} /></span>
-              <span className="w-10 shrink-0 text-right font-medium tabular-nums text-ink">{Math.round(r.share * 100)}%</span>
-            </li>
-          ))}
-        </ol>
-      )}
     </div>
   );
 }
@@ -139,7 +122,6 @@ export function BuyerGrid({ decisions, variants, running, expected, inFlight = 0
   }, [ds, n, byId, waiting, running, current]);
 
   const euros = useCountUp(revenue / 100);
-  const last = ds[n - 1];
   const first = bands.find((b) => b.rows.length), latest = [...bands].reverse().find((b) => b.rows.length);
   // Cumulative paid revenue after each generation, as a thin line: flat when a generation earned nothing.
   const cum = bands.reduce<number[]>((a, b) => [...a, (a.at(-1) ?? 0) + b.cents], []);
@@ -176,7 +158,6 @@ export function BuyerGrid({ decisions, variants, running, expected, inFlight = 0
           </div>
         ))}
       </div>
-      {last && waiting > 0 && <div className="mt-2 line-clamp-1 text-sm italic text-ink-3">{last.buy ? "bought" : "passed"}: “{last.reason}”</div>}
       {!ds.length && !running && <div className="grid flex-1 place-items-center text-ink-3">No buyers yet. Press Send buyers.</div>}
     </div>
   );
@@ -227,7 +208,7 @@ export function TwinFan({ twins, variants, buyerTypes, salesBy, viewsBy, rep }: 
   const ticks = steps.map((f) => model.x0 + f * (model.x1 - model.x0));
   const gap = model.visits ? model.sold - model.expected : 0;
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col" title={axis === "price" ? `Price along the bottom. White line: the twin's average. Curves drawn for "${model.base.title}" at each price; bigger dot = more visits.` : undefined}>
       <div className="mb-1 text-lg text-ink-2">
         {model.visits > 0
           ? <>Buyers bought <span className="text-4xl font-semibold tabular-nums tracking-tight text-sale">{Math.round(actual ?? 0)}%</span> of visits · the twin now says <span className="text-4xl font-semibold tabular-nums tracking-tight text-ink">{Math.round(said ?? 0)}%</span></>
@@ -247,13 +228,13 @@ export function TwinFan({ twins, variants, buyerTypes, salesBy, viewsBy, rep }: 
       <div className="mb-2 text-sm text-ink-3">
         {axis === "price" ? (
           <>
-            Each faint line is one candidate demand curve: how the buy rate falls as the price rises. Green dots are what agent buyers did.{" "}
-            {model.visits > 0 && Math.abs(gap) / model.visits > 0.03 && <span className="text-ink-2">Dots {gap > 0 ? "above" : "below"} the lines: the twin is predicting too {gap > 0 ? "few" : "many"} sales.</span>}
+            Lines: the twin&apos;s guesses of buy rate by price. Dots: agent buyers.{" "}
+            {model.visits > 0 && Math.abs(gap) / model.visits > 0.03 && <span className="text-ink-2">Dots {gap > 0 ? "above" : "below"}: the twin predicts too {gap > 0 ? "few" : "many"} sales.</span>}
           </>
         ) : byParam?.modelled ? (
-          <>Bars: the twin&apos;s predicted buy rate for the versions with each {axis}, each at its own price. Green dots: what agent buyers did.</>
+          <>Bars: the twin&apos;s prediction per {axis}. Dots: agent buyers.</>
         ) : (
-          <>Observed, not modelled: the twin has no {axis === "audience" ? "audience" : "format"} parameter for this idea, so only what agent buyers did is shown.</>
+          <>Observed, not modelled: the twin has no {axis} parameter, so only agent buyers are shown.</>
         )}
       </div>
       <div ref={box} className="relative min-h-[180px] flex-1">
@@ -291,7 +272,6 @@ export function TwinFan({ twins, variants, buyerTypes, salesBy, viewsBy, rep }: 
           </svg>
         )}
       </div>
-      {axis === "price" && <div className="mt-1 line-clamp-1 text-xs text-ink-3">Price along the bottom. White line: the twin&apos;s average. Curves drawn for “{model.base.title}” at each price; bigger dot = more visits.</div>}
     </div>
   );
 }
@@ -306,7 +286,7 @@ function ParamBars({ bars, modelled }: { bars: { key: string; label: string; vis
     <div className="flex h-full flex-col justify-center gap-3">
       {shown.map((b) => (
         <div key={b.key} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm" title={`${b.label}: ${b.buys} of ${b.visits} agent visits bought${b.predicted != null ? ` · twin predicted ${Math.round(100 * b.predicted)}%` : ""}`}>
-          <span className="truncate text-ink-2">{b.label}</span>
+          <span className="break-words leading-tight text-ink-2">{b.label}</span>
           <span className="relative h-4 rounded-full bg-card-2">
             {b.predicted != null && <span className="absolute inset-y-0 left-0 rounded-full bg-accent/50" style={{ width: pos(b.predicted) }} />}
             <span className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0b0b0d] bg-sale" style={{ left: pos(b.observed) }} />

@@ -4,14 +4,11 @@ import { useAppState } from "./useAppState";
 import { useBuyers } from "./useBuyers";
 import { AutoStatus } from "./AutoStatus";
 import { Lineage } from "./Lineage";
-import { BuyerQuotes } from "./BuyerQuotes";
 import { ErrorChart } from "./ErrorChart";
 import { TwinStrip } from "./TwinStrip";
 import { LiveCards } from "./LiveCards";
 import { FounderInput } from "./FounderInput";
-import { BacktestPanel } from "./BacktestPanel";
-import { useBacktest, headline as backtestHeadline } from "./useBacktest";
-import { useCountUp } from "./useCountUp";
+import { useBacktest } from "./useBacktest";
 import { Headline } from "./Headline";
 import { Evolution } from "./Evolution";
 import { Tile } from "./Tile";
@@ -24,7 +21,6 @@ import { GenSummary, type GenResult } from "./GenSummary";
 import { Button } from "./Button";
 import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, type SimRun } from "./market";
-import { realRate } from "@/world/real";
 import { uniqueReports } from "@/world/calibration";
 import { BuyerGrid, CLEAR_WINNER, LaunchThis, TwinFan, pickWinner } from "./Decision";
 import { RaceChart } from "./RaceChart";
@@ -37,6 +33,7 @@ import { Humans } from "./Humans";
 import { ByModel } from "./ByModel";
 import { Tour } from "./Tour";
 import { WhatMattered } from "./WhatMattered";
+import { versionTitle } from "./whatMattered";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -123,12 +120,6 @@ export function Dashboard() {
   const winner = useMemo(() => pickWinner(view.variants, view.salesBy, view.viewsBy, view.allViews ? view.allSales / view.allViews : 0.3), [view]);
   const clearWin = !!winner && winner.sure >= CLEAR_WINNER;
   // Agent buy rates are not a forecast for people: rescale the best live product to real-shopper level (src/world/real.ts).
-  const real = useMemo(() => {
-    if (!view.allViews) return null;
-    const rated = view.variants.filter((v) => v.status === "live" && (view.viewsBy.get(v.id) ?? 0) > 0);
-    if (!rated.length) return null;
-    return Math.round(1000 * Math.max(...rated.map((v) => realRate(view.salesBy.get(v.id) ?? 0, view.viewsBy.get(v.id) ?? 0, view.allSales / view.allViews))));
-  }, [view]);
 
   const run = async (what: "gen" | "buyers" | "sim") => {
     if (!treeId) return;
@@ -215,8 +206,6 @@ export function Dashboard() {
   }, [planting, treeId, state?.mode]);
 
   const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model" | "results" | "challenge" | "flow">(null);
-  const bt = backtestHeadline(backtest);
-  const lastBuy = [...buyers.decisions].reverse().find((d) => d.buy) ?? buyers.decisions.at(-1);
   const live = view.variants.filter((v) => v.status === "live");
   // Live flowchart ("How it works"): every field is read from state; see Flow.tsx for how the active step is derived.
   const flow: FlowData = useMemo(() => {
@@ -272,7 +261,7 @@ export function Dashboard() {
               {tree && (
                 <div className="min-w-0">
                   <div className="text-sm text-ink-2">Idea · generation <Punch value={tree.generation}>{tree.generation}</Punch> · <Punch value={view.totalSales}>{view.totalSales}</Punch> sold</div>
-                  <div className="line-clamp-2 text-2xl font-semibold tracking-tight" title={need?.text ?? tree.title}>{need?.text ?? tree.title}</div>
+                  <div className="text-2xl font-semibold tracking-tight" title={need?.text ?? tree.title}>{need?.text ?? tree.title}</div>
                 </div>
               )}
               <button type="button" onClick={() => setSheet("model")} className="min-w-0 text-left" title="Open the error curve and the market twin">
@@ -306,26 +295,20 @@ export function Dashboard() {
             </button>
           </div>
 
-          <Tile data-tour="launch" className={`col-span-12 md:col-span-6 lg:col-span-5 ${clearWin && autoDone === treeId ? "win-pulse" : ""}`} title={`Predicted launch outcome · ${winner && !clearWin ? "no clear winner yet" : autoDone === treeId ? "autopilot finished" : auto ? "leading so far" : "launch this"}`} i={0}>
+          <Tile data-tour="launch" className={`col-span-12 ${clearWin && autoDone === treeId ? "win-pulse" : ""}`} title={`Predicted launch outcome · ${winner && !clearWin ? "no clear winner yet" : autoDone === treeId ? "autopilot finished" : auto ? "leading so far" : "launch this"}`} i={0}>
             <LaunchThis pick={winner} />
           </Tile>
-          <Tile data-tour="buyers" className="col-span-12 md:col-span-6 lg:col-span-7" title="Agent buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={1}>
+          <Tile className="col-span-12" title="What mattered · audience, format, wording, price" i={1}><WhatMattered variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} /></Tile>
+          <Tile data-tour="buyers" className="col-span-12" title="Agent buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={2}>
             <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} variants={view.variants} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
           </Tile>
-          <Tile className="col-span-12" title="By model · each model is its own agent buyer" i={2}><ByModel decisions={buyers.decisions} variants={view.variants} /></Tile>
-          <Tile className="col-span-12" title="What mattered · audience, format, wording and price, from agent visits" i={3}><WhatMattered variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} /></Tile>
+          <Tile className="col-span-12" title="By model · each model is its own agent buyer" i={3}><ByModel decisions={buyers.decisions} variants={view.variants} /></Tile>
 
-          <HarshTruth key={treeId ?? "none"} treeId={treeId} className="col-span-12" />
-          <Humans treeId={treeId} leaderId={winner?.v.id} shelfKey={live.map((v) => `${v.id}:${v.price_cents}`).join(",")} className="col-span-12" />
           <Tile data-tour="evolution" className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
             <div className="relative flex min-h-0 flex-1 flex-col">
               <Planting active={planting} />
               <GenSummary result={gen} />
               <Evolution variants={view.variants} salesBy={view.salesBy} />
-              {/* Fixed room for 3 quotes; the timeline above gives way (its lowest chips are the dead ones). */}
-              <div className="flex shrink-0 flex-col pt-4">
-                <BuyerQuotes decisions={buyers.decisions} variants={view.variants} running={buyers.running} max={3} />
-              </div>
             </div>
             <div className="mt-3 flex gap-5 text-xs text-ink-3">
               <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-accent align-middle" />live · winner</span>
@@ -341,11 +324,7 @@ export function Dashboard() {
                 live.map((v) => (
                   <SaleRow key={v.id} sales={view.salesBy.get(v.id) ?? 0}>
                     <span className="ping h-2 w-2 shrink-0 rounded-full bg-accent" />
-                    <span className="min-w-0 flex-1" title={`${v.title}\n${v.pitch}`}>
-                      <span className="block truncate text-[15px]">{v.title}</span>
-                      {/* What sets it apart from its siblings: titles can repeat across one idea's variants. */}
-                      <span className="block truncate text-sm text-ink-3">{v.product_type} · for {v.audience}{v.mutation ? ` · ${v.mutation}` : ""}</span>
-                    </span>
+                    <span className="min-w-0 flex-1 break-words text-[15px] leading-snug" title={versionTitle(v)}>for {v.audience} <span className="text-ink-3">·</span> {v.product_type}</span>
                     <span className="text-lg font-semibold tabular-nums">{fmtEur(v.price_cents)}</span>
                     <Sold n={view.salesBy.get(v.id) ?? 0} priceCents={v.price_cents} className={`w-14 text-right text-sm tabular-nums ${view.salesBy.get(v.id) ? "font-medium text-sale" : "text-ink-3"}`} />
                   </SaleRow>
@@ -356,22 +335,8 @@ export function Dashboard() {
             </div>
           </Tile>
 
-          <Tile className="col-span-12 lg:col-span-6" title="Launch rule on recorded purchases" hint="Results" onOpen={() => setSheet("results")} i={2}>
-            <RaceChart height={210} compact />
-          </Tile>
-
-          <Tile className="col-span-12 md:col-span-6 lg:col-span-3" title="Agent buyers" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={3}>
-            <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
-            <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
-            <div className="truncate text-sm text-ink-3"><Punch value={view.allSales}>{view.allSales}</Punch> test-mode orders · 3 of 4 buyer models served by Verda</div>
-            {real ? <div className="mt-1 line-clamp-2 text-sm text-ink-3" title="Level from 1.6M recorded shop sessions (REES46); ranking from our agent buyers">human market: about <span className="font-medium text-ink-2">{real} in 1,000</span> · modelled from recorded shop data, not measured</div>
-              : lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
-          </Tile>
-
-          <Tile className="col-span-12 md:col-span-6 lg:col-span-3" title={`Backtest · ${backtest?.n ?? 19} real launches`} hint="All methods" onOpen={() => setSheet("backtest")} i={4}>
-            <BigNum value={bt.model?.spearman?.est ?? null} fmt={(n) => `ρ ${n.toFixed(2)}`} />
-            <div className="text-ink-2">{bt.price?.spearman?.est != null ? `vs ${bt.price.spearman.est.toFixed(2)} for price alone · ${bt.leaks ?? 0} leaked pages` : "rank vs real outcomes"}</div>
-          </Tile>
+          <HarshTruth key={treeId ?? "none"} treeId={treeId} className="col-span-12" />
+          <Humans treeId={treeId} leaderId={winner?.v.id} shelfKey={live.map((v) => `${v.id}:${v.price_cents}`).join(",")} className="col-span-12" />
         </main>
 
         <Sheet open={sheet === "forest"} title="Evolution: every idea's family tree" onClose={() => setSheet(null)}>
@@ -420,11 +385,6 @@ export function Dashboard() {
             <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
           </div>
         </Sheet>
-        <Sheet open={sheet === "backtest"} title="Backtest on real launches (Keenable Time Machine, no hindsight)" onClose={() => setSheet(null)}>
-          <div className="mx-auto max-w-4xl">
-            <BacktestPanel data={backtest} />
-          </div>
-        </Sheet>
         <Sheet open={sheet === "challenge"} title="Can you beat Primordial? Real products, real conversion rates" onClose={() => setSheet(null)}>
           <Challenge />
         </Sheet>
@@ -451,12 +411,6 @@ export function Dashboard() {
       </div>
     </MotionConfig>
   );
-}
-
-function BigNum({ value, fmt }: { value: number | null; fmt: (n: number) => string }) {
-  const shown = useCountUp(value);
-  const on = useBump(value == null ? null : fmt(value));
-  return <div className="mb-1 text-6xl font-semibold tabular-nums tracking-[-0.04em]">{shown == null ? <span className="text-ink-3">–</span> : <span key={on} className={on ? "punch" : "digits inline-block"}>{fmt(shown)}</span>}</div>;
 }
 
 /** One product on sale: the row flashes green when a sale lands on it. */

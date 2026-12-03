@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { Variant } from "@/contracts";
 import { fmtEur } from "./Label";
-import { headline, leverLine, MIN_VISITS, PARAM_COLOR, PARAM_LABEL, PARAMS, pct, truncate, versionTitle, whatMattered, type Param, type Row } from "./whatMattered";
+import { headline, leverLine, MIN_VISITS, PARAM_COLOR, PARAM_LABEL, PARAMS, pct, versionTitle, whatMattered, type Param, type Row } from "./whatMattered";
 
 /** Small neutral tag naming a parameter, in that parameter's colour. */
 export function AxisTag({ param, className = "" }: { param: Param; className?: string }) {
@@ -33,7 +33,7 @@ function ParamRow({ r }: { r: Row }) {
         {cells.map((c) => (
           <li key={c.key} className={`flex flex-col gap-0.5 ${c.few ? "opacity-50" : ""}`} title={`${c.full}\n${c.buys} of ${c.visits} agent visits bought · ${c.versions} ${c.versions === 1 ? "version" : "versions"}`}>
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className={`min-w-0 truncate ${r.param === "wording" && r.wordingBy === "pitch" ? "italic text-ink-2" : "text-ink-2"}`}>{r.param === "wording" && r.wordingBy === "pitch" ? `“${truncate(c.full, 70)}”` : c.label}</span>
+              <span className={`min-w-0 break-words leading-snug ${r.param === "wording" && r.wordingBy === "pitch" ? "italic text-ink-2" : "text-ink-2"}`}>{r.param === "wording" && r.wordingBy === "pitch" ? `“${c.full}”` : c.label}</span>
               <span className="shrink-0 tabular-nums text-ink-2">{c.rate != null ? pct(c.rate) : "–"} <span className="text-ink-3">· {c.buys}/{c.visits}{c.few ? " · few visits" : ""}</span></span>
             </div>
             <div className="relative h-1.5 overflow-hidden rounded-full bg-card-2">
@@ -75,12 +75,8 @@ export function WhatMattered({ variants, salesBy, viewsBy }: { variants: Variant
 /** Compact four-part label: audience · format · price, wording on hover. The audience gives way first when space is short. */
 export function VersionLabel({ v, className = "", priceClass = "" }: { v: Variant; className?: string; priceClass?: string }) {
   return (
-    <span className={`flex min-w-0 items-baseline gap-1 ${className}`} title={versionTitle(v)}>
-      <span className="min-w-0 truncate">{v.audience}</span>
-      <span className="shrink-0 text-ink-3">·</span>
-      <span className="shrink-0">{v.product_type}</span>
-      <span className="shrink-0 text-ink-3">·</span>
-      <span className={`shrink-0 tabular-nums ${priceClass}`}>{fmtEur(v.price_cents)}</span>
+    <span className={`min-w-0 break-words leading-snug ${className}`} title={versionTitle(v)}>
+      {v.audience} <span className="text-ink-3">·</span> {v.product_type} <span className="text-ink-3">·</span> <span className={`whitespace-nowrap tabular-nums ${priceClass}`}>{fmtEur(v.price_cents)}</span>
     </span>
   );
 }
