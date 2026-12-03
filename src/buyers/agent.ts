@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import type { BuyerType, Variant } from "@/contracts";
 import { load, mode, update } from "@/db";
-import { completeJson } from "@/llm";
+import { availableEngines, completeJsonOn, type Engine } from "@/llm";
 import { agentCheckout } from "@/creem";
 import { payTestCheckout } from "./checkout";
 
@@ -14,6 +14,7 @@ export type AgentDecision = {
   tree_id: string;
   variant_id: string;
   persona: string;
+  engine?: Engine; // which model played this buyer (not all Claude, so results are not one engine's taste)
   budget_cents: number;
   buy: boolean;
   reason: string;
@@ -53,7 +54,7 @@ const SITUATIONS = [
   "in a hurry, with a problem to solve today",
 ];
 
-export async function decide(v: Variant, persona: ReturnType<typeof samplePersona>): Promise<{ buy: boolean; reason: string }> {
+export async function decide(v: Variant, persona: ReturnType<typeof samplePersona>, engine: Engine = "claude"): Promise<{ buy: boolean; reason: string }> {
   // No budget and no cares list from our world model: the agent forms its own willingness to pay, so its decisions
   // test our WTP assumptions instead of echoing them (12:40: with the budget shown, agents bought 6/6 under budget, 0/3 over).
   const prompt = `Who you are: ${persona.label}, ${SITUATIONS[persona.budget_cents % SITUATIONS.length]}.
@@ -64,7 +65,7 @@ Title: ${v.title}
 Price: €${(v.price_cents / 100).toFixed(2)} (one-time)
 For: ${v.audience}
 ${v.pitch}`;
-  const out = await completeJson<{ buy?: unknown; reason?: unknown }>({ prompt, system: SYSTEM, model: "fast", maxTokens: 400, tag: "agent-buyer" });
+  const out = await completeJsonOn<{ buy?: unknown; reason?: unknown }>(engine, { prompt, system: SYSTEM, maxTokens: 400, tag: `agent-buyer:${engine}` });
   return { buy: out.buy === true, reason: typeof out.reason === "string" ? out.reason.slice(0, 200) : "" };
 }
 
@@ -87,7 +88,7 @@ export function readAgentLog(tree_id?: string): AgentDecision[] {
 }
 
 /** One round of agent shopping on a tree's live variants. Live mode only; in mock mode evolve simulates reality itself. */
-export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?: number; maxCheckouts?: number; seed?: number }) {
+export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?: number; maxCheckouts?: number; seed?: number; engines?: Engine[] }) {
   if (mode() !== "live") return { skipped: "mock mode: evolve simulates buyers", decisions: [] as AgentDecision[] };
   const s = load();
   const tree = s.trees.find((t) => t.id === opts.tree_id);
@@ -98,13 +99,16 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
   if (!types.length || !live.length) return { skipped: "no buyer types or no live variants with a CREEM product", decisions: [] };
 
   const r = seeded(opts.seed ?? Date.now());
-  const visits = live.flatMap((v) => Array.from({ length: opts.visitsPerVariant ?? 4 }, () => ({ v, persona: samplePersona(types, r) })));
+  // Engines rotate across visits, so every variant is judged by several different models.
+  const engines = opts.engines ?? availableEngines();
+  let e = Math.floor(r() * engines.length);
+  const visits = live.flatMap((v) => Array.from({ length: opts.visitsPerVariant ?? 4 }, () => ({ v, persona: samplePersona(types, r), engine: engines[e++ % engines.length] })));
 
   // Decide all visits in parallel (the llm client caps concurrency).
   const decided = await Promise.all(
-    visits.map(async ({ v, persona }) => {
-      const d = await decide(v, persona).catch((e) => ({ buy: false, reason: `error: ${String(e).slice(0, 80)}` }));
-      return { v, persona, ...d };
+    visits.map(async ({ v, persona, engine }) => {
+      const d = await decide(v, persona, engine).catch((err) => ({ buy: false, reason: `error: ${String(err).slice(0, 80)}` }));
+      return { v, persona, engine, ...d };
     }),
   );
 
@@ -136,6 +140,7 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
     tree_id: tree.id,
     variant_id: d.v.id,
     persona: d.persona.label,
+    engine: d.engine,
     budget_cents: d.persona.budget_cents,
     buy: d.buy,
     reason: d.reason,
