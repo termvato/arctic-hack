@@ -1,6 +1,20 @@
 import { expect, test } from "vitest";
 import { BuyerType as BuyerTypeSchema, Twin as TwinSchema, type BuyerType, type Exposure, type Need, type Sale, type Twin, type Variant } from "@/contracts";
-import { PRODUCT_TYPES, predict, rng, worldLane } from "@/world";
+import {
+  PRODUCT_TYPES,
+  conformalBand,
+  hash,
+  lgamma,
+  logBB,
+  pickLive,
+  posterior,
+  predict,
+  rng,
+  scoreWithObs,
+  surprise,
+  updateWithStats,
+  worldLane,
+} from "@/world";
 
 const need = (id = "need-x"): Need => ({
   id,
@@ -111,4 +125,136 @@ test("update with no views returns null error and unchanged twins", async () => 
   const res = await worldLane.update({ twins, buyer_types, variants, sales: [], exposures: [], generation: 1 });
   expect(res.error).toBeNull();
   expect(res.twins).toBe(twins);
+});
+
+// ---- v2: beta-binomial SMC, posterior, picker, surprise, conformal ----
+
+/** Log loss per view of predicted rates on observed (k, n) (brief §5). */
+function logLoss(scored: Variant[], obs: { sales: Sale[]; exposures: Exposure[] }): number {
+  let num = 0, den = 0;
+  for (const v of scored) {
+    const n = obs.exposures.filter((e) => e.variant_id === v.id).reduce((a, e) => a + e.views, 0);
+    const k = obs.sales.filter((s) => s.variant_id === v.id).length;
+    const p = Math.min(1 - 1e-9, Math.max(1e-9, v.sim!.p_buy));
+    num -= k * Math.log(p) + (n - k) * Math.log(1 - p);
+    den += n;
+  }
+  return num / den;
+}
+
+const live5 = variants.filter((_, i) => i % 5 === 0);
+const children = (vs: Variant[]) =>
+  vs.map((v, j) => ({ ...v, id: `${v.id}-child`, generation: 1, parent_id: v.id, price_cents: Math.round(v.price_cents * (0.7 + 0.15 * j)) }));
+
+test("lgamma and beta-binomial are exact on known values", () => {
+  expect(lgamma(1)).toBeCloseTo(0, 12);
+  expect(lgamma(5)).toBeCloseTo(Math.log(24), 12);
+  expect(lgamma(0.5)).toBeCloseTo(0.5 * Math.log(Math.PI), 12);
+  expect(lgamma(1000)).toBeCloseTo(5905.220423209181, 8);
+  const total = Array.from({ length: 21 }, (_, k) => Math.exp(logBB(k, 20, 0.3, 30))).reduce((a, b) => a + b, 0);
+  expect(total).toBeCloseTo(1, 10); // pmf sums to 1
+  expect(logBB(10, 20, 0.5, 1e7)).toBeCloseTo(Math.log(184756) + 20 * Math.log(0.5), 4); // large kappa -> binomial
+});
+
+test.each([3, 17, 31, 44])("no collapse after 1000-view data (truth = twin %i): ESS > N/4, > 25 distinct alive, 3 generations", async (k) => {
+  const { buyer_types, twins } = await worldLane.build(need());
+  let tw = twins;
+  for (let g = 1; g <= 3; g++) {
+    const data = reality(twins[k].params, buyer_types, live5, 7 + k + 100 * g, 1000);
+    const res = updateWithStats({ twins: tw, buyer_types, variants: live5, ...data, generation: g });
+    tw = res.twins;
+    expect(res.stats!.ess).toBeGreaterThan(50 / 4);
+    expect(res.stats!.distinct).toBeGreaterThan(25);
+    expect(tw.filter((t) => t.alive)).toHaveLength(50);
+    expect(tw.filter((t) => !t.alive).length).toBeLessThanOrEqual(100);
+    expect(new Set(tw.map((t) => t.id)).size).toBe(tw.length);
+    tw.forEach((t) => TwinSchema.parse(t));
+  }
+});
+
+/** A market outside the prior box: every log-param pushed past ~2.3 prior sd, interest anywhere in 0.01..0.9. */
+function outsideTruth(seed: number): Record<string, number> {
+  const r = rng(hash(`outside:${seed}`));
+  const sgn = () => (r() < 0.5 ? -1 : 1);
+  const t: Record<string, number> = {
+    wtp_scale: Math.exp(sgn() * (0.9 + 0.5 * r())),
+    price_elasticity: 1.5 * Math.exp(sgn() * (0.7 + 0.3 * r())),
+    interest_rate: Math.exp(Math.log(0.01) + r() * Math.log(90)),
+  };
+  for (const p of PRODUCT_TYPES) t[`aff_${p}`] = Math.exp(sgn() * (0.7 + 0.3 * r()));
+  return t;
+}
+
+test("truth outside the prior: next-round log loss improves in at least 9 of 12 seeds", async () => {
+  const { buyer_types, twins } = await worldLane.build(need());
+  let wins = 0;
+  for (let s = 0; s < 12; s++) {
+    const truth = outsideTruth(s);
+    const round1 = reality(truth, buyer_types, live5, 500 + s);
+    const up = await worldLane.update({ twins, buyer_types, variants: live5, ...round1, generation: 1 });
+    const next = children(live5);
+    const round2 = reality(truth, buyer_types, next, 900 + s, 2000);
+    const before = logLoss(await worldLane.score(next, twins, buyer_types), round2);
+    const after = logLoss(await worldLane.score(next, up.twins, buyer_types), round2);
+    if (after < before) wins++;
+  }
+  console.log(`outside-prior log-loss wins: ${wins}/12`);
+  expect(wins).toBeGreaterThanOrEqual(9);
+});
+
+test("posterior: no data = twin mean; data pulls toward k/n, the twins worth at most 20 views", async () => {
+  const { buyer_types, twins } = await worldLane.build(need());
+  const v = variants[5];
+  const prior = posterior(v, twins, buyer_types);
+  const [scored] = await worldLane.score([v], twins, buyer_types);
+  expect(scored.sim!.p_buy).toBeCloseTo(prior.mean, 12);
+  expect(prior.lo).toBeLessThan(prior.mean);
+  expect(prior.hi).toBeGreaterThan(prior.mean);
+  expect(prior.kappa0).toBeLessThanOrEqual(20);
+  const exposures: Exposure[] = [{ variant_id: v.id, source: "human", views: 200 }];
+  const sales: Sale[] = Array.from({ length: 100 }, (_, i) => ({ id: `s${i}`, variant_id: v.id, source: "human", amount_cents: 1, at: "x" }));
+  const [obs] = scoreWithObs([v], twins, buyer_types, sales, exposures);
+  expect(Math.abs(obs.sim!.p_buy - 0.5)).toBeLessThanOrEqual(20 / 220 + 1e-9);
+  expect(obs.sim!.uncertainty).toBeGreaterThan(0);
+  expect(obs.sim!.uncertainty).toBeLessThan(0.06); // ~ 1.28 * sqrt(0.25 / 220)
+});
+
+test("surprise flags a market far from the twins, not one inside them", async () => {
+  const { buyer_types, twins } = await worldLane.build(need());
+  const near = reality(twins[17].params, buyer_types, live5, 3, 200);
+  const farTruth: Record<string, number> = { ...twins[17].params, interest_rate: 0.95, wtp_scale: 5 };
+  for (const p of PRODUCT_TYPES) farTruth[`aff_${p}`] = 3;
+  const far = reality(farTruth, buyer_types, live5, 3, 200);
+  const sNear = surprise(live5, twins, buyer_types, near.sales, near.exposures);
+  const sFar = surprise(live5, twins, buyer_types, far.sales, far.exposures);
+  expect(sNear.rows).toHaveLength(5);
+  expect(sNear.rebuild).toBe(false);
+  expect(sFar.rebuild).toBe(true);
+});
+
+test("pickLive: greedy slot 1, at most 2 per product_type, deterministic", async () => {
+  const { buyer_types, twins } = await worldLane.build(need());
+  // 12 templates priced near the revenue optimum would fill every slot without the type cap
+  const pool = [...Array.from({ length: 12 }, (_, i) => variant(100 + i, 1500 + 100 * i, "template")), ...variants.filter((v) => v.product_type !== "template").slice(0, 8)];
+  const a = pickLive(pool, twins, buyer_types);
+  const b = pickLive(pool, twins, buyer_types);
+  expect(a.map((v) => v.id)).toEqual(b.map((v) => v.id));
+  expect(a).toHaveLength(5);
+  expect(new Set(a.map((v) => v.id)).size).toBe(5);
+  const counts = new Map<string, number>();
+  for (const v of a) counts.set(v.product_type, (counts.get(v.product_type) ?? 0) + 1);
+  expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
+  const scored = await worldLane.score(pool, twins, buyer_types);
+  const byRevenue = [...scored].sort((x, y) => y.price_cents * y.sim!.p_buy - x.price_cents * x.sim!.p_buy);
+  expect(a[0].id).toBe(byRevenue[0].id);
+  expect(byRevenue.slice(0, 5).filter((v) => v.product_type === "template").length).toBeGreaterThan(2); // the cap binds
+});
+
+test("conformalBand: null below 4 residuals, covers the point, narrower at larger alpha", () => {
+  const calib = [0.05, 0.1, 0.2, 0.08, 0.12, 0.3].map((p, i) => ({ p_hat: p, k: [3, 12, 15, 9, 10, 40][i], n: 100 }));
+  expect(conformalBand(calib.slice(0, 3), 0.1)).toBeNull();
+  const band = conformalBand(calib, 0.1)!;
+  expect(band.lo).toBeLessThan(0.1);
+  expect(band.hi).toBeGreaterThan(0.1);
+  expect(conformalBand(calib, 0.1, 0.4)!.radius).toBeLessThanOrEqual(band.radius);
 });
