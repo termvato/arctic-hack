@@ -93,7 +93,7 @@ export function Challenge() {
   const ess = Math.round(effectiveCurves(fanSnap.w));
   const stepIdx = STEPS.findIndex((s) => s.key === phase);
   const ledOf = (i: number) => (done ? "done" : phase === "idle" ? (i === 0 ? "run" : "off") : i === stepIdx ? "run" : i < stepIdx ? "done" : "wait");
-  const youMore = last.you - last.prim;
+  const youMore = Math.round(last.you - last.prim); // whole dollars, as shown
 
   const status = (() => {
     if (phase === "idle") return <>Predict: before any visit, the market twin expects <b>{usd2(prices[twinBest])}</b> to earn the most ({usd2(rpv[twinBest])} per visitor). Tap your price.</>;
