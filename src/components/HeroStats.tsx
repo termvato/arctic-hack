@@ -19,7 +19,7 @@ function Stat({ i, eyebrow, value, fmt, kind, note, tone }: { i: number; eyebrow
 }
 
 /** Four numbers an investor reads in two seconds: the model is learning, money is real, buyers convert, and it holds on real history. */
-export function HeroStats({ reports, sales, revenueCents, visits, buys, backtest }: { reports: GenerationReport[]; sales: number; revenueCents: number; visits: number; buys: number; backtest: Backtest | null }) {
+export function HeroStats({ reports, errorFrom, sales, revenueCents, visits, buys, backtest }: { reports: GenerationReport[]; errorFrom?: string | null; sales: number; revenueCents: number; visits: number; buys: number; backtest: Backtest | null }) {
   const errs = [...reports].sort((a, b) => a.generation - b.generation).filter((r) => r.error != null);
   const first = errs[0]?.error ?? null;
   const last = errs.at(-1)?.error ?? null;
@@ -36,7 +36,10 @@ export function HeroStats({ reports, sales, revenueCents, visits, buys, backtest
         fmt={(v) => v.toFixed(3)}
         kind="measured"
         tone={drop != null && drop > 0 ? "good" : undefined}
-        note={drop == null ? "sim vs real, per generation" : `${drop > 0 ? "↓" : "↑"} ${Math.abs(drop * 100).toFixed(0)}% since generation ${errs[0].generation}`}
+        note={
+          (drop == null ? "sim vs real, per generation" : `${drop > 0 ? "↓" : "↑"} ${Math.abs(drop * 100).toFixed(0)}% since generation ${errs[0].generation}`) +
+          (errorFrom ? ` · ${errorFrom.length > 28 ? errorFrom.slice(0, 27) + "…" : errorFrom}` : "")
+        }
       />
       <Stat i={1} eyebrow="Real sales" value={sales} fmt={(v) => Math.round(v).toString()} kind="measured" note={`€${(revenueCents / 100).toFixed(0)} through CREEM test checkout`} />
       <Stat i={2} eyebrow="Agent buy rate" value={visits ? buys / visits : null} fmt={(v) => `${(v * 100).toFixed(0)}%`} kind="measured" note={visits ? `${buys} of ${visits} Claude buyers paid` : "send buyers to measure"} />

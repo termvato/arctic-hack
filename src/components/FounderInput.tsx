@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Button } from "./Button";
 
-export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, kind: "error" | "ok") => void; onStarted: () => void }) {
+export function FounderInput({ onToast, onStarted, onBusy }: { onToast: (msg: string, kind: "error" | "ok") => void; onStarted: () => void; onBusy?: (busy: boolean) => void }) {
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -11,6 +11,7 @@ export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, ki
     e.preventDefault();
     if (!text.trim() && !url.trim()) return onToast("Type an idea or paste a product URL.", "error");
     setBusy(true);
+    onBusy?.(true);
     try {
       const res = await fetch("/api/trees", {
         method: "POST",
@@ -29,6 +30,7 @@ export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, ki
       onToast(err instanceof Error ? err.message : String(err), "error");
     } finally {
       setBusy(false);
+      onBusy?.(false);
     }
   };
 

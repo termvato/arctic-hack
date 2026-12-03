@@ -10,6 +10,10 @@ import { FounderInput } from "./FounderInput";
 import { BacktestPanel } from "./BacktestPanel";
 import { HeroStats } from "./HeroStats";
 import { useBacktest } from "./useBacktest";
+import { MotionConfig } from "motion/react";
+import { StageRail, type Stage } from "./StageRail";
+import { Planting } from "./Planting";
+import { SPRING } from "./springs";
 import { Button } from "./Button";
 import { Label } from "./Label";
 import { buyRates, latestAgentVisits, simVisits, type SimRun } from "./market";
@@ -30,6 +34,7 @@ export function Dashboard() {
   const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
   const [sims, setSims] = useState<Record<string, SimRun>>({});
   const backtest = useBacktest();
+  const [planting, setPlanting] = useState(false);
 
   const toast = (msg: string, kind: Toast["kind"]) => {
     const id = Date.now() + Math.random();
@@ -68,9 +73,25 @@ export function Dashboard() {
     };
   }, [state, treeId, sim]);
 
+  // Hero error: the selected branch once it has a generation; until then the branch with the longest history,
+  // so a freshly planted idea never blanks the headline during the demo.
+  const heroErr = useMemo(() => {
+    const all = state?.reports ?? [];
+    if (view.reports.some((r) => r.error != null)) return { reports: view.reports, from: null as string | null };
+    const byTree = new Map<string, number>();
+    for (const r of all) if (r.error != null) byTree.set(r.tree_id, (byTree.get(r.tree_id) ?? 0) + 1);
+    const best = [...byTree].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const t = state?.trees.find((x) => x.id === best);
+    return { reports: all.filter((r) => r.tree_id === best), from: t ? (state?.needs.find((n) => n.tree_id === t.id)?.text ?? t.title) : null };
+  }, [state, view.reports]);
   const agentVisits = useMemo(() => latestAgentVisits(buyers.decisions), [buyers.decisions]);
   const visits = useMemo(() => [...simVisits(sim), ...agentVisits], [sim, agentVisits]);
   const agentBuys = agentVisits.filter((v) => v.buy).length;
+  // Demo flow (docs/DEMO.md): Idea -> Launch (5 live) -> Buyers -> Evolve. The next click is the primary button.
+  const liveIds = new Set(view.variants.filter((v) => v.status === "live").map((v) => v.id));
+  const shopped = agentVisits.some((v) => liveIds.has(v.variant_id));
+  const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
+  const nextIsBuyers = stage === 1;
 
   const run = async (what: "gen" | "buyers" | "sim") => {
     if (!treeId) return;
@@ -99,13 +120,14 @@ export function Dashboard() {
   };
 
   return (
+    <MotionConfig reducedMotion="user" transition={SPRING}>
     <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_minmax(0,1fr)_250px]">
       <header className="chrome sticky top-0 z-40 flex flex-wrap items-center gap-6 border-b border-hairline px-10 py-4 lg:col-span-2 lg:flex-nowrap">
         <div className="flex shrink-0 items-baseline gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Primordial</h1>
           <span className="hidden text-sm text-ink-3 xl:inline">evolves tiny businesses against real buyers</span>
         </div>
-        <FounderInput onToast={toast} onStarted={() => setPicked(null)} />
+        <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
         <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
           {error && <span className="text-death">offline</span>}
           {state && (
@@ -119,7 +141,7 @@ export function Dashboard() {
       </header>
 
       <section className="border-b border-hairline px-10 py-5 lg:col-span-2">
-        <HeroStats reports={view.reports} sales={view.allSales} revenueCents={view.allRevenue} visits={agentVisits.length} buys={agentBuys} backtest={backtest} />
+        <HeroStats reports={heroErr.reports} errorFrom={heroErr.from} sales={view.allSales} revenueCents={view.allRevenue} visits={agentVisits.length} buys={agentBuys} backtest={backtest} />
       </section>
 
       <main className="flex h-[75vh] min-h-0 flex-col gap-3 px-10 pt-6 lg:h-auto">
@@ -137,15 +159,16 @@ export function Dashboard() {
           </div>
           {tree && (
             <div className="flex gap-2">
-              <Button busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="POST /api/buyers: Claude agent buyers visit the live variants">
+              <Button primary={nextIsBuyers} busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="POST /api/buyers: Claude agent buyers visit the live variants">
                 {buyers.running ? "Shopping…" : "Send buyers"}
               </Button>
-              <Button primary busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="POST /api/trees/:id/generation: kill wrong twins, mutate winners">
+              <Button primary={!nextIsBuyers} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="POST /api/trees/:id/generation: kill wrong twins, mutate winners">
                 {busy.has("gen") ? "Evolving…" : "Next generation"}
               </Button>
             </div>
           )}
         </div>
+        <StageRail stage={stage} active={planting || buyers.running || busy.has("gen")} />
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
           <span><Dot c="border border-ink-3 bg-white" /> variant</span>
           <span><Dot c="border-[3px] border-accent bg-white" /> live</span>
@@ -154,7 +177,8 @@ export function Dashboard() {
           <span><Dot c="bg-death" /> died</span>
           <span><Dot c="bg-[#8e8e93]" small /> buyer</span>
         </div>
-        <div className="min-h-0 flex-1">
+        <div className="relative min-h-0 flex-1">
+          <Planting active={planting} />
           <Forest trees={state?.trees ?? []} needs={state?.needs ?? []} variants={view.all} salesBy={view.salesBy} selectedId={treeId} fresh={fresh} visits={visits} onSelect={setPicked} />
         </div>
       </main>
@@ -194,6 +218,7 @@ export function Dashboard() {
         ))}
       </div>
     </div>
+    </MotionConfig>
   );
 }
 

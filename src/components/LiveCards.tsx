@@ -1,6 +1,8 @@
 "use client";
 import { useMemo } from "react";
 import QRCode from "qrcode";
+import { AnimatePresence, motion } from "motion/react";
+import { POP, SPRING } from "./springs";
 import type { Variant } from "@/contracts";
 import { fmtEur, fmtPct, Label } from "./Label";
 import type { Rates } from "./market";
@@ -51,11 +53,20 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
   if (!live.length) return <div className="py-8 text-ink-3">Nothing live.</div>;
   return (
     <div className="flex flex-col">
+      <AnimatePresence initial={true} mode="popLayout">
       {live.map((v, i) => {
         const sales = salesBy.get(v.id) ?? 0;
         const views = viewsBy.get(v.id) ?? 0;
         return (
-          <div key={v.id} className="rise flex gap-4 border-b border-hairline py-4 last:border-b-0" style={{ ["--i" as string]: i }}>
+          <motion.div
+            key={v.id}
+            layout
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0, transition: { ...SPRING, delay: i * 0.06 } }}
+            exit={{ opacity: 0, scale: 0.97, transition: SPRING }}
+            transition={SPRING}
+            className="flex gap-4 border-b border-hairline py-4 last:border-b-0"
+          >
             {v.checkout_url ? (
               <a href={v.checkout_url} target="_blank" rel="noreferrer">
                 <Qr text={v.checkout_url} />
@@ -74,15 +85,16 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
                   <Label kind="set" />
                 </span>
                 <span className="whitespace-nowrap text-sm text-ink-2">
-                  <span key={sales} className={`inline-block ${sales ? "pop font-medium text-sale" : ""}`}>{sales} sold</span> / {views} seen
+                  <motion.span key={sales} initial={sales ? { scale: 0.6, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={POP} className={`inline-block ${sales ? "font-medium text-sale" : ""}`}>{sales} sold</motion.span> / {views} seen
                   <Label kind="measured" />
                 </span>
               </div>
               <RateTrack r={byId.get(v.id)} max={max} />
             </div>
-          </div>
+          </motion.div>
         );
       })}
+      </AnimatePresence>
     </div>
   );
 }
