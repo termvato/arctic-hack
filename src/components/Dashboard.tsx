@@ -234,7 +234,7 @@ export function Dashboard() {
             <div className="text-ink-2">€{(view.allRevenue / 100).toFixed(0)} through the CREEM test checkout</div>
           </Tile>
 
-          <Tile className="col-span-12 md:col-span-4" title="Agent buyers" hint="Reasons" onOpen={() => setSheet("buyers")} i={3}>
+          <Tile className="col-span-12 md:col-span-4" title="Agent buyers" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={3}>
             <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
             <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
             {real ? <div className="mt-1 truncate text-sm text-ink-3" title="Level from 1.6M real shop sessions (REES46); ranking from our agent buyers">real shoppers: about <span className="font-medium text-ink-2">{real} in 1,000</span> · level from 1.6M real sessions</div>
@@ -281,6 +281,11 @@ export function Dashboard() {
           </div>
         </Sheet>
         <Sheet open={sheet === "buyers"} title="Agent buyers: who bought and why" onClose={() => setSheet(null)}>
+          <div className="mx-auto max-w-5xl">
+            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · 3 Dec · measured</div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/chart-agent-tests.py */}
+            <img src="/agent-tests.png" alt="Price sweeps, what agents buy, and the SO-101 tree" className="mb-8 w-full rounded-xl bg-white" />
+          </div>
           <div className="mx-auto max-w-3xl">
             <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
           </div>
