@@ -33,7 +33,7 @@ We were our own first customer. We had data from our robot arm and no idea what 
 
 [click]
 
-And it holds on real people. On real purchase records it beat a tuned A/B test, on all three datasets. Today that proof is on price. The architecture does not care: audience, format and wording are the same loop, with more compute.
+And it holds on real people. Today we have it working on price, proven on open datasets of real purchases: it beat a tuned A/B test on all three. The architecture does not care: audience, format and wording are the same loop, with more compute.
 
 [click]
 
