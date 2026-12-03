@@ -37,3 +37,12 @@ test("mutate: children change exactly one axis and record it", async () => {
   }
   expect(new Set(kids.map((k) => k.mutation!.split(" ")[0])).size).toBe(4); // 4 different axes
 });
+
+test("live spec schema clamps long fields and odd prices instead of rejecting the spec", async () => {
+  const { Spec } = await import("@/variants");
+  const s = Spec.parse({ product_type: "guide", title: "x".repeat(120), pitch: "p", price_cents: "1999.6", audience: "a".repeat(90) });
+  expect(s.title.length).toBeLessThanOrEqual(80);
+  expect(s.audience.length).toBeLessThanOrEqual(80);
+  expect(s.price_cents).toBe(2000);
+  expect(Spec.parse({ product_type: "tool", title: "t", pitch: "p", price_cents: 50, audience: "a" }).price_cents).toBe(100);
+});
