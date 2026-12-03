@@ -40,6 +40,46 @@ No founder should launch on gut. Give me something to sell.
 [live demo]
 ```
 
+### Story version of the same deck script (about 90 s)
+
+```
+Right now a founder somewhere is about to spend six months building the wrong version of a good idea. We built Primordial so they don't have to guess.
+
+[click]
+
+Because one idea is never one product. It is hundreds of possible launches, and only a few of them sell.
+
+[click]
+
+Today you pick one blind. Gut is a guess. An A/B test needs a finished product and traffic you don't have. And an AI says yes to everything: we measured that. No founder should launch like this.
+
+[click]
+
+So we stopped trying to pick the winner, and let the market breed it. Today we have proven that on price. Nothing in the architecture is specific to price: audience, format and wording run through the same loop. That is just more compute.
+
+[click]
+
+Here is what happens when you type an idea. Keenable goes out and reads the live market for it. That feeds a model of your buyers, calibrated on real data: 1.6 million recorded shop sessions. It predicts how each version would sell, before you build anything. Then CREEM makes it real. Every promising version becomes a product with a real checkout, in seconds, and CREEM's webhooks tell us about every order.
+
+[click]
+
+We are robotics people. You never trust a simulation: you test on hardware and you fix the model. This is the same loop. Every order is a measurement, and the model corrects itself, live.
+
+[click]
+
+We were our own first customer. We had data from our robot arm and honestly no idea what it was worth. Primordial told us. It is on sale on CREEM right now.
+
+[click]
+
+Does it hold on real people? On real purchase records it beat a tuned A/B test: about twenty percent more revenue from the same visitors, on all three datasets. And Keenable's Time Machine let us replay 19 real launches blind, using only what was on the web before each one.
+
+[click]
+
+No founder should launch on gut. So: give me something to sell.
+
+[live demo]
+```
+
 ---
 
 ## Main pitch: Keenable and CREEM version (Vato, about 95 s plus the live demo)
