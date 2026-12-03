@@ -4,12 +4,13 @@ import QRCode from "qrcode";
 import type { Variant } from "@/contracts";
 import { fmtEur, Label } from "./Label";
 
-function Qr({ text, size = 116 }: { text: string; size?: number }) {
+/** QR as SVG with the standard 4-module quiet zone. */
+function Qr({ text, size = 124 }: { text: string; size?: number }) {
   const { path, n } = useMemo(() => {
     const m = QRCode.create(text, { errorCorrectionLevel: "M" }).modules;
     let d = "";
-    for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.get(r, c)) d += `M${c + 2},${r + 2}h1v1h-1z`;
-    return { path: d, n: m.size + 4 };
+    for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.get(r, c)) d += `M${c + 4},${r + 4}h1v1h-1z`;
+    return { path: d, n: m.size + 8 };
   }, [text]);
   return (
     <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges" className="shrink-0 rounded bg-white">
@@ -33,7 +34,7 @@ export function LiveCards({ variants, salesBy, viewsBy }: { variants: Variant[];
                 <Qr text={v.checkout_url} />
               </a>
             ) : (
-              <div className="grid h-[116px] w-[116px] place-items-center rounded bg-zinc-800 text-xs text-zinc-500">no link</div>
+              <div className="grid h-[124px] w-[124px] place-items-center rounded bg-zinc-800 text-xs text-zinc-500">no link</div>
             )}
             <div className="flex min-w-0 flex-col gap-1">
               <div className="text-xs text-amber-400">gen {v.generation} · live</div>
