@@ -36,3 +36,8 @@
 ## 12:55 Dashboard design moves to Kirill (Vato)
 - Kirill owns src/components, page.tsx, globals.css from now. Devin stands down from the dashboard to avoid conflicting edits; it gets no new UI tasks.
 - Base: Devin's aluminium dashboard (PR #13, d519921). Rules: docs/protocols/design.md.
+
+## 13:00 Live run 2 (hourly E2E)
+- "a weekly meal prep plan for student athletes": createTree 9.8 s (incl. 5 CREEM launches), agent buyers 36.5 s, 15 visits, 4 buys, 4 paid, 4 webhooks 200. No budget shown to agents.
+- Found: 3/5 live variants had off-need audiences ("indie hackers"), and agents passed for that reason. Sent to Kirill (variants lane).
+- Earlier lost sale explained: one 10:13 webhook got 503 (15 s timeout while dev compiled); now ~30 ms.
