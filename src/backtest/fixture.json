@@ -1,0 +1,2718 @@
+{
+ "generated_at": "2026-12-03T12:00:00Z",
+ "mode": "mock",
+ "n": 19,
+ "as_of_rule": "as_of = launch_date - 1 day, 00:00 UTC; Time Machine returns only pages acquired at or before as_of",
+ "notes": [
+  "n = 19 launches (7 strong, 6 weak): intervals are wide; at n = 19 a Spearman 95% CI is about +-0.4.",
+  "Primary score is price x p_buy (predicted revenue per view; views are unknown), as in docs/research/prediction-methods.md section 5. p_buy-only rows are shown too.",
+  "Spearman is against outcome_usd (revenue in roughly the first 30-60 days, self-reported for most rows); AUROC is strong vs weak, middling left out.",
+  "Intervals: 90% percentile bootstrap over launches (2,000 resamples). p_perm: one-sided permutation p for rho > 0.",
+  "All events share one twin prior, so rank differences come from evidence-built buyer types and the launch price.",
+  "The LLM's own memory can still leak: `recognised` records whether Haiku says it knows the product.",
+  "Evidence vs prior: Spearman 0.07 vs 0.37 (difference -0.30); at n = 19 a difference under ~0.3 is noise."
+ ],
+ "methods": [
+  {
+   "id": "world_rpv",
+   "label": "World model + Time Machine evidence",
+   "score_is": "price x p_buy (revenue per view)",
+   "spearman": {
+    "est": 0.0690292517269669,
+    "lo": -0.4189468665853536,
+    "hi": 0.48077540383218104,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.6904761904761905,
+    "lo": 0.4,
+    "hi": 0.9523809523809523,
+    "n_boot": 2000
+   },
+   "p_perm": 0.39272145570885825,
+   "leak_count": 0,
+   "n_strong": 7,
+   "n_weak": 6
+  },
+  {
+   "id": "prior_rpv",
+   "label": "Prior: world model, no evidence",
+   "score_is": "price x p_buy",
+   "spearman": {
+    "est": 0.3716959708375141,
+    "lo": -0.05253885856360509,
+    "hi": 0.6969417313936356,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.6904761904761905,
+    "lo": 0.4,
+    "hi": 0.9301587301587287,
+    "n_boot": 1999
+   },
+   "p_perm": 0.0619876024795041,
+   "leak_count": 0,
+   "n_strong": 7,
+   "n_weak": 6
+  },
+  {
+   "id": "leaky_rpv",
+   "label": "Leaky: world model + today's search (no cutoff)",
+   "score_is": "price x p_buy",
+   "spearman": {
+    "est": 0.22655754412953238,
+    "lo": -0.21824784664418215,
+    "hi": 0.6264925947631647,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.7142857142857143,
+    "lo": 0.425,
+    "hi": 0.9750595238095238,
+    "n_boot": 2000
+   },
+   "p_perm": 0.1827634473105379,
+   "leak_count": 38,
+   "n_strong": 7,
+   "n_weak": 6
+  },
+  {
+   "id": "naive",
+   "label": "Naive LLM guess (Haiku, one prompt)",
+   "score_is": "P(strong) + P(middling)/2",
+   "spearman": {
+    "est": -0.033629635456727466,
+    "lo": -0.4559783664003401,
+    "hi": 0.39657228691475094,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.4523809523809524,
+    "lo": 0.125,
+    "hi": 0.75,
+    "n_boot": 2000
+   },
+   "p_perm": 0.5510897820435913,
+   "leak_count": 0,
+   "n_strong": 7,
+   "n_weak": 6
+  },
+  {
+   "id": "price",
+   "label": "Price alone (sanity check)",
+   "score_is": "launch price",
+   "spearman": {
+    "est": 0.10849353212971743,
+    "lo": -0.3389220976521573,
+    "hi": 0.5183210381270229,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.6309523809523809,
+    "lo": 0.3122023809523809,
+    "hi": 0.95,
+    "n_boot": 1999
+   },
+   "p_perm": 0.33213357328534293,
+   "leak_count": 0,
+   "n_strong": 7,
+   "n_weak": 6
+  },
+  {
+   "id": "world",
+   "label": "World model + Time Machine, p_buy only",
+   "score_is": "p_buy",
+   "spearman": {
+    "est": -0.32213650805917887,
+    "lo": -0.6798695911085022,
+    "hi": 0.10234348295762878,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.3333333333333333,
+    "lo": 0.07142857142857142,
+    "hi": 0.625,
+    "n_boot": 2000
+   },
+   "p_perm": 0.9138172365526894,
+   "leak_count": 0,
+   "n_strong": 7,
+   "n_weak": 6
+  },
+  {
+   "id": "prior",
+   "label": "Prior, p_buy only",
+   "score_is": "p_buy",
+   "spearman": {
+    "est": 0.021239769762143663,
+    "lo": -0.41559435543850753,
+    "hi": 0.4773333336096226,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.42857142857142855,
+    "lo": 0.1,
+    "hi": 0.75,
+    "n_boot": 2000
+   },
+   "p_perm": 0.46930613877224553,
+   "leak_count": 0,
+   "n_strong": 7,
+   "n_weak": 6
+  },
+  {
+   "id": "leaky",
+   "label": "Leaky, p_buy only",
+   "score_is": "p_buy",
+   "spearman": {
+    "est": -0.10265888718369437,
+    "lo": -0.5177733152274744,
+    "hi": 0.35808816658295556,
+    "n_boot": 2000
+   },
+   "auroc": {
+    "est": 0.35714285714285715,
+    "lo": 0.08333333333333333,
+    "hi": 0.6666666666666666,
+    "n_boot": 2000
+   },
+   "p_perm": 0.673865226954609,
+   "leak_count": 38,
+   "n_strong": 7,
+   "n_weak": 6
+  }
+ ],
+ "events": [
+  {
+   "id": "outbid",
+   "n": 1,
+   "name": "Outbid.lol",
+   "url": "https://outbid.lol",
+   "launch_date": "2026-08-19",
+   "as_of": "2026-08-18T00:00:00Z",
+   "price_cents": 1000,
+   "product_type": "other",
+   "pitch": "Pay-to-rank product leaderboard: the biggest bid holds #1",
+   "label": "strong",
+   "outcome_usd": 245665,
+   "outcome_note": "revenue in the launch month (Aug)",
+   "outcome_source": "https://x.com/jonathan_wilke/status/2094437587188400347",
+   "flags": [
+    "launch-day pricing rule unverified"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/outbid/0",
+       "title": "Mock page 1 for Indie product promotion",
+       "query": "where to promote my indie product launch paid listing",
+       "acquired_at": "2026-07-09T15:10:02.082Z",
+       "published_at": "2026-07-08T15:10:02.082Z"
+      },
+      {
+       "url": "https://example.com/mock/outbid/1",
+       "title": "Mock page 2 for Indie product promotion",
+       "query": "Uneed paid launch pricing skip the line",
+       "acquired_at": "2026-06-22T02:01:46.312Z",
+       "published_at": "2026-06-21T02:01:46.312Z"
+      },
+      {
+       "url": "https://example.com/mock/outbid/2",
+       "title": "Mock page 3 for Indie product promotion",
+       "query": "Outbid.lol leaderboard",
+       "acquired_at": "2026-06-19T21:51:53.256Z",
+       "published_at": "2026-06-18T21:51:53.256Z"
+      },
+      {
+       "url": "https://example.com/mock/outbid/3",
+       "title": "Mock page 4 for Indie product promotion",
+       "query": "where to promote my indie product launch paid listing",
+       "acquired_at": "2026-06-25T12:43:16.025Z",
+       "published_at": "2026-06-24T12:43:16.025Z"
+      },
+      {
+       "url": "https://example.com/mock/outbid/4",
+       "title": "Mock page 5 for Indie product promotion",
+       "query": "Uneed paid launch pricing skip the line",
+       "acquired_at": "2026-06-18T00:01:43.347Z",
+       "published_at": "2026-06-17T00:01:43.347Z"
+      },
+      {
+       "url": "https://example.com/mock/outbid/5",
+       "title": "Mock page 6 for Indie product promotion",
+       "query": "Outbid.lol leaderboard",
+       "acquired_at": "2026-07-23T19:54:52.181Z",
+       "published_at": "2026-07-22T19:54:52.181Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 539
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/outbid/0",
+       "title": "Mock page 1 for Indie product promotion",
+       "query": "where to promote my indie product launch paid listing",
+       "acquired_at": "2026-09-01T09:11:52.596Z",
+       "published_at": "2026-08-31T09:11:52.596Z"
+      },
+      {
+       "url": "https://example.com/mock/outbid/1",
+       "title": "Mock page 2 for Indie product promotion",
+       "query": "Uneed paid launch pricing skip the line",
+       "acquired_at": "2026-09-09T14:28:13.514Z",
+       "published_at": "2026-09-08T14:28:13.514Z"
+      },
+      {
+       "url": "https://example.com/mock/outbid/2",
+       "title": "Mock page 3 for Indie product promotion",
+       "query": "Outbid.lol leaderboard",
+       "acquired_at": "2026-06-19T05:19:19.876Z",
+       "published_at": "2026-06-18T05:19:19.876Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 269
+    }
+   },
+   "world": {
+    "p_buy": 0.11701929059357488,
+    "lo": 0.00012025301450369443,
+    "hi": 0.3702340952535192,
+    "wtp_median_cents": 1039
+   },
+   "prior": {
+    "p_buy": 0.194059767510461,
+    "lo": 0.001467457252488959,
+    "hi": 0.5577915642718194,
+    "wtp_median_cents": 2437
+   },
+   "leaky": {
+    "p_buy": 0.1642113632135239,
+    "lo": 0.00047025894334004717,
+    "hi": 0.5002732343429191,
+    "wtp_median_cents": 1670
+   },
+   "naive": {
+    "label": "strong",
+    "p_strong": 0.7219511400725724,
+    "p_middling": 0.10041628207914689,
+    "p_weak": 0.1776325778482807,
+    "score": 0.7721592811121459
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "ritmo",
+   "n": 2,
+   "name": "Ritmo",
+   "url": "https://apps.apple.com/br/app/ritmo-namoro-para-esportistas/id6800200502",
+   "launch_date": "2026-09-04",
+   "as_of": "2026-09-03T00:00:00Z",
+   "price_cents": 740,
+   "product_type": "other",
+   "pitch": "Dating app for active singles, built around sport and run clubs (Brazil first)",
+   "label": "strong",
+   "outcome_usd": 2618,
+   "outcome_note": "MRR on 14 Oct (~6 weeks after launch)",
+   "outcome_source": "https://x.com/adeluxui/status/2110489885450678492",
+   "flags": [
+    "launch-day prices unverified",
+    "BRL->USD rate unverified"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/ritmo/0",
+       "title": "Mock page 1 for Consumer dating",
+       "query": "dating app for runners run club singles",
+       "acquired_at": "2026-08-28T23:02:21.608Z",
+       "published_at": "2026-08-27T23:02:21.608Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/1",
+       "title": "Mock page 2 for Consumer dating",
+       "query": "Tinder Bumble premium subscription price Brazil",
+       "acquired_at": "2026-07-20T06:10:52.395Z",
+       "published_at": "2026-07-19T06:10:52.395Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/2",
+       "title": "Mock page 3 for Consumer dating",
+       "query": "Ritmo dating app sport",
+       "acquired_at": "2026-08-06T01:55:59.757Z",
+       "published_at": "2026-08-05T01:55:59.757Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/3",
+       "title": "Mock page 4 for Consumer dating",
+       "query": "dating app for runners run club singles",
+       "acquired_at": "2026-08-30T12:22:58.217Z",
+       "published_at": "2026-08-29T12:22:58.217Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/4",
+       "title": "Mock page 5 for Consumer dating",
+       "query": "Tinder Bumble premium subscription price Brazil",
+       "acquired_at": "2026-07-20T01:20:41.470Z",
+       "published_at": "2026-07-19T01:20:41.470Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/5",
+       "title": "Mock page 6 for Consumer dating",
+       "query": "Ritmo dating app sport",
+       "acquired_at": "2026-07-22T06:29:59.768Z",
+       "published_at": "2026-07-21T06:29:59.768Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 485
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/ritmo/0",
+       "title": "Mock page 1 for Consumer dating",
+       "query": "dating app for runners run club singles",
+       "acquired_at": "2026-09-15T19:01:50.744Z",
+       "published_at": "2026-09-14T19:01:50.744Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/1",
+       "title": "Mock page 2 for Consumer dating",
+       "query": "Tinder Bumble premium subscription price Brazil",
+       "acquired_at": "2026-09-16T07:21:46.779Z",
+       "published_at": "2026-09-15T07:21:46.779Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/2",
+       "title": "Mock page 3 for Consumer dating",
+       "query": "Ritmo dating app sport",
+       "acquired_at": "2026-07-19T23:25:55.471Z",
+       "published_at": "2026-07-18T23:25:55.471Z"
+      },
+      {
+       "url": "https://example.com/mock/ritmo/3",
+       "title": "Mock page 4 for Consumer dating",
+       "query": "dating app for runners run club singles",
+       "acquired_at": "2026-08-10T09:32:18.370Z",
+       "published_at": "2026-08-09T09:32:18.370Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 323
+    }
+   },
+   "world": {
+    "p_buy": 0.21631011882292817,
+    "lo": 0.002823275980857165,
+    "hi": 0.596242233357561,
+    "wtp_median_cents": 2865
+   },
+   "prior": {
+    "p_buy": 0.17894412666662993,
+    "lo": 0.0008626614280791634,
+    "hi": 0.5296027623883687,
+    "wtp_median_cents": 1469
+   },
+   "leaky": {
+    "p_buy": 0.1418283304402227,
+    "lo": 0.0001486569657187191,
+    "hi": 0.45160204198776205,
+    "wtp_median_cents": 971
+   },
+   "naive": {
+    "label": "middling",
+    "p_strong": 0.34327495063041286,
+    "p_middling": 0.5878078238796596,
+    "p_weak": 0.06891722548992754,
+    "score": 0.6371788625702426
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "mailcheap",
+   "n": 3,
+   "name": "MailCheap",
+   "url": "https://mailcheap.ai",
+   "launch_date": "2026-10-15",
+   "as_of": "2026-10-14T00:00:00Z",
+   "price_cents": 1900,
+   "product_type": "tool",
+   "pitch": "Newsletter platform that bills per email sent",
+   "label": "strong",
+   "outcome_usd": 3589,
+   "outcome_note": "MRR on 1 Dec (~7 weeks after launch)",
+   "outcome_source": "https://trustmrr.com/startup/mailcheap",
+   "flags": [],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/mailcheap/0",
+       "title": "Mock page 1 for Newsletter / email marketing",
+       "query": "cheaper alternative to beehiiv newsletter pricing",
+       "acquired_at": "2026-09-15T09:18:46.593Z",
+       "published_at": "2026-09-14T09:18:46.593Z"
+      },
+      {
+       "url": "https://example.com/mock/mailcheap/1",
+       "title": "Mock page 2 for Newsletter / email marketing",
+       "query": "beehiiv pricing plans",
+       "acquired_at": "2026-09-25T03:50:50.267Z",
+       "published_at": "2026-09-24T03:50:50.267Z"
+      },
+      {
+       "url": "https://example.com/mock/mailcheap/2",
+       "title": "Mock page 3 for Newsletter / email marketing",
+       "query": "MailCheap newsletter",
+       "acquired_at": "2026-08-29T06:49:57.895Z",
+       "published_at": "2026-08-28T06:49:57.895Z"
+      },
+      {
+       "url": "https://example.com/mock/mailcheap/3",
+       "title": "Mock page 4 for Newsletter / email marketing",
+       "query": "cheaper alternative to beehiiv newsletter pricing",
+       "acquired_at": "2026-09-19T09:44:30.647Z",
+       "published_at": "2026-09-18T09:44:30.647Z"
+      },
+      {
+       "url": "https://example.com/mock/mailcheap/4",
+       "title": "Mock page 5 for Newsletter / email marketing",
+       "query": "beehiiv pricing plans",
+       "acquired_at": "2026-08-25T14:29:59.435Z",
+       "published_at": "2026-08-24T14:29:59.435Z"
+      },
+      {
+       "url": "https://example.com/mock/mailcheap/5",
+       "title": "Mock page 6 for Newsletter / email marketing",
+       "query": "MailCheap newsletter",
+       "acquired_at": "2026-10-02T23:03:15.286Z",
+       "published_at": "2026-10-01T23:03:15.286Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 587
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/mailcheap/0",
+       "title": "Mock page 1 for Newsletter / email marketing",
+       "query": "cheaper alternative to beehiiv newsletter pricing",
+       "acquired_at": "2026-11-16T03:35:40.714Z",
+       "published_at": "2026-11-15T03:35:40.714Z"
+      },
+      {
+       "url": "https://example.com/mock/mailcheap/1",
+       "title": "Mock page 2 for Newsletter / email marketing",
+       "query": "beehiiv pricing plans",
+       "acquired_at": "2026-11-14T20:48:37.713Z",
+       "published_at": "2026-11-13T20:48:37.713Z"
+      },
+      {
+       "url": "https://example.com/mock/mailcheap/2",
+       "title": "Mock page 3 for Newsletter / email marketing",
+       "query": "MailCheap newsletter",
+       "acquired_at": "2026-08-14T05:13:57.170Z",
+       "published_at": "2026-08-13T05:13:57.170Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 293
+    }
+   },
+   "world": {
+    "p_buy": 0.036541749687519595,
+    "lo": 2.7977812481986067e-7,
+    "hi": 0.11752972504497022,
+    "wtp_median_cents": 773
+   },
+   "prior": {
+    "p_buy": 0.13197949973529852,
+    "lo": 0.00014413154965378004,
+    "hi": 0.41854343821574425,
+    "wtp_median_cents": 2475
+   },
+   "leaky": {
+    "p_buy": 0.10350684187553633,
+    "lo": 0.00001622093752225274,
+    "hi": 0.34549474914128286,
+    "wtp_median_cents": 1784
+   },
+   "naive": {
+    "label": "weak",
+    "p_strong": 0.28064573759158196,
+    "p_middling": 0.31443504845312786,
+    "p_weak": 0.4049192139552902,
+    "score": 0.4378632618181459
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "edgebar",
+   "n": 4,
+   "name": "EdgeBar",
+   "url": "https://edgebar.xyz",
+   "launch_date": "2026-11-01",
+   "as_of": "2026-10-31T00:00:00Z",
+   "price_cents": 900,
+   "product_type": "tool",
+   "pitch": "Mac menu-bar app: trackpad edges become volume and brightness sliders",
+   "label": "strong",
+   "outcome_usd": 3150,
+   "outcome_note": "350+ orders x $9 by day 2 (derived; $1,750 if the $5 launch price applied)",
+   "outcome_source": "https://x.com/bhardwajshash/status/2116878227335778610",
+   "flags": [
+    "$5 launch discount unverified",
+    "outcome derived from order count"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/edgebar/0",
+       "title": "Mock page 1 for Mac utilities",
+       "query": "Mac trackpad gesture to change volume and brightness app",
+       "acquired_at": "2026-09-12T18:12:13.278Z",
+       "published_at": "2026-09-11T18:12:13.278Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/1",
+       "title": "Mock page 2 for Mac utilities",
+       "query": "BetterTouchTool price license",
+       "acquired_at": "2026-10-21T22:56:09.603Z",
+       "published_at": "2026-10-20T22:56:09.603Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/2",
+       "title": "Mock page 3 for Mac utilities",
+       "query": "EdgeBar Mac trackpad",
+       "acquired_at": "2026-09-30T19:48:17.324Z",
+       "published_at": "2026-09-29T19:48:17.324Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/3",
+       "title": "Mock page 4 for Mac utilities",
+       "query": "Mac trackpad gesture to change volume and brightness app",
+       "acquired_at": "2026-09-05T00:24:17.588Z",
+       "published_at": "2026-09-04T00:24:17.588Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/4",
+       "title": "Mock page 5 for Mac utilities",
+       "query": "BetterTouchTool price license",
+       "acquired_at": "2026-10-29T16:51:54.419Z",
+       "published_at": "2026-10-28T16:51:54.419Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/5",
+       "title": "Mock page 6 for Mac utilities",
+       "query": "EdgeBar Mac trackpad",
+       "acquired_at": "2026-09-05T06:15:22.179Z",
+       "published_at": "2026-09-04T06:15:22.179Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/6",
+       "title": "Mock page 7 for Mac utilities",
+       "query": "Mac trackpad gesture to change volume and brightness app",
+       "acquired_at": "2026-10-02T05:26:31.355Z",
+       "published_at": "2026-10-01T05:26:31.355Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 566
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/edgebar/0",
+       "title": "Mock page 1 for Mac utilities",
+       "query": "Mac trackpad gesture to change volume and brightness app",
+       "acquired_at": "2026-11-06T12:45:15.480Z",
+       "published_at": "2026-11-05T12:45:15.480Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/1",
+       "title": "Mock page 2 for Mac utilities",
+       "query": "BetterTouchTool price license",
+       "acquired_at": "2026-11-25T04:58:45.344Z",
+       "published_at": "2026-11-24T04:58:45.344Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/2",
+       "title": "Mock page 3 for Mac utilities",
+       "query": "EdgeBar Mac trackpad",
+       "acquired_at": "2026-10-06T17:39:15.617Z",
+       "published_at": "2026-10-05T17:39:15.617Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/3",
+       "title": "Mock page 4 for Mac utilities",
+       "query": "Mac trackpad gesture to change volume and brightness app",
+       "acquired_at": "2026-09-27T05:41:32.419Z",
+       "published_at": "2026-09-26T05:41:32.419Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/4",
+       "title": "Mock page 5 for Mac utilities",
+       "query": "BetterTouchTool price license",
+       "acquired_at": "2026-09-19T04:34:53.841Z",
+       "published_at": "2026-09-18T04:34:53.841Z"
+      },
+      {
+       "url": "https://example.com/mock/edgebar/5",
+       "title": "Mock page 6 for Mac utilities",
+       "query": "EdgeBar Mac trackpad",
+       "acquired_at": "2026-10-19T11:02:50.329Z",
+       "published_at": "2026-10-18T11:02:50.329Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 485
+    }
+   },
+   "world": {
+    "p_buy": 0.17054210438591097,
+    "lo": 0.0006178475362368729,
+    "hi": 0.5131162738014414,
+    "wtp_median_cents": 1903
+   },
+   "prior": {
+    "p_buy": 0.19037379554190909,
+    "lo": 0.0012986576889907869,
+    "hi": 0.5510825296580009,
+    "wtp_median_cents": 2685
+   },
+   "leaky": {
+    "p_buy": 0.17860811476590321,
+    "lo": 0.0008517109572065162,
+    "hi": 0.5289551514785583,
+    "wtp_median_cents": 2158
+   },
+   "naive": {
+    "label": "weak",
+    "p_strong": 0.2259427527301447,
+    "p_middling": 0.32068950192503787,
+    "p_weak": 0.45336774534481744,
+    "score": 0.3862875036926636
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "licitacerta",
+   "n": 5,
+   "name": "LicitaCerta",
+   "url": "https://missumai.com/p/licitacerta",
+   "launch_date": "2026-09-05",
+   "as_of": "2026-09-04T00:00:00Z",
+   "price_cents": 900,
+   "product_type": "tool",
+   "pitch": "WhatsApp alerts for Brazilian public tenders that match a small firm's business",
+   "label": "strong",
+   "outcome_usd": 1800,
+   "outcome_note": "R$10k in 30 days ~ US$1.8k (converted)",
+   "outcome_source": "https://x.com/thallisribeiro/status/2110420771374092363",
+   "flags": [
+    "launch day unverified",
+    "self-reported"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/licitacerta/0",
+       "title": "Mock page 1 for B2B lead alerts (Brazil)",
+       "query": "alertas de licitações para pequenas empresas whatsapp",
+       "acquired_at": "2026-08-07T08:03:40.471Z",
+       "published_at": "2026-08-06T08:03:40.471Z"
+      },
+      {
+       "url": "https://example.com/mock/licitacerta/1",
+       "title": "Mock page 2 for B2B lead alerts (Brazil)",
+       "query": "Effecti licitações preço planos",
+       "acquired_at": "2026-08-30T11:37:58.269Z",
+       "published_at": "2026-08-29T11:37:58.269Z"
+      },
+      {
+       "url": "https://example.com/mock/licitacerta/2",
+       "title": "Mock page 3 for B2B lead alerts (Brazil)",
+       "query": "LicitaCerta licitações",
+       "acquired_at": "2026-07-17T03:18:51.598Z",
+       "published_at": "2026-07-16T03:18:51.598Z"
+      },
+      {
+       "url": "https://example.com/mock/licitacerta/3",
+       "title": "Mock page 4 for B2B lead alerts (Brazil)",
+       "query": "alertas de licitações para pequenas empresas whatsapp",
+       "acquired_at": "2026-07-13T05:10:46.943Z",
+       "published_at": "2026-07-12T05:10:46.943Z"
+      },
+      {
+       "url": "https://example.com/mock/licitacerta/4",
+       "title": "Mock page 5 for B2B lead alerts (Brazil)",
+       "query": "Effecti licitações preço planos",
+       "acquired_at": "2026-07-24T23:17:00.188Z",
+       "published_at": "2026-07-23T23:17:00.188Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 479
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/licitacerta/0",
+       "title": "Mock page 1 for B2B lead alerts (Brazil)",
+       "query": "alertas de licitações para pequenas empresas whatsapp",
+       "acquired_at": "2026-09-21T19:48:34.602Z",
+       "published_at": "2026-09-20T19:48:34.602Z"
+      },
+      {
+       "url": "https://example.com/mock/licitacerta/1",
+       "title": "Mock page 2 for B2B lead alerts (Brazil)",
+       "query": "Effecti licitações preço planos",
+       "acquired_at": "2026-09-14T17:38:49.152Z",
+       "published_at": "2026-09-13T17:38:49.152Z"
+      },
+      {
+       "url": "https://example.com/mock/licitacerta/2",
+       "title": "Mock page 3 for B2B lead alerts (Brazil)",
+       "query": "LicitaCerta licitações",
+       "acquired_at": "2026-08-01T02:39:22.335Z",
+       "published_at": "2026-07-31T02:39:22.335Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 287
+    }
+   },
+   "world": {
+    "p_buy": 0.12593307082341545,
+    "lo": 0.00010274955914675615,
+    "hi": 0.4032472542977201,
+    "wtp_median_cents": 1094
+   },
+   "prior": {
+    "p_buy": 0.12969344124649554,
+    "lo": 0.0001276114866772272,
+    "hi": 0.412758727181279,
+    "wtp_median_cents": 1142
+   },
+   "leaky": {
+    "p_buy": 0.0802477572260217,
+    "lo": 0.000002679383989204512,
+    "hi": 0.2710829927588042,
+    "wtp_median_cents": 649
+   },
+   "naive": {
+    "label": "weak",
+    "p_strong": 0.2328668771560387,
+    "p_middling": 0.2677219220348065,
+    "p_weak": 0.4994112008091548,
+    "score": 0.36672783817344196
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "skreno",
+   "n": 6,
+   "name": "Skreno",
+   "url": "https://www.skreno.ai",
+   "launch_date": "2026-08-12",
+   "as_of": "2026-08-11T00:00:00Z",
+   "price_cents": 1000,
+   "product_type": "tool",
+   "pitch": "Browser screen recorder with console and network logs, plus a video editor",
+   "label": "strong",
+   "outcome_usd": 25000,
+   "outcome_note": "$25k+ in sales in the first 10 weeks",
+   "outcome_source": "https://indiehackers.com/post/my-internal-bug-tool-did-25k-in-its-first-10-weeks-people-kept-calling-it-a-loom-alternative-so-i-launched-it-ljUYFnmTtNyjPYzWgVKg",
+   "flags": [
+    "launch price unverified (today's Pro price used)"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/skreno/0",
+       "title": "Mock page 1 for Screen recording / bug reports",
+       "query": "screen recorder that captures console and network logs for bug reports",
+       "acquired_at": "2026-07-03T13:37:30.931Z",
+       "published_at": "2026-07-02T13:37:30.931Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/1",
+       "title": "Mock page 2 for Screen recording / bug reports",
+       "query": "Loom pricing business plan",
+       "acquired_at": "2026-08-02T00:30:40.460Z",
+       "published_at": "2026-08-01T00:30:40.460Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/2",
+       "title": "Mock page 3 for Screen recording / bug reports",
+       "query": "Skreno screen recorder",
+       "acquired_at": "2026-07-07T05:50:10.574Z",
+       "published_at": "2026-07-06T05:50:10.574Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/3",
+       "title": "Mock page 4 for Screen recording / bug reports",
+       "query": "screen recorder that captures console and network logs for bug reports",
+       "acquired_at": "2026-06-13T11:52:08.908Z",
+       "published_at": "2026-06-12T11:52:08.908Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/4",
+       "title": "Mock page 5 for Screen recording / bug reports",
+       "query": "Loom pricing business plan",
+       "acquired_at": "2026-07-10T01:12:27.246Z",
+       "published_at": "2026-07-09T01:12:27.246Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 484
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/skreno/0",
+       "title": "Mock page 1 for Screen recording / bug reports",
+       "query": "screen recorder that captures console and network logs for bug reports",
+       "acquired_at": "2026-08-19T02:43:39.902Z",
+       "published_at": "2026-08-18T02:43:39.902Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/1",
+       "title": "Mock page 2 for Screen recording / bug reports",
+       "query": "Loom pricing business plan",
+       "acquired_at": "2026-08-25T06:15:13.053Z",
+       "published_at": "2026-08-24T06:15:13.053Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/2",
+       "title": "Mock page 3 for Screen recording / bug reports",
+       "query": "Skreno screen recorder",
+       "acquired_at": "2026-07-23T22:35:17.806Z",
+       "published_at": "2026-07-22T22:35:17.806Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/3",
+       "title": "Mock page 4 for Screen recording / bug reports",
+       "query": "screen recorder that captures console and network logs for bug reports",
+       "acquired_at": "2026-07-23T21:11:23.722Z",
+       "published_at": "2026-07-22T21:11:23.722Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/4",
+       "title": "Mock page 5 for Screen recording / bug reports",
+       "query": "Loom pricing business plan",
+       "acquired_at": "2026-07-14T12:49:33.394Z",
+       "published_at": "2026-07-13T12:49:33.394Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/5",
+       "title": "Mock page 6 for Screen recording / bug reports",
+       "query": "Skreno screen recorder",
+       "acquired_at": "2026-06-12T23:10:34.148Z",
+       "published_at": "2026-06-11T23:10:34.148Z"
+      },
+      {
+       "url": "https://example.com/mock/skreno/6",
+       "title": "Mock page 7 for Screen recording / bug reports",
+       "query": "screen recorder that captures console and network logs for bug reports",
+       "acquired_at": "2026-08-02T16:31:35.876Z",
+       "published_at": "2026-08-01T16:31:35.876Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 678
+    }
+   },
+   "world": {
+    "p_buy": 0.10385227337075183,
+    "lo": 0.000016864037248002313,
+    "hi": 0.34640166770495096,
+    "wtp_median_cents": 943
+   },
+   "prior": {
+    "p_buy": 0.12104072225068647,
+    "lo": 0.00007519706365714775,
+    "hi": 0.39080487800902,
+    "wtp_median_cents": 1150
+   },
+   "leaky": {
+    "p_buy": 0.1261168086599113,
+    "lo": 0.00010386933004833906,
+    "hi": 0.4037159475089868,
+    "wtp_median_cents": 1218
+   },
+   "naive": {
+    "label": "weak",
+    "p_strong": 0.31761410489680053,
+    "p_middling": 0.33013732591740186,
+    "p_weak": 0.3522485691857976,
+    "score": 0.48268276785550146
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "plugthis",
+   "n": 7,
+   "name": "PlugThis",
+   "url": "https://plugthis.ai",
+   "launch_date": "2026-07-10",
+   "as_of": "2026-07-09T00:00:00Z",
+   "price_cents": 999,
+   "product_type": "tool",
+   "pitch": "AI that builds Chrome extensions from plain English",
+   "label": "strong",
+   "outcome_usd": 360,
+   "outcome_note": "36 paying customers x $9.99 in week 1 (derived)",
+   "outcome_source": "https://indiehackers.com/post/we-were-1-on-product-hunt-for-18-hours-then-lost-it-in-the-final-5-e5891c3b3b",
+   "flags": [
+    "outcome derived from payer count"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/plugthis/0",
+       "title": "Mock page 1 for AI dev tools / no-code",
+       "query": "build a Chrome extension without coding using AI",
+       "acquired_at": "2026-06-24T21:23:37.317Z",
+       "published_at": "2026-06-23T21:23:37.317Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/1",
+       "title": "Mock page 2 for AI dev tools / no-code",
+       "query": "Lovable pricing pro plan",
+       "acquired_at": "2026-05-16T17:28:12.197Z",
+       "published_at": "2026-05-15T17:28:12.197Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/2",
+       "title": "Mock page 3 for AI dev tools / no-code",
+       "query": "PlugThis Chrome extension generator",
+       "acquired_at": "2026-06-12T11:36:01.955Z",
+       "published_at": "2026-06-11T11:36:01.955Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/3",
+       "title": "Mock page 4 for AI dev tools / no-code",
+       "query": "build a Chrome extension without coding using AI",
+       "acquired_at": "2026-06-27T23:55:11.128Z",
+       "published_at": "2026-06-26T23:55:11.128Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/4",
+       "title": "Mock page 5 for AI dev tools / no-code",
+       "query": "Lovable pricing pro plan",
+       "acquired_at": "2026-06-10T18:16:18.069Z",
+       "published_at": "2026-06-09T18:16:18.069Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/5",
+       "title": "Mock page 6 for AI dev tools / no-code",
+       "query": "PlugThis Chrome extension generator",
+       "acquired_at": "2026-06-26T16:58:56.419Z",
+       "published_at": "2026-06-25T16:58:56.419Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/6",
+       "title": "Mock page 7 for AI dev tools / no-code",
+       "query": "build a Chrome extension without coding using AI",
+       "acquired_at": "2026-05-30T03:59:53.154Z",
+       "published_at": "2026-05-29T03:59:53.154Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 636
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/plugthis/0",
+       "title": "Mock page 1 for AI dev tools / no-code",
+       "query": "build a Chrome extension without coding using AI",
+       "acquired_at": "2026-07-25T05:46:57.631Z",
+       "published_at": "2026-07-24T05:46:57.631Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/1",
+       "title": "Mock page 2 for AI dev tools / no-code",
+       "query": "Lovable pricing pro plan",
+       "acquired_at": "2026-08-11T10:06:37.500Z",
+       "published_at": "2026-08-10T10:06:37.500Z"
+      },
+      {
+       "url": "https://example.com/mock/plugthis/2",
+       "title": "Mock page 3 for AI dev tools / no-code",
+       "query": "PlugThis Chrome extension generator",
+       "acquired_at": "2026-06-10T10:39:49.779Z",
+       "published_at": "2026-06-09T10:39:49.779Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 272
+    }
+   },
+   "world": {
+    "p_buy": 0.18565765882045415,
+    "lo": 0.0011033108656182018,
+    "hi": 0.5423462530378725,
+    "wtp_median_cents": 2713
+   },
+   "prior": {
+    "p_buy": 0.09323150506521584,
+    "lo": 0.000004101503899277347,
+    "hi": 0.3178613961718627,
+    "wtp_median_cents": 829
+   },
+   "leaky": {
+    "p_buy": 0.11378353519591285,
+    "lo": 0.00004369376382403351,
+    "hi": 0.37221708972437717,
+    "wtp_median_cents": 1057
+   },
+   "naive": {
+    "label": "middling",
+    "p_strong": 0.247875702616596,
+    "p_middling": 0.3914011514424904,
+    "p_weak": 0.3607231459409136,
+    "score": 0.4435762783378412
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "screencursor",
+   "n": 8,
+   "name": "ScreenCursor",
+   "url": "https://www.producthunt.com/products/screencursor",
+   "launch_date": "2026-09-13",
+   "as_of": "2026-09-12T00:00:00Z",
+   "price_cents": 4900,
+   "product_type": "tool",
+   "pitch": "Chrome extension that records your screen and adds the zooms for you",
+   "label": "middling",
+   "outcome_usd": 377,
+   "outcome_note": "$377 from 12 customers in ~8 days",
+   "outcome_source": "https://indiehackers.com/post/FI1mo6Sy45m5Qy16yg3d",
+   "flags": [],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/screencursor/0",
+       "title": "Mock page 1 for Screen recording / demo videos",
+       "query": "screen recording with automatic zoom for product demo videos",
+       "acquired_at": "2026-07-16T00:19:35.558Z",
+       "published_at": "2026-07-15T00:19:35.558Z"
+      },
+      {
+       "url": "https://example.com/mock/screencursor/1",
+       "title": "Mock page 2 for Screen recording / demo videos",
+       "query": "Screen Studio pricing",
+       "acquired_at": "2026-08-11T12:14:40.450Z",
+       "published_at": "2026-08-10T12:14:40.450Z"
+      },
+      {
+       "url": "https://example.com/mock/screencursor/2",
+       "title": "Mock page 3 for Screen recording / demo videos",
+       "query": "ScreenCursor screen recorder zoom",
+       "acquired_at": "2026-08-20T22:36:31.635Z",
+       "published_at": "2026-08-19T22:36:31.635Z"
+      },
+      {
+       "url": "https://example.com/mock/screencursor/3",
+       "title": "Mock page 4 for Screen recording / demo videos",
+       "query": "screen recording with automatic zoom for product demo videos",
+       "acquired_at": "2026-07-24T01:00:10.268Z",
+       "published_at": "2026-07-23T01:00:10.268Z"
+      },
+      {
+       "url": "https://example.com/mock/screencursor/4",
+       "title": "Mock page 5 for Screen recording / demo videos",
+       "query": "Screen Studio pricing",
+       "acquired_at": "2026-08-14T09:34:55.189Z",
+       "published_at": "2026-08-13T09:34:55.189Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 514
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/screencursor/0",
+       "title": "Mock page 1 for Screen recording / demo videos",
+       "query": "screen recording with automatic zoom for product demo videos",
+       "acquired_at": "2026-10-06T11:21:33.240Z",
+       "published_at": "2026-10-05T11:21:33.240Z"
+      },
+      {
+       "url": "https://example.com/mock/screencursor/1",
+       "title": "Mock page 2 for Screen recording / demo videos",
+       "query": "Screen Studio pricing",
+       "acquired_at": "2026-10-12T20:36:53.105Z",
+       "published_at": "2026-10-11T20:36:53.105Z"
+      },
+      {
+       "url": "https://example.com/mock/screencursor/2",
+       "title": "Mock page 3 for Screen recording / demo videos",
+       "query": "ScreenCursor screen recorder zoom",
+       "acquired_at": "2026-08-17T11:59:27.569Z",
+       "published_at": "2026-08-16T11:59:27.569Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 308
+    }
+   },
+   "world": {
+    "p_buy": 0.05749503803881585,
+    "lo": 0.0000013261269573817516,
+    "hi": 0.18955913311196865,
+    "wtp_median_cents": 2706
+   },
+   "prior": {
+    "p_buy": 0.06120037661642782,
+    "lo": 0.0000015645130520873458,
+    "hi": 0.20256446005147644,
+    "wtp_median_cents": 2835
+   },
+   "leaky": {
+    "p_buy": 0.04464836437213013,
+    "lo": 5.937080016215472e-7,
+    "hi": 0.14513133015845367,
+    "wtp_median_cents": 2268
+   },
+   "naive": {
+    "label": "strong",
+    "p_strong": 0.7234443811390511,
+    "p_middling": 0.011420547304796982,
+    "p_weak": 0.265135071556152,
+    "score": 0.7291546547914496
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "tucket",
+   "n": 9,
+   "name": "Tucket",
+   "url": "https://tucket.app",
+   "launch_date": "2026-08-09",
+   "as_of": "2026-08-08T00:00:00Z",
+   "price_cents": 1000,
+   "product_type": "tool",
+   "pitch": "Mac clipboard manager that lives behind the notch, offline",
+   "label": "middling",
+   "outcome_usd": 1293,
+   "outcome_note": "all-time revenue at ~10 weeks (TrustMRR, 20 Oct)",
+   "outcome_source": "https://trustmrr.com/startup/tucket",
+   "flags": [],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/tucket/0",
+       "title": "Mock page 1 for Mac utilities",
+       "query": "best Mac clipboard manager recommendation",
+       "acquired_at": "2026-07-16T15:56:31.208Z",
+       "published_at": "2026-07-15T15:56:31.208Z"
+      },
+      {
+       "url": "https://example.com/mock/tucket/1",
+       "title": "Mock page 2 for Mac utilities",
+       "query": "Paste app price Maccy clipboard",
+       "acquired_at": "2026-07-06T15:23:51.692Z",
+       "published_at": "2026-07-05T15:23:51.692Z"
+      },
+      {
+       "url": "https://example.com/mock/tucket/2",
+       "title": "Mock page 3 for Mac utilities",
+       "query": "Tucket clipboard manager notch",
+       "acquired_at": "2026-07-31T23:20:42.979Z",
+       "published_at": "2026-07-30T23:20:42.979Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 239
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/tucket/0",
+       "title": "Mock page 1 for Mac utilities",
+       "query": "best Mac clipboard manager recommendation",
+       "acquired_at": "2026-09-02T14:13:41.741Z",
+       "published_at": "2026-09-01T14:13:41.741Z"
+      },
+      {
+       "url": "https://example.com/mock/tucket/1",
+       "title": "Mock page 2 for Mac utilities",
+       "query": "Paste app price Maccy clipboard",
+       "acquired_at": "2026-09-06T09:43:17.843Z",
+       "published_at": "2026-09-05T09:43:17.843Z"
+      },
+      {
+       "url": "https://example.com/mock/tucket/2",
+       "title": "Mock page 3 for Mac utilities",
+       "query": "Tucket clipboard manager notch",
+       "acquired_at": "2026-07-15T02:34:01.351Z",
+       "published_at": "2026-07-14T02:34:01.351Z"
+      },
+      {
+       "url": "https://example.com/mock/tucket/3",
+       "title": "Mock page 4 for Mac utilities",
+       "query": "best Mac clipboard manager recommendation",
+       "acquired_at": "2026-08-05T00:26:49.092Z",
+       "published_at": "2026-08-04T00:26:49.092Z"
+      },
+      {
+       "url": "https://example.com/mock/tucket/4",
+       "title": "Mock page 5 for Mac utilities",
+       "query": "Paste app price Maccy clipboard",
+       "acquired_at": "2026-06-16T02:55:55.823Z",
+       "published_at": "2026-06-15T02:55:55.823Z"
+      },
+      {
+       "url": "https://example.com/mock/tucket/5",
+       "title": "Mock page 6 for Mac utilities",
+       "query": "Tucket clipboard manager notch",
+       "acquired_at": "2026-06-12T03:21:05.769Z",
+       "published_at": "2026-06-11T03:21:05.769Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 479
+    }
+   },
+   "world": {
+    "p_buy": 0.10044046801132082,
+    "lo": 0.000011302020214616412,
+    "hi": 0.33736787936370477,
+    "wtp_median_cents": 905
+   },
+   "prior": {
+    "p_buy": 0.07118791399343202,
+    "lo": 0.000002190247747387452,
+    "hi": 0.23812828599123131,
+    "wtp_median_cents": 651
+   },
+   "leaky": {
+    "p_buy": 0.17468018953887673,
+    "lo": 0.0007310260531270872,
+    "hi": 0.5213131809120645,
+    "wtp_median_cents": 2251
+   },
+   "naive": {
+    "label": "middling",
+    "p_strong": 0.17814605733341762,
+    "p_middling": 0.5563304838179093,
+    "p_weak": 0.26552345884867307,
+    "score": 0.45631129924237224
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "wispim",
+   "n": 10,
+   "name": "Wispim",
+   "url": "https://wispim.com",
+   "launch_date": "2026-09-01",
+   "as_of": "2026-08-31T00:00:00Z",
+   "price_cents": 999,
+   "product_type": "tool",
+   "pitch": "Teleprompter app that scrolls as you speak",
+   "label": "middling",
+   "outcome_usd": 549,
+   "outcome_note": "proceeds in the first month",
+   "outcome_source": "https://indiehackers.com/post/549-in-my-first-month-vibe-coding-without-knowing-how-to-code-aS2pbhOrd9zslXHjVTua",
+   "flags": [
+    "launch day unverified",
+    "launch-day prices unverified"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/wispim/0",
+       "title": "Mock page 1 for Creator tools (mobile)",
+       "query": "teleprompter app that follows your voice",
+       "acquired_at": "2026-08-27T19:42:26.494Z",
+       "published_at": "2026-08-26T19:42:26.494Z"
+      },
+      {
+       "url": "https://example.com/mock/wispim/1",
+       "title": "Mock page 2 for Creator tools (mobile)",
+       "query": "PromptSmart Pro price teleprompter",
+       "acquired_at": "2026-08-20T04:49:55.368Z",
+       "published_at": "2026-08-19T04:49:55.368Z"
+      },
+      {
+       "url": "https://example.com/mock/wispim/2",
+       "title": "Mock page 3 for Creator tools (mobile)",
+       "query": "Wispim teleprompter",
+       "acquired_at": "2026-08-17T05:39:21.950Z",
+       "published_at": "2026-08-16T05:39:21.950Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 266
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/wispim/0",
+       "title": "Mock page 1 for Creator tools (mobile)",
+       "query": "teleprompter app that follows your voice",
+       "acquired_at": "2026-09-25T19:46:32.064Z",
+       "published_at": "2026-09-24T19:46:32.064Z"
+      },
+      {
+       "url": "https://example.com/mock/wispim/1",
+       "title": "Mock page 2 for Creator tools (mobile)",
+       "query": "PromptSmart Pro price teleprompter",
+       "acquired_at": "2026-09-11T20:39:50.974Z",
+       "published_at": "2026-09-10T20:39:50.974Z"
+      },
+      {
+       "url": "https://example.com/mock/wispim/2",
+       "title": "Mock page 3 for Creator tools (mobile)",
+       "query": "Wispim teleprompter",
+       "acquired_at": "2026-07-29T22:47:10.248Z",
+       "published_at": "2026-07-28T22:47:10.248Z"
+      },
+      {
+       "url": "https://example.com/mock/wispim/3",
+       "title": "Mock page 4 for Creator tools (mobile)",
+       "query": "teleprompter app that follows your voice",
+       "acquired_at": "2026-08-26T23:49:53.984Z",
+       "published_at": "2026-08-25T23:49:53.984Z"
+      },
+      {
+       "url": "https://example.com/mock/wispim/4",
+       "title": "Mock page 5 for Creator tools (mobile)",
+       "query": "PromptSmart Pro price teleprompter",
+       "acquired_at": "2026-07-11T23:10:26.327Z",
+       "published_at": "2026-07-10T23:10:26.327Z"
+      },
+      {
+       "url": "https://example.com/mock/wispim/5",
+       "title": "Mock page 6 for Creator tools (mobile)",
+       "query": "Wispim teleprompter",
+       "acquired_at": "2026-07-08T15:31:24.197Z",
+       "published_at": "2026-07-07T15:31:24.197Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 533
+    }
+   },
+   "world": {
+    "p_buy": 0.1821503378993331,
+    "lo": 0.0009723071969165648,
+    "hi": 0.535734785032008,
+    "wtp_median_cents": 2544
+   },
+   "prior": {
+    "p_buy": 0.1691432156713841,
+    "lo": 0.0005826614206728472,
+    "hi": 0.5103104315687791,
+    "wtp_median_cents": 2069
+   },
+   "leaky": {
+    "p_buy": 0.170861974155881,
+    "lo": 0.000626106618139913,
+    "hi": 0.51375535466449,
+    "wtp_median_cents": 2122
+   },
+   "naive": {
+    "label": "strong",
+    "p_strong": 0.5206619062482203,
+    "p_middling": 0.13481676134857495,
+    "p_weak": 0.3445213324032047,
+    "score": 0.5880702869225077
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "macbase",
+   "n": 11,
+   "name": "MacBase",
+   "url": "https://macbase.app",
+   "launch_date": "2026-10-29",
+   "as_of": "2026-10-28T00:00:00Z",
+   "price_cents": 2000,
+   "product_type": "other",
+   "pitch": "Directory of Mac apps with paid featured slots",
+   "label": "middling",
+   "outcome_usd": 400,
+   "outcome_note": "$400+ revenue in 30 days",
+   "outcome_source": "https://indiehackers.com/post/macbase-is-one-month-old-563-apps-670-makers-and-400-in-revenue-rG32UM3G6UAikaNDRrzz",
+   "flags": [
+    "launch-day prices unverified"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/macbase/0",
+       "title": "Mock page 1 for Indie product promotion",
+       "query": "where to list and promote my Mac app",
+       "acquired_at": "2026-09-06T11:08:03.984Z",
+       "published_at": "2026-09-05T11:08:03.984Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/1",
+       "title": "Mock page 2 for Indie product promotion",
+       "query": "Mac app directory featured listing price",
+       "acquired_at": "2026-10-21T23:09:13.365Z",
+       "published_at": "2026-10-20T23:09:13.365Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/2",
+       "title": "Mock page 3 for Indie product promotion",
+       "query": "MacBase Mac apps directory",
+       "acquired_at": "2026-10-19T09:52:43.660Z",
+       "published_at": "2026-10-18T09:52:43.660Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 272
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/macbase/0",
+       "title": "Mock page 1 for Indie product promotion",
+       "query": "where to list and promote my Mac app",
+       "acquired_at": "2026-11-09T08:47:37.801Z",
+       "published_at": "2026-11-08T08:47:37.801Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/1",
+       "title": "Mock page 2 for Indie product promotion",
+       "query": "Mac app directory featured listing price",
+       "acquired_at": "2026-11-16T21:17:04.902Z",
+       "published_at": "2026-11-15T21:17:04.902Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/2",
+       "title": "Mock page 3 for Indie product promotion",
+       "query": "MacBase Mac apps directory",
+       "acquired_at": "2026-09-21T02:53:12.724Z",
+       "published_at": "2026-09-20T02:53:12.724Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/3",
+       "title": "Mock page 4 for Indie product promotion",
+       "query": "where to list and promote my Mac app",
+       "acquired_at": "2026-09-07T02:59:03.089Z",
+       "published_at": "2026-09-06T02:59:03.089Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/4",
+       "title": "Mock page 5 for Indie product promotion",
+       "query": "Mac app directory featured listing price",
+       "acquired_at": "2026-09-19T13:56:39.755Z",
+       "published_at": "2026-09-18T13:56:39.755Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/5",
+       "title": "Mock page 6 for Indie product promotion",
+       "query": "MacBase Mac apps directory",
+       "acquired_at": "2026-09-25T16:20:39.893Z",
+       "published_at": "2026-09-24T16:20:39.893Z"
+      },
+      {
+       "url": "https://example.com/mock/macbase/6",
+       "title": "Mock page 7 for Indie product promotion",
+       "query": "where to list and promote my Mac app",
+       "acquired_at": "2026-10-24T14:16:33.461Z",
+       "published_at": "2026-10-23T14:16:33.461Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 636
+    }
+   },
+   "world": {
+    "p_buy": 0.10483367255673984,
+    "lo": 0.0001337224942529226,
+    "hi": 0.3274164211676881,
+    "wtp_median_cents": 1855
+   },
+   "prior": {
+    "p_buy": 0.08511536492883835,
+    "lo": 0.00014645469293917733,
+    "hi": 0.2606944809122512,
+    "wtp_median_cents": 1532
+   },
+   "leaky": {
+    "p_buy": 0.0919611033967041,
+    "lo": 0.00014389012068834634,
+    "hi": 0.28349488457744987,
+    "wtp_median_cents": 1640
+   },
+   "naive": {
+    "label": "strong",
+    "p_strong": 0.5398700641750013,
+    "p_middling": 0.08534231228236688,
+    "p_weak": 0.37478762354263184,
+    "score": 0.5825412203161847
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "postsider",
+   "n": 12,
+   "name": "PostSider",
+   "url": "https://postsider.com",
+   "launch_date": "2026-09-21",
+   "as_of": "2026-09-20T00:00:00Z",
+   "price_cents": 2000,
+   "product_type": "tool",
+   "pitch": "Social-media publishing for people and AI agents (MCP/API)",
+   "label": "middling",
+   "outcome_usd": 20,
+   "outcome_note": "one paying customer on a Team plan (amount unverified; $20 assumed)",
+   "outcome_source": "https://indiehackers.com/post/the-product-hunt-spike-died-then-i-got-my-first-paying-customer-q0cvgN3IFGLiiJxXcoTQ",
+   "flags": [
+    "launch-day prices unverified",
+    "outcome amount unverified"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/postsider/0",
+       "title": "Mock page 1 for Social media scheduling",
+       "query": "social media scheduling API for AI agents MCP",
+       "acquired_at": "2026-07-28T12:21:19.629Z",
+       "published_at": "2026-07-27T12:21:19.629Z"
+      },
+      {
+       "url": "https://example.com/mock/postsider/1",
+       "title": "Mock page 2 for Social media scheduling",
+       "query": "Buffer pricing per channel",
+       "acquired_at": "2026-08-21T17:33:09.037Z",
+       "published_at": "2026-08-20T17:33:09.037Z"
+      },
+      {
+       "url": "https://example.com/mock/postsider/2",
+       "title": "Mock page 3 for Social media scheduling",
+       "query": "PostSider social media publishing",
+       "acquired_at": "2026-08-13T03:16:09.738Z",
+       "published_at": "2026-08-12T03:16:09.738Z"
+      },
+      {
+       "url": "https://example.com/mock/postsider/3",
+       "title": "Mock page 4 for Social media scheduling",
+       "query": "social media scheduling API for AI agents MCP",
+       "acquired_at": "2026-07-22T03:43:02.609Z",
+       "published_at": "2026-07-21T03:43:02.609Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 371
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/postsider/0",
+       "title": "Mock page 1 for Social media scheduling",
+       "query": "social media scheduling API for AI agents MCP",
+       "acquired_at": "2026-09-30T22:59:39.893Z",
+       "published_at": "2026-09-29T22:59:39.893Z"
+      },
+      {
+       "url": "https://example.com/mock/postsider/1",
+       "title": "Mock page 2 for Social media scheduling",
+       "query": "Buffer pricing per channel",
+       "acquired_at": "2026-10-12T18:08:13.924Z",
+       "published_at": "2026-10-11T18:08:13.924Z"
+      },
+      {
+       "url": "https://example.com/mock/postsider/2",
+       "title": "Mock page 3 for Social media scheduling",
+       "query": "PostSider social media publishing",
+       "acquired_at": "2026-09-03T16:16:12.758Z",
+       "published_at": "2026-09-02T16:16:12.758Z"
+      },
+      {
+       "url": "https://example.com/mock/postsider/3",
+       "title": "Mock page 4 for Social media scheduling",
+       "query": "social media scheduling API for AI agents MCP",
+       "acquired_at": "2026-09-05T02:47:30.711Z",
+       "published_at": "2026-09-04T02:47:30.711Z"
+      },
+      {
+       "url": "https://example.com/mock/postsider/4",
+       "title": "Mock page 5 for Social media scheduling",
+       "query": "Buffer pricing per channel",
+       "acquired_at": "2026-07-23T17:04:37.483Z",
+       "published_at": "2026-07-22T17:04:37.483Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 464
+    }
+   },
+   "world": {
+    "p_buy": 0.06435905387679276,
+    "lo": 0.0000017744086070618714,
+    "hi": 0.2137182699579212,
+    "wtp_median_cents": 1203
+   },
+   "prior": {
+    "p_buy": 0.06611637929799816,
+    "lo": 0.0000018821427483654384,
+    "hi": 0.21996861230127315,
+    "wtp_median_cents": 1228
+   },
+   "leaky": {
+    "p_buy": 0.10182564047508581,
+    "lo": 0.000013353501502014542,
+    "hi": 0.3410574447250349,
+    "wtp_median_cents": 1840
+   },
+   "naive": {
+    "label": "weak",
+    "p_strong": 0.4046068660449258,
+    "p_middling": 0.04799948414987265,
+    "p_weak": 0.5473936498052016,
+    "score": 0.4286066081198621
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "actually-asked",
+   "n": 13,
+   "name": "Actually Asked",
+   "url": "https://actuallyasked.com",
+   "launch_date": "2026-10-07",
+   "as_of": "2026-10-06T00:00:00Z",
+   "price_cents": 1200,
+   "product_type": "tool",
+   "pitch": "AI FAQ section for your site that answers from your own pages",
+   "label": "middling",
+   "outcome_usd": 12,
+   "outcome_note": "MRR after a week",
+   "outcome_source": "https://indiehackers.com/post/i-launched-an-ai-faq-last-week-7-signups-12-mrr-and-20-for-14-clicks-nEU4ovQB1BLc89EkKveI",
+   "flags": [
+    "current prices, not launch-day"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/actually-asked/0",
+       "title": "Mock page 1 for Website support / AI FAQ",
+       "query": "AI FAQ chatbot trained on my website pages",
+       "acquired_at": "2026-09-30T08:44:54.558Z",
+       "published_at": "2026-09-29T08:44:54.558Z"
+      },
+      {
+       "url": "https://example.com/mock/actually-asked/1",
+       "title": "Mock page 2 for Website support / AI FAQ",
+       "query": "Chatbase pricing",
+       "acquired_at": "2026-08-22T05:57:20.751Z",
+       "published_at": "2026-08-21T05:57:20.751Z"
+      },
+      {
+       "url": "https://example.com/mock/actually-asked/2",
+       "title": "Mock page 3 for Website support / AI FAQ",
+       "query": "Actually Asked AI FAQ",
+       "acquired_at": "2026-09-02T03:53:38.382Z",
+       "published_at": "2026-09-01T03:53:38.382Z"
+      },
+      {
+       "url": "https://example.com/mock/actually-asked/3",
+       "title": "Mock page 4 for Website support / AI FAQ",
+       "query": "AI FAQ chatbot trained on my website pages",
+       "acquired_at": "2026-08-14T15:42:00.818Z",
+       "published_at": "2026-08-13T15:42:00.818Z"
+      },
+      {
+       "url": "https://example.com/mock/actually-asked/4",
+       "title": "Mock page 5 for Website support / AI FAQ",
+       "query": "Chatbase pricing",
+       "acquired_at": "2026-09-11T12:53:49.944Z",
+       "published_at": "2026-09-10T12:53:49.944Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 494
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/actually-asked/0",
+       "title": "Mock page 1 for Website support / AI FAQ",
+       "query": "AI FAQ chatbot trained on my website pages",
+       "acquired_at": "2026-10-19T01:34:34.691Z",
+       "published_at": "2026-10-18T01:34:34.691Z"
+      },
+      {
+       "url": "https://example.com/mock/actually-asked/1",
+       "title": "Mock page 2 for Website support / AI FAQ",
+       "query": "Chatbase pricing",
+       "acquired_at": "2026-10-28T02:37:23.470Z",
+       "published_at": "2026-10-27T02:37:23.470Z"
+      },
+      {
+       "url": "https://example.com/mock/actually-asked/2",
+       "title": "Mock page 3 for Website support / AI FAQ",
+       "query": "Actually Asked AI FAQ",
+       "acquired_at": "2026-08-31T05:45:42.741Z",
+       "published_at": "2026-08-30T05:45:42.741Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 296
+    }
+   },
+   "world": {
+    "p_buy": 0.17821185289100247,
+    "lo": 0.0008389261683178544,
+    "hi": 0.5281901919174492,
+    "wtp_median_cents": 2858
+   },
+   "prior": {
+    "p_buy": 0.1585763774139031,
+    "lo": 0.0004130839928686247,
+    "hi": 0.48538928806781284,
+    "wtp_median_cents": 2152
+   },
+   "leaky": {
+    "p_buy": 0.14526916737676482,
+    "lo": 0.0002620824869153967,
+    "hi": 0.45201924152881706,
+    "wtp_median_cents": 1825
+   },
+   "naive": {
+    "label": "middling",
+    "p_strong": 0.47317739898808414,
+    "p_middling": 0.4750634377103855,
+    "p_weak": 0.05175916330153035,
+    "score": 0.710709117843277
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "babapic",
+   "n": 14,
+   "name": "BabaPic",
+   "url": "https://www.babapic.cc",
+   "launch_date": "2026-08-25",
+   "as_of": "2026-08-24T00:00:00Z",
+   "price_cents": 1900,
+   "product_type": "tool",
+   "pitch": "Native Mac batch image compressor and converter",
+   "label": "weak",
+   "outcome_usd": 0,
+   "outcome_note": "$0 after ~2 months",
+   "outcome_source": "https://indiehackers.com/post/i-launched-a-19-one-time-purchase-mac-image-compressor-2-months-in-0-revenue-xq9Tw3Ic49fjFjGkZLis",
+   "flags": [
+    "site launch day unverified"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/babapic/0",
+       "title": "Mock page 1 for Mac utilities",
+       "query": "batch image compressor for Mac",
+       "acquired_at": "2026-07-10T04:11:44.924Z",
+       "published_at": "2026-07-09T04:11:44.924Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/1",
+       "title": "Mock page 2 for Mac utilities",
+       "query": "ImageOptim alternative paid Mac",
+       "acquired_at": "2026-07-06T08:48:42.090Z",
+       "published_at": "2026-07-05T08:48:42.090Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/2",
+       "title": "Mock page 3 for Mac utilities",
+       "query": "BabaPic image compressor",
+       "acquired_at": "2026-07-22T00:00:29.757Z",
+       "published_at": "2026-07-21T00:00:29.757Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/3",
+       "title": "Mock page 4 for Mac utilities",
+       "query": "batch image compressor for Mac",
+       "acquired_at": "2026-08-01T05:08:39.770Z",
+       "published_at": "2026-07-31T05:08:39.770Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/4",
+       "title": "Mock page 5 for Mac utilities",
+       "query": "ImageOptim alternative paid Mac",
+       "acquired_at": "2026-07-21T03:36:41.075Z",
+       "published_at": "2026-07-20T03:36:41.075Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/5",
+       "title": "Mock page 6 for Mac utilities",
+       "query": "BabaPic image compressor",
+       "acquired_at": "2026-07-26T03:06:36.884Z",
+       "published_at": "2026-07-25T03:06:36.884Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/6",
+       "title": "Mock page 7 for Mac utilities",
+       "query": "batch image compressor for Mac",
+       "acquired_at": "2026-07-02T12:28:35.957Z",
+       "published_at": "2026-07-01T12:28:35.957Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 566
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/babapic/0",
+       "title": "Mock page 1 for Mac utilities",
+       "query": "batch image compressor for Mac",
+       "acquired_at": "2026-09-21T00:12:27.376Z",
+       "published_at": "2026-09-20T00:12:27.376Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/1",
+       "title": "Mock page 2 for Mac utilities",
+       "query": "ImageOptim alternative paid Mac",
+       "acquired_at": "2026-09-02T02:51:06.697Z",
+       "published_at": "2026-09-01T02:51:06.697Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/2",
+       "title": "Mock page 3 for Mac utilities",
+       "query": "BabaPic image compressor",
+       "acquired_at": "2026-08-03T23:21:12.383Z",
+       "published_at": "2026-08-02T23:21:12.383Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/3",
+       "title": "Mock page 4 for Mac utilities",
+       "query": "batch image compressor for Mac",
+       "acquired_at": "2026-08-10T10:21:44.341Z",
+       "published_at": "2026-08-09T10:21:44.341Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/4",
+       "title": "Mock page 5 for Mac utilities",
+       "query": "ImageOptim alternative paid Mac",
+       "acquired_at": "2026-08-15T21:39:19.856Z",
+       "published_at": "2026-08-14T21:39:19.856Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/5",
+       "title": "Mock page 6 for Mac utilities",
+       "query": "BabaPic image compressor",
+       "acquired_at": "2026-07-19T16:38:40.644Z",
+       "published_at": "2026-07-18T16:38:40.644Z"
+      },
+      {
+       "url": "https://example.com/mock/babapic/6",
+       "title": "Mock page 7 for Mac utilities",
+       "query": "batch image compressor for Mac",
+       "acquired_at": "2026-07-03T06:38:27.836Z",
+       "published_at": "2026-07-02T06:38:27.836Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 566
+    }
+   },
+   "world": {
+    "p_buy": 0.1444631604729754,
+    "lo": 0.00025385580890224455,
+    "hi": 0.4499993928570386,
+    "wtp_median_cents": 2861
+   },
+   "prior": {
+    "p_buy": 0.08929039853245128,
+    "lo": 0.0000030140047701765268,
+    "hi": 0.30474679446065955,
+    "wtp_median_cents": 1507
+   },
+   "leaky": {
+    "p_buy": 0.057404179264364065,
+    "lo": 0.0000013184205518685375,
+    "hi": 0.18924457221711233,
+    "wtp_median_cents": 1048
+   },
+   "naive": {
+    "label": "strong",
+    "p_strong": 0.5848898100213464,
+    "p_middling": 0.1858371904676663,
+    "p_weak": 0.22927299951098723,
+    "score": 0.6778084052551796
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "billinghub",
+   "n": 15,
+   "name": "BillingHub",
+   "url": "https://hunted.space/product/billinghub",
+   "launch_date": "2026-09-29",
+   "as_of": "2026-09-28T00:00:00Z",
+   "price_cents": 2500,
+   "product_type": "tool",
+   "pitch": "Invoicing billed per invoice, not per month",
+   "label": "weak",
+   "outcome_usd": 0,
+   "outcome_note": "no paying customer after ~5 days",
+   "outcome_source": "https://indiehackers.com/post/i-launched-on-product-hunt-with-no-audience-3-upvotes-44-visitors-0-sign-ups-h4vVQ7uzk1mxhpQvRZHL",
+   "flags": [],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/billinghub/0",
+       "title": "Mock page 1 for Invoicing / SMB finance",
+       "query": "simple invoicing app pay per invoice no subscription",
+       "acquired_at": "2026-09-16T00:10:43.093Z",
+       "published_at": "2026-09-15T00:10:43.093Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/1",
+       "title": "Mock page 2 for Invoicing / SMB finance",
+       "query": "Invoice Ninja pricing",
+       "acquired_at": "2026-09-03T06:45:08.903Z",
+       "published_at": "2026-09-02T06:45:08.903Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/2",
+       "title": "Mock page 3 for Invoicing / SMB finance",
+       "query": "BillingHub invoicing",
+       "acquired_at": "2026-09-23T11:43:57.402Z",
+       "published_at": "2026-09-22T11:43:57.402Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/3",
+       "title": "Mock page 4 for Invoicing / SMB finance",
+       "query": "simple invoicing app pay per invoice no subscription",
+       "acquired_at": "2026-09-08T21:46:44.581Z",
+       "published_at": "2026-09-07T21:46:44.581Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/4",
+       "title": "Mock page 5 for Invoicing / SMB finance",
+       "query": "Invoice Ninja pricing",
+       "acquired_at": "2026-08-24T08:28:04.555Z",
+       "published_at": "2026-08-23T08:28:04.555Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/5",
+       "title": "Mock page 6 for Invoicing / SMB finance",
+       "query": "BillingHub invoicing",
+       "acquired_at": "2026-09-11T08:25:50.307Z",
+       "published_at": "2026-09-10T08:25:50.307Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/6",
+       "title": "Mock page 7 for Invoicing / SMB finance",
+       "query": "simple invoicing app pay per invoice no subscription",
+       "acquired_at": "2026-08-14T23:08:53.669Z",
+       "published_at": "2026-08-13T23:08:53.669Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 657
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/billinghub/0",
+       "title": "Mock page 1 for Invoicing / SMB finance",
+       "query": "simple invoicing app pay per invoice no subscription",
+       "acquired_at": "2026-10-11T13:46:46.275Z",
+       "published_at": "2026-10-10T13:46:46.275Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/1",
+       "title": "Mock page 2 for Invoicing / SMB finance",
+       "query": "Invoice Ninja pricing",
+       "acquired_at": "2026-10-07T10:44:34.893Z",
+       "published_at": "2026-10-06T10:44:34.893Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/2",
+       "title": "Mock page 3 for Invoicing / SMB finance",
+       "query": "BillingHub invoicing",
+       "acquired_at": "2026-09-10T15:58:37.341Z",
+       "published_at": "2026-09-09T15:58:37.341Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/3",
+       "title": "Mock page 4 for Invoicing / SMB finance",
+       "query": "simple invoicing app pay per invoice no subscription",
+       "acquired_at": "2026-07-31T10:46:06.479Z",
+       "published_at": "2026-07-30T10:46:06.479Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/4",
+       "title": "Mock page 5 for Invoicing / SMB finance",
+       "query": "Invoice Ninja pricing",
+       "acquired_at": "2026-09-05T11:25:29.143Z",
+       "published_at": "2026-09-04T11:25:29.143Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/5",
+       "title": "Mock page 6 for Invoicing / SMB finance",
+       "query": "BillingHub invoicing",
+       "acquired_at": "2026-08-06T10:50:00.239Z",
+       "published_at": "2026-08-05T10:50:00.239Z"
+      },
+      {
+       "url": "https://example.com/mock/billinghub/6",
+       "title": "Mock page 7 for Invoicing / SMB finance",
+       "query": "simple invoicing app pay per invoice no subscription",
+       "acquired_at": "2026-08-04T07:51:53.872Z",
+       "published_at": "2026-08-03T07:51:53.872Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 657
+    }
+   },
+   "world": {
+    "p_buy": 0.043779411797555755,
+    "lo": 5.550177832022274e-7,
+    "hi": 0.14215575854643722,
+    "wtp_median_cents": 1142
+   },
+   "prior": {
+    "p_buy": 0.06730833798664056,
+    "lo": 0.0000019601848392415078,
+    "hi": 0.22421195481935294,
+    "wtp_median_cents": 1557
+   },
+   "leaky": {
+    "p_buy": 0.11641372145855822,
+    "lo": 0.000053864491474854335,
+    "hi": 0.37897378560869244,
+    "wtp_median_cents": 2727
+   },
+   "naive": {
+    "label": "weak",
+    "p_strong": 0.06465313631968841,
+    "p_middling": 0.4259345216392489,
+    "p_weak": 0.5094123420410628,
+    "score": 0.27762039713931286
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "activity-cleaner",
+   "n": 16,
+   "name": "Activity Cleaner for LinkedIn",
+   "url": "https://www.producthunt.com/products/activity-cleaner-for-linkedin",
+   "launch_date": "2026-10-20",
+   "as_of": "2026-10-19T00:00:00Z",
+   "price_cents": 900,
+   "product_type": "tool",
+   "pitch": "Chrome extension that bulk-deletes your LinkedIn posts, comments and likes",
+   "label": "weak",
+   "outcome_usd": 9,
+   "outcome_note": "one $9 sale",
+   "outcome_source": "https://indiehackers.com/post/x3wxlpXh3Q2gUbWFVa5h",
+   "flags": [
+    "launch day approximate"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/activity-cleaner/0",
+       "title": "Mock page 1 for Privacy / social cleanup",
+       "query": "how to bulk delete LinkedIn posts comments and likes",
+       "acquired_at": "2026-10-06T03:36:41.195Z",
+       "published_at": "2026-10-05T03:36:41.195Z"
+      },
+      {
+       "url": "https://example.com/mock/activity-cleaner/1",
+       "title": "Mock page 2 for Privacy / social cleanup",
+       "query": "Redact.dev pricing",
+       "acquired_at": "2026-09-07T04:36:43.900Z",
+       "published_at": "2026-09-06T04:36:43.900Z"
+      },
+      {
+       "url": "https://example.com/mock/activity-cleaner/2",
+       "title": "Mock page 3 for Privacy / social cleanup",
+       "query": "Activity Cleaner for LinkedIn",
+       "acquired_at": "2026-09-25T10:37:49.994Z",
+       "published_at": "2026-09-24T10:37:49.994Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 302
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/activity-cleaner/0",
+       "title": "Mock page 1 for Privacy / social cleanup",
+       "query": "how to bulk delete LinkedIn posts comments and likes",
+       "acquired_at": "2026-10-28T11:47:41.134Z",
+       "published_at": "2026-10-27T11:47:41.134Z"
+      },
+      {
+       "url": "https://example.com/mock/activity-cleaner/1",
+       "title": "Mock page 2 for Privacy / social cleanup",
+       "query": "Redact.dev pricing",
+       "acquired_at": "2026-10-25T17:36:21.749Z",
+       "published_at": "2026-10-24T17:36:21.749Z"
+      },
+      {
+       "url": "https://example.com/mock/activity-cleaner/2",
+       "title": "Mock page 3 for Privacy / social cleanup",
+       "query": "Activity Cleaner for LinkedIn",
+       "acquired_at": "2026-08-31T02:21:12.814Z",
+       "published_at": "2026-08-30T02:21:12.814Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 302
+    }
+   },
+   "world": {
+    "p_buy": 0.1285319429836984,
+    "lo": 0.00011956614614392036,
+    "hi": 0.4098279171488754,
+    "wtp_median_cents": 1127
+   },
+   "prior": {
+    "p_buy": 0.19391889214665184,
+    "lo": 0.0014607370583407954,
+    "hi": 0.5575370253604547,
+    "wtp_median_cents": 2904
+   },
+   "leaky": {
+    "p_buy": 0.125160754745019,
+    "lo": 0.00009806748187685416,
+    "hi": 0.40128464405163955,
+    "wtp_median_cents": 1084
+   },
+   "naive": {
+    "label": "weak",
+    "p_strong": 0.3070774533684666,
+    "p_middling": 0.1390073422759072,
+    "p_weak": 0.5539152043556262,
+    "score": 0.3765811245064202
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "quick-surf",
+   "n": 17,
+   "name": "Quick.Surf",
+   "url": "https://quick.surf",
+   "launch_date": "2026-09-23",
+   "as_of": "2026-09-22T00:00:00Z",
+   "price_cents": 400,
+   "product_type": "tool",
+   "pitch": "Personal start page that replaces messy browser bookmarks",
+   "label": "weak",
+   "outcome_usd": 0,
+   "outcome_note": "revenue not stated; fewer than 10 signups, all known to the founder (0 assumed, unverified)",
+   "outcome_source": "https://indiehackers.com/post/my-product-hunt-launch-got-3-upvotes-heres-what-a-small-launch-taught-me-44b9da6866",
+   "flags": [
+    "revenue unverified (0 assumed)"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/quick-surf/0",
+       "title": "Mock page 1 for Bookmarks / productivity",
+       "query": "browser start page to organise bookmarks",
+       "acquired_at": "2026-08-10T07:06:34.787Z",
+       "published_at": "2026-08-09T07:06:34.787Z"
+      },
+      {
+       "url": "https://example.com/mock/quick-surf/1",
+       "title": "Mock page 2 for Bookmarks / productivity",
+       "query": "Raindrop.io pro price",
+       "acquired_at": "2026-08-12T09:58:05.360Z",
+       "published_at": "2026-08-11T09:58:05.360Z"
+      },
+      {
+       "url": "https://example.com/mock/quick-surf/2",
+       "title": "Mock page 3 for Bookmarks / productivity",
+       "query": "Quick.Surf start page",
+       "acquired_at": "2026-08-05T05:43:26.995Z",
+       "published_at": "2026-08-04T05:43:26.995Z"
+      },
+      {
+       "url": "https://example.com/mock/quick-surf/3",
+       "title": "Mock page 4 for Bookmarks / productivity",
+       "query": "browser start page to organise bookmarks",
+       "acquired_at": "2026-09-16T14:26:45.818Z",
+       "published_at": "2026-09-15T14:26:45.818Z"
+      },
+      {
+       "url": "https://example.com/mock/quick-surf/4",
+       "title": "Mock page 5 for Bookmarks / productivity",
+       "query": "Raindrop.io pro price",
+       "acquired_at": "2026-08-05T08:51:17.091Z",
+       "published_at": "2026-08-04T08:51:17.091Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 474
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/quick-surf/0",
+       "title": "Mock page 1 for Bookmarks / productivity",
+       "query": "browser start page to organise bookmarks",
+       "acquired_at": "2026-10-05T04:08:42.478Z",
+       "published_at": "2026-10-04T04:08:42.478Z"
+      },
+      {
+       "url": "https://example.com/mock/quick-surf/1",
+       "title": "Mock page 2 for Bookmarks / productivity",
+       "query": "Raindrop.io pro price",
+       "acquired_at": "2026-10-04T07:18:31.241Z",
+       "published_at": "2026-10-03T07:18:31.241Z"
+      },
+      {
+       "url": "https://example.com/mock/quick-surf/2",
+       "title": "Mock page 3 for Bookmarks / productivity",
+       "query": "Quick.Surf start page",
+       "acquired_at": "2026-09-05T23:27:59.082Z",
+       "published_at": "2026-09-04T23:27:59.082Z"
+      },
+      {
+       "url": "https://example.com/mock/quick-surf/3",
+       "title": "Mock page 4 for Bookmarks / productivity",
+       "query": "browser start page to organise bookmarks",
+       "acquired_at": "2026-09-15T15:07:20.368Z",
+       "published_at": "2026-09-14T15:07:20.368Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 379
+    }
+   },
+   "world": {
+    "p_buy": 0.21217964675981202,
+    "lo": 0.002524685435206321,
+    "hi": 0.5893558739490748,
+    "wtp_median_cents": 2516
+   },
+   "prior": {
+    "p_buy": 0.16640882268781557,
+    "lo": 0.0005181564307977789,
+    "hi": 0.5047737277612261,
+    "wtp_median_cents": 797
+   },
+   "leaky": {
+    "p_buy": 0.19501805492315655,
+    "lo": 0.0015137477375145665,
+    "hi": 0.5595191260857495,
+    "wtp_median_cents": 1325
+   },
+   "naive": {
+    "label": "middling",
+    "p_strong": 0.2157032667971814,
+    "p_middling": 0.6020736755477186,
+    "p_weak": 0.18222305765510002,
+    "score": 0.5167401045710407
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "fotoback",
+   "n": 18,
+   "name": "Fotoback",
+   "url": "https://fotoback.app",
+   "launch_date": "2026-08-29",
+   "as_of": "2026-08-28T00:00:00Z",
+   "price_cents": 199,
+   "product_type": "tool",
+   "pitch": "Private, encrypted photo backup for parents (iOS)",
+   "label": "weak",
+   "outcome_usd": 0,
+   "outcome_note": "revenue not stated; 23 downloads, 0 ratings in month 1 (0 assumed, unverified)",
+   "outcome_source": "https://indiehackers.com/post/my-first-month-live-1-product-hunt-upvote-68-000-google-impressions-97-bots-0-ratings-a9d47f963b",
+   "flags": [
+    "revenue unverified (0 assumed)"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/fotoback/0",
+       "title": "Mock page 1 for Consumer storage",
+       "query": "private encrypted photo backup for family photos",
+       "acquired_at": "2026-08-26T20:31:48.748Z",
+       "published_at": "2026-08-25T20:31:48.748Z"
+      },
+      {
+       "url": "https://example.com/mock/fotoback/1",
+       "title": "Mock page 2 for Consumer storage",
+       "query": "iCloud+ storage plan price",
+       "acquired_at": "2026-07-23T04:14:15.086Z",
+       "published_at": "2026-07-22T04:14:15.086Z"
+      },
+      {
+       "url": "https://example.com/mock/fotoback/2",
+       "title": "Mock page 3 for Consumer storage",
+       "query": "Fotoback photo backup",
+       "acquired_at": "2026-08-03T05:36:44.049Z",
+       "published_at": "2026-08-02T05:36:44.049Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 254
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/fotoback/0",
+       "title": "Mock page 1 for Consumer storage",
+       "query": "private encrypted photo backup for family photos",
+       "acquired_at": "2026-09-18T20:35:07.382Z",
+       "published_at": "2026-09-17T20:35:07.382Z"
+      },
+      {
+       "url": "https://example.com/mock/fotoback/1",
+       "title": "Mock page 2 for Consumer storage",
+       "query": "iCloud+ storage plan price",
+       "acquired_at": "2026-09-28T23:29:30.808Z",
+       "published_at": "2026-09-27T23:29:30.808Z"
+      },
+      {
+       "url": "https://example.com/mock/fotoback/2",
+       "title": "Mock page 3 for Consumer storage",
+       "query": "Fotoback photo backup",
+       "acquired_at": "2026-07-11T02:42:39.473Z",
+       "published_at": "2026-07-10T02:42:39.473Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 254
+    }
+   },
+   "world": {
+    "p_buy": 0.2176782723276684,
+    "lo": 0.0029272256670972124,
+    "hi": 0.5984993641270486,
+    "wtp_median_cents": 2801
+   },
+   "prior": {
+    "p_buy": 0.19739082597879556,
+    "lo": 0.0016327536713095995,
+    "hi": 0.5637676024539141,
+    "wtp_median_cents": 700
+   },
+   "leaky": {
+    "p_buy": 0.21722262320024918,
+    "lo": 0.0028923236880692483,
+    "hi": 0.5977489541220318,
+    "wtp_median_cents": 2391
+   },
+   "naive": {
+    "label": "middling",
+    "p_strong": 0.4043180174207886,
+    "p_middling": 0.441022406850203,
+    "p_weak": 0.15465957572900838,
+    "score": 0.6248292208458901
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  },
+  {
+   "id": "tech-trends",
+   "n": 19,
+   "name": "Tech Trends Data Toolkit",
+   "url": "https://producthunt.com/p/tech-trends-data-toolkit/tech-trends-data-toolkit",
+   "launch_date": "2026-08-31",
+   "as_of": "2026-08-30T00:00:00Z",
+   "price_cents": 100,
+   "product_type": "dataset",
+   "pitch": "Five scraping APIs on Apify (HN, GitHub trending, PH, arXiv, SEC)",
+   "label": "weak",
+   "outcome_usd": 0,
+   "outcome_note": "0 sales",
+   "outcome_source": "https://indiehackers.com/post/i-launched-on-product-hunt-with-zero-audience-1-upvote-333-heres-everything-i-learned-as-a-complete-beginner-2a05a30acf",
+   "flags": [
+    "price unverified ($1 assumed)"
+   ],
+   "evidence": {
+    "tm": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/tech-trends/0",
+       "title": "Mock page 1 for Data APIs",
+       "query": "scrape Hacker News and GitHub trending API",
+       "acquired_at": "2026-07-22T08:54:45.570Z",
+       "published_at": "2026-07-21T08:54:45.570Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/1",
+       "title": "Mock page 2 for Data APIs",
+       "query": "Apify store actors pricing",
+       "acquired_at": "2026-08-07T11:06:21.942Z",
+       "published_at": "2026-08-06T11:06:21.942Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/2",
+       "title": "Mock page 3 for Data APIs",
+       "query": "Tech Trends Data Toolkit Apify",
+       "acquired_at": "2026-08-23T05:09:44.431Z",
+       "published_at": "2026-08-22T05:09:44.431Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/3",
+       "title": "Mock page 4 for Data APIs",
+       "query": "scrape Hacker News and GitHub trending API",
+       "acquired_at": "2026-07-15T07:50:09.599Z",
+       "published_at": "2026-07-14T07:50:09.599Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/4",
+       "title": "Mock page 5 for Data APIs",
+       "query": "Apify store actors pricing",
+       "acquired_at": "2026-07-18T05:50:55.150Z",
+       "published_at": "2026-07-17T05:50:55.150Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 0,
+     "chars": 404
+    },
+    "leaky": {
+     "source": "mock",
+     "hits": [
+      {
+       "url": "https://example.com/mock/tech-trends/0",
+       "title": "Mock page 1 for Data APIs",
+       "query": "scrape Hacker News and GitHub trending API",
+       "acquired_at": "2026-09-15T19:47:25.489Z",
+       "published_at": "2026-09-14T19:47:25.489Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/1",
+       "title": "Mock page 2 for Data APIs",
+       "query": "Apify store actors pricing",
+       "acquired_at": "2026-09-12T05:42:19.388Z",
+       "published_at": "2026-09-11T05:42:19.388Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/2",
+       "title": "Mock page 3 for Data APIs",
+       "query": "Tech Trends Data Toolkit Apify",
+       "acquired_at": "2026-07-10T23:36:51.167Z",
+       "published_at": "2026-07-09T23:36:51.167Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/3",
+       "title": "Mock page 4 for Data APIs",
+       "query": "scrape Hacker News and GitHub trending API",
+       "acquired_at": "2026-07-20T23:36:13.937Z",
+       "published_at": "2026-07-19T23:36:13.937Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/4",
+       "title": "Mock page 5 for Data APIs",
+       "query": "Apify store actors pricing",
+       "acquired_at": "2026-07-26T04:03:45.737Z",
+       "published_at": "2026-07-25T04:03:45.737Z"
+      },
+      {
+       "url": "https://example.com/mock/tech-trends/5",
+       "title": "Mock page 6 for Data APIs",
+       "query": "Tech Trends Data Toolkit Apify",
+       "acquired_at": "2026-08-20T02:47:57.178Z",
+       "published_at": "2026-08-19T02:47:57.178Z"
+      }
+     ],
+     "own_page": null,
+     "leak_count": 2,
+     "chars": 485
+    }
+   },
+   "world": {
+    "p_buy": 0.21531877699905422,
+    "lo": 0.0027495378525831515,
+    "hi": 0.5945993866567179,
+    "wtp_median_cents": 2356
+   },
+   "prior": {
+    "p_buy": 0.21491480092025933,
+    "lo": 0.002719867746572513,
+    "hi": 0.5939281329178386,
+    "wtp_median_cents": 1668
+   },
+   "leaky": {
+    "p_buy": 0.21495977925150345,
+    "lo": 0.0027231603857200666,
+    "hi": 0.5940029210428484,
+    "wtp_median_cents": 1715
+   },
+   "naive": {
+    "label": "middling",
+    "p_strong": 0.4041952567473237,
+    "p_middling": 0.5819433524404529,
+    "p_weak": 0.013861390812223309,
+    "score": 0.6951669329675502
+   },
+   "recognised": {
+    "known": false,
+    "note": "mock"
+   }
+  }
+ ],
+ "cost": {
+  "tm_search": 0,
+  "tm_fetch_pages": 0,
+  "live_search": 0,
+  "keenable_usd": 0,
+  "llm_calls": 0,
+  "llm_in_tokens": 0,
+  "llm_out_tokens": 0,
+  "cache_hits": 0
+ },
+ "wall_s": 0
+}
