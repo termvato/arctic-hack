@@ -242,7 +242,7 @@ export function Dashboard() {
           </div>
           <FounderInput onToast={toast} onStarted={(id) => { planted.current = id ?? null; setPicked(null); }} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
-            <a href={process.env.NEXT_PUBLIC_STORY_URL || "https://adaptable-office-877201.framer.app"} target="_blank" rel="noreferrer" className="font-medium text-ink-2 transition-colors hover:text-ink">The story ↗</a>
+            <a href={process.env.NEXT_PUBLIC_STORY_URL || "https://adaptable-office-877201.framer.app"} target="_blank" rel="noreferrer" className="hidden font-medium text-ink-2 transition-colors hover:text-ink xl:inline">The story ↗</a>
             <Tour d={flow} onSheet={setSheet} live={{ treeId, autopilot, onPlanted: (id) => { planted.current = id ?? null; setPicked(null); }, onBusy: setPlanting }} />
             <button type="button" onClick={() => setSheet("flow")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">How it works</button>
             <button type="button" onClick={() => setSheet("challenge")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Can you beat it?</button>
