@@ -55,53 +55,15 @@ export function Sold({ n, priceCents, className = "" }: { n: number; priceCents:
   );
 }
 
-const COLORS = ["#30d158", "#2997ff", "#ff9f0a", "#bf5af2", "#ffd60a", "#ff375f"];
-/** One confetti burst each time `fire` turns true (the autopilot found its winner). */
-export function Confetti({ fire }: { fire: boolean }) {
-  const [burst, setBurst] = useState(0);
-  const was = useRef(fire);
-  useEffect(() => {
-    const rising = fire && !was.current;
-    was.current = fire;
-    if (!rising) return;
-    const a = setTimeout(() => setBurst((x) => x + 1), 0), b = setTimeout(() => setBurst(0), 2400);
-    return () => { clearTimeout(a); clearTimeout(b); };
-  }, [fire]);
-  if (!burst) return null;
-  return (
-    <div key={burst} className="pointer-events-none absolute inset-0 z-40 overflow-visible" aria-hidden>
-      {Array.from({ length: 44 }, (_, i) => {
-        const a = (i / 44) * Math.PI * 2 + (i % 3) * 0.21, r = 120 + ((i * 53) % 150);
-        return <span key={i} className="confetti" style={{ background: COLORS[i % COLORS.length], ["--x" as string]: `${Math.cos(a) * r}px`, ["--y" as string]: `${Math.sin(a) * r * 0.75 + 60}px`, ["--r" as string]: `${(i % 2 ? 1 : -1) * (360 + i * 17)}deg`, ["--d" as string]: `${(i % 6) * 35}ms` }} />;
-      })}
-    </div>
-  );
-}
-
 type Ev = { key: string; at: string; tone: "sale" | "pass" | "gen"; text: string };
 
-/** The live strip under the header: this idea's test-mode revenue (rolls up and punches on each sale), a streak badge
- * when several sales land close together, and a ticker of the most recent real events. */
+/** The live strip under the header: this idea's test-mode revenue (rolls up and punches on each sale) and a ticker of
+ * the most recent real events. */
 export function Ticker({ decisions, sales, variants, reports, running }: { decisions: AgentDecision[]; sales: Sale[]; variants: Variant[]; reports: GenerationReport[]; running: boolean }) {
   const byId = useMemo(() => new Map(variants.map((v) => [v.id, v])), [variants]);
   const mine = useMemo(() => sales.filter((s) => byId.has(s.variant_id)), [sales, byId]);
   const revenue = mine.reduce((a, s) => a + s.amount_cents, 0);
   const shown = useCountUp(revenue / 100);
-
-  // Streak: sales that arrived while the screen is watched, within 8 s of each other. Real arrivals only.
-  // Switching to another idea changes the count without any new order: that resets the baseline and is never a streak.
-  const treeKey = variants[0]?.tree_id ?? "";
-  const seen = useRef({ tree: treeKey, n: mine.length });
-  const [streak, setStreak] = useState(0);
-  useEffect(() => {
-    const same = seen.current.tree === treeKey;
-    const add = same ? mine.length - seen.current.n : 0;
-    seen.current = { tree: treeKey, n: mine.length };
-    if (!same) { const z = setTimeout(() => setStreak(0), 0); return () => clearTimeout(z); }
-    if (add <= 0) return;
-    const a = setTimeout(() => setStreak((x) => x + add), 0), b = setTimeout(() => setStreak(0), 8000);
-    return () => { clearTimeout(a); clearTimeout(b); };
-  }, [mine.length, treeKey]);
 
   const events = useMemo(() => {
     const ev: Ev[] = [];
@@ -128,7 +90,6 @@ export function Ticker({ decisions, sales, variants, reports, running }: { decis
         <Punch value={revenue} className="text-xl font-semibold tabular-nums">€{(shown ?? 0).toFixed(2)}</Punch>
         <span className="text-xs text-ink-3">test-mode revenue · {mine.length} orders</span>
       </div>
-      {streak >= 2 && <span key={streak} className="combo shrink-0 rounded-full bg-sale px-3 py-0.5 text-sm font-bold text-[#04210c] shadow-[0_0_18px_var(--sale)]">{streak} test-mode orders in a row</span>}
       <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]">
         {events.length ? (
           <div className="marquee" style={{ ["--marquee-s" as string]: `${Math.max(30, events.length * 7)}s` }}>
@@ -136,7 +97,7 @@ export function Ticker({ decisions, sales, variants, reports, running }: { decis
             {events.map((e) => item(e, "b"))}
           </div>
         ) : (
-          <span className="text-sm text-ink-3">Recent events appear here: every buyer visit, sale and generation.</span>
+          <span className="text-sm text-ink-3">Recent events appear here: every agent-buyer visit, test-mode order and generation.</span>
         )}
       </div>
     </div>

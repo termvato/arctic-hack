@@ -29,8 +29,9 @@ import { BuyerGrid, CLEAR_WINNER, LaunchThis, TwinFan, pickWinner } from "./Deci
 import { RaceChart } from "./RaceChart";
 import { MEASURED } from "./raceData";
 import { Challenge } from "./Challenge";
-import { Confetti, Punch, Sold, Ticker, useBump } from "./Juice";
+import { Punch, Sold, Ticker, useBump } from "./Juice";
 import { Flow, FlowStrip, type FlowData } from "./Flow";
+import { ByModel } from "./ByModel";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -254,7 +255,7 @@ export function Dashboard() {
         {tree && <Ticker decisions={buyers.decisions} sales={state?.sales ?? []} variants={view.variants} reports={view.reports} running={buyers.running || !!auto} />}
         <FlowStrip d={flow} onOpen={() => setSheet("flow")} />
 
-        <main className="relative z-10 grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
+        <main className="relative z-10 grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
           <div className="col-span-12 grid grid-cols-1 gap-x-10 gap-y-6 pb-2 xl:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]">
             <div className="flex min-w-0 flex-col justify-between gap-5">
               {tree && (
@@ -297,13 +298,13 @@ export function Dashboard() {
             </button>
           </div>
 
-          <Tile className={`col-span-12 md:col-span-6 lg:col-span-5 ${clearWin && autoDone === treeId ? "win-pulse" : ""}`} title={winner && !clearWin ? "No clear winner yet" : autoDone === treeId ? "Launch this · autopilot finished" : auto ? "Leading so far" : "Launch this"} i={0}>
-            <Confetti fire={clearWin && autoDone === treeId && !!treeId} />
+          <Tile className={`col-span-12 md:col-span-6 lg:col-span-5 ${clearWin && autoDone === treeId ? "win-pulse" : ""}`} title={`Predicted launch outcome · ${winner && !clearWin ? "no clear winner yet" : autoDone === treeId ? "autopilot finished" : auto ? "leading so far" : "launch this"}`} i={0}>
             <LaunchThis pick={winner} />
           </Tile>
-          <Tile className="col-span-12 md:col-span-6 lg:col-span-7" title="Pilot buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={1}>
+          <Tile className="col-span-12 md:col-span-6 lg:col-span-7" title="Agent buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={1}>
             <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} variants={view.variants} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
           </Tile>
+          <Tile className="col-span-12" title="By model · each model is its own agent buyer" i={2}><ByModel decisions={buyers.decisions} variants={view.variants} /></Tile>
 
           <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
             <div className="relative flex min-h-0 flex-1 flex-col">
@@ -352,7 +353,7 @@ export function Dashboard() {
             <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
             <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
             <div className="truncate text-sm text-ink-3"><Punch value={view.allSales}>{view.allSales}</Punch> test-mode orders · 3 of 4 buyer models served by Verda</div>
-            {real ? <div className="mt-1 truncate text-sm text-ink-3" title="Level from 1.6M real shop sessions (REES46); ranking from our agent buyers">real shoppers: about <span className="font-medium text-ink-2">{real} in 1,000</span> · level from 1.6M real sessions</div>
+            {real ? <div className="mt-1 line-clamp-2 text-sm text-ink-3" title="Level from 1.6M recorded shop sessions (REES46); ranking from our agent buyers">human market: about <span className="font-medium text-ink-2">{real} in 1,000</span> · modelled from recorded shop data, not measured</div>
               : lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
           </Tile>
 
@@ -381,7 +382,7 @@ export function Dashboard() {
               <span><span className="mr-2 inline-block h-3 w-3 rounded-[4px] border border-accent align-middle" />on sale now</span>
               <span><span className="mr-2 inline-block h-3 w-3 rounded-[4px] border border-hairline align-middle" />benched: not proven bad, off the shelf</span>
               <span><span className="mr-2 text-death">✕</span>died: clearly worse than the best</span>
-              <span className="text-sale">n sold = real purchases</span>
+              <span className="text-sale">n sold = test-mode orders from agent buyers</span>
             </div>
             <Lineage variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} />
           </div>

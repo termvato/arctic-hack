@@ -36,7 +36,7 @@ export function FounderInput({ onToast, onStarted, onBusy }: { onToast: (msg: st
 
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-hairline bg-card py-1.5 pl-6 pr-1.5 focus-within:border-ink-3">
-      <input id="idea" aria-label="Your idea" value={text} onChange={(e) => setText(e.target.value)} placeholder="Plant an idea…  (one sentence, or a product URL)" className="min-w-0 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-ink-3" />
+      <input id="idea" aria-label="Your idea" value={text} onChange={(e) => setText(e.target.value)} placeholder="What do you want to launch? (one sentence, or a product URL)" className="min-w-0 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-ink-3" />
       <Button primary busy={busy}>
         {busy ? "Planting…" : "Plant"}
       </Button>

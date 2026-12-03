@@ -39,12 +39,12 @@ export function flowSteps(d: FlowData): Step[] {
   return [
     { key: "idea", n: "1", title: "Idea", value: d.planting ? "reading…" : has ? "planted" : "waiting", line: d.idea ?? "Type one sentence, or paste a product link.", active: d.planting, done: has && !d.planting },
     { key: "mutate", n: "2", title: "Mutate", value: has ? `${d.versions} versions` : "–", line: "The idea is rewritten as different products, audiences and prices.", active: d.planting, done: has && !d.planting && d.versions > 0 },
-    { key: "twin", n: "3", title: "Market twin", value: has ? `${d.twinsAlive} demand curves` : "–", line: "Each curve is one guess at how these buyers react to price. Together they predict sales.", active: d.planting, done: has && !d.planting && d.twinsAlive > 0 },
+    { key: "twin", n: "3", title: "Market twin", value: has ? `${d.twinsAlive} demand curves` : "–", line: "The forward model: each curve is one guess at how buyers react to price.", active: d.planting, done: has && !d.planting && d.twinsAlive > 0 },
     { key: "crowd", n: "3b", title: "Simulated crowd", value: d.simBusy ? "shopping…" : d.sim ? `${d.sim.buys} of ${d.sim.views} views bought` : "not run this generation", line: d.sim ? `${d.sim.personas} simulated shoppers on Verda, ${d.sim.seconds} s. Simulation only, never counted as sales.` : "Simulated shoppers on Verda try the same shelf. Simulation only, never counted as sales.", active: d.simBusy, done: !!d.sim && !d.simBusy },
-    { key: "pilot", n: "4", title: "Pilot", value: has ? `${d.live} on sale` : "–", line: "The versions the twin picks go on sale through CREEM, in test mode.", active: d.planting, done: has && !d.planting && d.live > 0 },
-    { key: "buyers", n: "5", title: "Agent buyers", value: d.buyersRunning ? `${d.inFlight} decided so far` : d.round.visits ? `${d.round.buys} of ${d.round.visits} bought` : "not sent yet", line: "Agent buyers on 4 models, 3 served by Verda, visit and pay at the test checkout.", active: d.buyersRunning, done: d.shopped && !d.buyersRunning },
+    { key: "pilot", n: "4", title: "Pilot", value: has ? `${d.live} on sale` : "–", line: "Hardware-in-the-loop: the picked versions go on real CREEM checkout pages, test mode.", active: d.planting, done: has && !d.planting && d.live > 0 },
+    { key: "buyers", n: "5", title: "Agent buyers", value: d.buyersRunning ? `${d.inFlight} decided so far` : d.round.visits ? `${d.round.buys} of ${d.round.visits} bought` : "not sent yet", line: "Agents on Claude, DeepSeek, Kimi and GLM buy or pass. Agent market: measured.", active: d.buyersRunning, done: d.shopped && !d.buyersRunning },
     { key: "measure", n: "6", title: "Measure", value: r ? `${r.predicted.toFixed(1)} predicted · ${r.actual} sold` : "no generation judged yet", line: r ? `Generation ${r.generation}: the twin's forecast against test-mode orders. The gap is its error.` : "The twin's forecast is compared with test-mode orders. The gap is its error.", active: measuring, done: d.shopped && !d.buyersRunning && !measuring },
-    { key: "correct", n: "7", title: "Correct the twin", value: has ? `${d.twinsDropped} curves dropped` : "–", line: "Curves that predicted wrong are thrown out. The rest are trusted more.", active: d.genBusy, done: false },
+    { key: "correct", n: "7", title: "Correct the twin", value: has ? `${d.twinsDropped} curves dropped` : "–", line: "System identification: curves that predicted the orders wrong are dropped.", active: d.genBusy, done: false },
     { key: "select", n: "8", title: "Select", value: r ? `${r.killed} killed · ${r.bred} bred` : "–", line: r ? `Generation ${r.generation}: losing versions are killed, winners breed the next one.` : "Losing versions are killed. Winners breed the next generation.", active: d.genBusy, done: false },
     { key: "launch", n: "✓", title: "Launch this", value: d.winner ? `${fmtEur(d.winner.price_cents)} · ahead ${Math.round(d.winner.sure * 100)}%` : "no leader yet", line: d.winner ? `${d.winner.title}. Ahead in that share of draws among piloted versions.` : `Autopilot stops when one version is ahead in ${Math.round(d.autoRule.sure * 100)}% of draws, or after ${d.autoRule.maxRounds} rounds.`, active: d.done, done: d.done },
   ];
@@ -105,7 +105,7 @@ export function Flow({ d }: { d: FlowData }) {
   return (
     <div className={`mx-auto max-w-[1280px] ${anyActive ? "" : "flow-idle"}`}>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-        <div className="text-lg text-ink-2">A test rig for a business idea: simulate, pilot through a checkout, correct the simulation, repeat.</div>
+        <div className="text-lg text-ink-2">The market twin is our world model: 200 candidate demand curves corrected by every order.</div>
         <div className="flex items-center gap-2 text-sm">
           <Light state={anyActive ? "run" : has ? "wait" : "off"} />
           <span data-flow-status className={anyActive ? "text-ink" : "text-ink-2"}>{flowStatus(d)}</span>
@@ -173,7 +173,7 @@ export function Flow({ d }: { d: FlowData }) {
           <span className="flex items-center gap-1.5"><Light state="wait" small /> waiting</span>
         </div>
         <div>Steps 1 to 4 happen in one go when an idea is planted, so they light up together.</div>
-        <div>Agent buyers are AI models, not people. Their orders are CREEM test-mode orders.</div>
+        <div>Agent buyers are AI models, not people. Their orders are CREEM test-mode orders. The human market is modelled from recorded shop data.</div>
         <div>The simulated crowd is a second opinion shown beside the twin. Its buys never count as sales.</div>
       </div>
     </div>
