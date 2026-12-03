@@ -1,5 +1,43 @@
 # No founder should launch on gut.
 
+## Main pitch: Keenable and CREEM version (Vato, about 100 s plus the live demo)
+
+"No founder should launch on gut. But today you guess, or you build it and burn weeks of traffic on A/B tests.
+
+Primordial is a world model for e-commerce. It stands on two things. Keenable is its eyes. CREEM is its hands.
+
+**Predict.** You type an idea. Keenable reads the live market for it: competing offers, their prices, what real people are saying, every item with its link. From that, Primordial builds its model of your buyers: 200 candidate demand curves, and a panel of synthetic humans calibrated on 1.6 million recorded shop sessions. It predicts how each version would sell, before you build anything.
+
+**Improve.** It searches the whole launch: who it is for, the format, the wording, the price. 24 versions a generation. Today we have proven it on price, the most direct lever on revenue. The same architecture handles the rest; that only takes more compute.
+
+**Correct.** This is where CREEM makes it more than a simulation. Every promising version becomes a CREEM product with a real checkout, created through the API in seconds. Buyers go through that checkout, CREEM's webhooks report every order, and every order corrects the model, live. And when a version wins, it is already a CREEM product, ready to go on sale.
+
+**Proof.** Keenable's Time Machine lets us test this honestly: we replayed 19 real launches using only pages dated before each launch, and the model ranked what sold far better than price alone. On 1.6 million recorded shop sessions, our testing rule earned 1,222 dollars where a tuned A/B test earned 1,026, from the same 2,000 visits.
+
+We ran it on ourselves. We had robot-arm data and were going to charge 9 euros. Buyers going through CREEM checkout paid about as often at 79. It is on sale on CREEM today.
+
+Give me something to sell."
+
+[live demo, then] "No founder should launch on gut. Keenable to see the market, CREEM to test it for real. Predict, improve, correct."
+
+### Where each sponsor is in the product (say any of these if asked)
+
+| Sponsor | What it does in Primordial | Where in the code |
+|---|---|---|
+| **Keenable** | Live web research for every idea: who the buyers are, competing offers and prices | `src/needs/keenable.ts`, `src/world` |
+| **Keenable** | Evidence for the "Harsh truth" verdict: real posts and reviews with links, sentiment counted on them | `src/evidence` |
+| **Keenable Time Machine** | Blind backtest: 19 real launches replayed with only pages dated before each launch (0 pages leaked) | `src/backtest/keenable-tm.ts` |
+| **CREEM** | Every piloted version is created as a CREEM product with its own checkout | `src/creem`, `src/variants` |
+| **CREEM** | Agent buyers pay through the hosted checkout in test mode; webhooks confirm each order and feed the model | `src/buyers/checkout.ts`, `/api/creem/webhook` |
+| **CREEM** | Our own winner is live on the CREEM store at EUR 49; agent marketplace access granted, listing pending on CREEM's side | docs/DECISIONS.md |
+| **Verda** | Three of the four buyer models (DeepSeek, Kimi, GLM) and the simulated crowd | `src/llm` |
+
+If asked about the numbers behind "far better than price alone": rank correlation 0.53 against 0.11 for price alone on the 19 launches (0.43 when scored leave-one-out; a plain LLM gets 0.49, a tie). If asked who the buyers at EUR 79 were: AI shopping agents in CREEM test mode; no human has paid yet.
+
+---
+
+## Simple version (same claims, shorter)
+
 Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word; this is the copy source for every other doc.
 
 **0:00 to 0:09** "No founder should launch on gut. But today you guess, or you build it and burn weeks of traffic on A/B tests."
