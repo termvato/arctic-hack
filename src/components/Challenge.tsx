@@ -1,12 +1,17 @@
 "use client";
-// "Beat Primordial": the judge picks which real products to launch; then 2,000 visits are simulated
-// for the judge's picks and for Primordial, at each product's REAL conversion rate (REES46 store data).
-// Primordial never sees the names or the rates: it only sees the sales as they come in. The judge can win.
-import { useEffect, useMemo, useState } from "react";
-import { CHALLENGE } from "./challengeData";
+// "Can you beat it?": one product, the five prices the store charged it at (REES46, sameItem.ts).
+// The judge picks one price and keeps it. Primordial's rule (Thompson sampling on revenue per visit) starts
+// knowing nothing and learns from simulated sales. Visits are drawn at the recorded buy rate (k/n) of each price.
+import { useEffect, useState } from "react";
+import { SAME_ITEM } from "./sameItem";
 
-const ROUNDS = 20, VISITS = 100, RUNS = 200, PICKS = 3;
-const M0 = 0.0286, K0 = 80; // the same prior as the tested launch rule (scripts/policy-test-rees46.py)
+export type Level = { price: number; n: number; k: number };
+export type Race = { you: number[]; prim: number[]; best: number[]; bestIdx: number; primVisits: number[] };
+
+const ITEMS = SAME_ITEM.items.filter((it) => it.id !== "1307310");
+const DEFAULT_ID = "1005157";
+export const VISITS = 2000;
+const STEP = 20;
 
 function rng(seed: number) { let s = seed >>> 0 || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
 function gamma(a: number, r: () => number): number {
@@ -21,123 +26,136 @@ function gamma(a: number, r: () => number): number {
 }
 const beta = (a: number, b: number, r: () => number) => { const x = gamma(a, r); return x / (x + gamma(b, r)); };
 
-type Sim = { you: number[]; prim: number[]; best: number[]; primPick: number };
-function simulate(picks: number[]): Sim {
-  const P = CHALLENGE.products, m = P.length;
-  const rate = P.map((p) => p.k / p.n), price = P.map((p) => p.price);
-  const you = new Array(ROUNDS).fill(0), prim = new Array(ROUNDS).fill(0);
-  const finals = new Array(m).fill(0);
-  for (let run = 0; run < RUNS; run++) {
-    const r = rng(1000 + run);
-    // The judge: visits split evenly over their picks, never changed.
-    let rev = 0;
-    for (let t = 0; t < ROUNDS; t++) {
-      for (let j = 0; j < VISITS; j++) { const i = picks[j % picks.length]; if (r() < rate[i]) rev += price[i]; }
-      you[t] += rev / RUNS;
-    }
-    // Primordial: each round, Thompson draws decide what is live (fewest covering 90% of P(best), 2 to 5).
-    const n = new Array(m).fill(0), k = new Array(m).fill(0);
-    rev = 0;
-    for (let t = 0; t < ROUNDS; t++) {
-      const wins = new Array(m).fill(0);
-      for (let d = 0; d < 150; d++) {
-        let b = 0, bR = -1;
-        for (let i = 0; i < m; i++) { const R = price[i] * beta(M0 * K0 + k[i], (1 - M0) * K0 + n[i] - k[i], r); if (R > bR) { bR = R; b = i; } }
-        wins[b]++;
-      }
-      const order = wins.map((_, i) => i).sort((a, b) => wins[b] - wins[a]);
-      let acc = 0, c = 0;
-      while (acc < 0.9 * 150 && c < m) acc += wins[order[c++]];
-      const live = order.slice(0, Math.max(2, Math.min(5, c)));
-      for (let j = 0; j < VISITS; j++) { const i = live[j % live.length]; n[i]++; if (r() < rate[i]) { k[i]++; rev += price[i]; } }
-      prim[t] += rev / RUNS;
-      if (t === ROUNDS - 1) finals[order[0]]++;
-    }
+export const perVisit = (l: Level) => (l.price * l.k) / l.n;
+
+/** One seeded race over `visits` simulated visits. Cumulative revenue is sampled every STEP visits.
+ *  Each visit draws one number u; at price i it buys when u < k_i / n_i (the same draws for all three lines). */
+export function race(levels: readonly Level[], pick: number, seed: number, visits = VISITS): Race {
+  const m = levels.length, rate = levels.map((l) => l.k / l.n), price = levels.map((l) => l.price);
+  const rpv = levels.map(perVisit), bestIdx = rpv.indexOf(Math.max(...rpv));
+  const draw = rng(seed), ts = rng(seed ^ 0x9e3779b9);
+  const n = new Array(m).fill(0), k = new Array(m).fill(0);
+  const out: Race = { you: [], prim: [], best: [], bestIdx, primVisits: n };
+  let you = 0, prim = 0, best = 0;
+  for (let t = 1; t <= visits; t++) {
+    const u = draw();
+    if (u < rate[pick]) you += price[pick];
+    if (u < rate[bestIdx]) best += price[bestIdx];
+    let a = 0, top = -1;
+    for (let i = 0; i < m; i++) { const s = price[i] * beta(1 + k[i], 1 + n[i] - k[i], ts); if (s > top) { top = s; a = i; } }
+    n[a]++;
+    if (u < rate[a]) { k[a]++; prim += price[a]; }
+    if (t % STEP === 0 || t === visits) { out.you.push(you); out.prim.push(prim); out.best.push(best); }
   }
-  const top = Math.max(...rate.map((x, i) => x * price[i]));
-  return { you, prim, best: Array.from({ length: ROUNDS }, (_, t) => top * VISITS * (t + 1)), primPick: finals.indexOf(Math.max(...finals)) };
+  return out;
 }
 
+const usd = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
+const title = (s: string) => (s.length <= 2 ? s.toUpperCase() : s.charAt(0).toUpperCase() + s.slice(1));
+
 export function Challenge() {
-  const [picks, setPicks] = useState<number[]>([]);
-  const [sim, setSim] = useState<Sim | null>(null);
+  const [itemId, setItemId] = useState(DEFAULT_ID);
+  const [pick, setPick] = useState<number | null>(null);
+  const [tries, setTries] = useState(0);
+  const [res, setRes] = useState<Race | null>(null);
   const [t, setT] = useState(0);
+  const item = ITEMS.find((it) => it.id === itemId) ?? ITEMS[0];
+  const levels = item.levels;
+
   useEffect(() => {
-    if (!sim) return;
+    if (!res) return;
     let raf = 0; const start = performance.now();
-    const tick = (now: number) => { const p = Math.max(0, Math.min(1, (now - start) / 6000)); setT(p); if (p < 1) raf = requestAnimationFrame(tick); };
+    const tick = (now: number) => { const p = Math.max(0, Math.min(1, (now - start) / 7000)); setT(p); if (p < 1) raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [sim]);
-  const done = sim !== null && t >= 1;
-  const toggle = (i: number) => { if (sim) return; setPicks((p) => (p.includes(i) ? p.filter((x) => x !== i) : p.length < PICKS ? [...p, i] : p)); };
-  const bestIdx = useMemo(() => CHALLENGE.products.reduce((b, p, i, a) => ((p.k / p.n) * p.price > (a[b].k / a[b].n) * a[b].price ? i : b), 0), []);
+  }, [res]);
 
-  const W = 1000, H = 300, L = 8, R = 270, T = 14, B = 30;
-  const at = (arr: number[], f: number) => { const pos = f * ROUNDS, i = Math.min(ROUNDS, Math.floor(pos)); const a = i === 0 ? 0 : arr[i - 1], b = arr[Math.min(ROUNDS - 1, i)]; return a + (b - a) * (pos - i); };
-  const max = sim ? Math.max(sim.best[ROUNDS - 1], 1) : 1;
-  const x = (i: number) => L + (i / ROUNDS) * (W - L - R), y = (v: number) => H - B - (v / max) * (H - T - B);
-  const lines = sim ? [
-    { key: "best", label: "Perfect hindsight", arr: sim.best, color: "var(--ink-3)", w: 1.5, dash: "5 6" },
-    { key: "you", label: "Your picks", arr: sim.you, color: "#ff9f0a", w: 2.5, dash: undefined },
-    { key: "prim", label: "Primordial", arr: sim.prim, color: "var(--accent)", w: 3.5, dash: undefined },
+  const reset = () => { setPick(null); setRes(null); setT(0); };
+  const choose = (i: number) => { if (res) return; setPick(i); setT(0); setRes(race(levels, i, 1 + tries)); setTries(tries + 1); };
+  const done = res !== null && t >= 1;
+
+  const W = 1000, H = 300, L = 8, R = 300, T = 14, B = 30, P = res ? res.you.length : 1;
+  const at = (arr: number[], f: number) => { const pos = f * P, i = Math.min(P, Math.floor(pos)); const a = i === 0 ? 0 : arr[i - 1], b = arr[Math.min(P - 1, i)]; return a + (b - a) * (pos - i); };
+  const max = res ? Math.max(1, ...res.best, ...res.prim, ...res.you) : 1;
+  const x = (i: number) => L + (i / P) * (W - L - R), y = (v: number) => H - B - (v / max) * (H - T - B);
+  const lines = res && pick !== null ? [
+    { key: "best", label: `Best price in hindsight ($${levels[res.bestIdx].price.toFixed(2)})`, arr: res.best, color: "var(--ink-3)", w: 1.5, dash: "5 6" },
+    { key: "you", label: `Your price ($${levels[pick].price.toFixed(2)})`, arr: res.you, color: "#ff9f0a", w: 2.5, dash: undefined },
+    { key: "prim", label: "Primordial", arr: res.prim, color: "var(--accent)", w: 3.5, dash: undefined },
   ] : [];
   const ends = lines.map((l) => ({ l, v: at(l.arr, t), yy: y(at(l.arr, t)) })).sort((a, b) => a.yy - b.yy);
-  for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 30) ends[i].yy = ends[i - 1].yy + 30;
-  const youEnd = sim ? sim.you[ROUNDS - 1] : 0, primEnd = sim ? sim.prim[ROUNDS - 1] : 0;
+  for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 28) ends[i].yy = ends[i - 1].yy + 28;
+  const youEnd = res ? res.you[P - 1] : 0, primEnd = res ? res.prim[P - 1] : 0, bestEnd = res ? res.best[P - 1] : 0;
+  const primMost = res ? res.primVisits.indexOf(Math.max(...res.primVisits)) : 0;
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mb-1 text-2xl font-semibold tracking-tight">Can you beat it? Pick the {PICKS} {CHALLENGE.category} you would launch.</div>
-      <div className="mb-5 text-ink-2">These are {CHALLENGE.products.length} real products from a real online store ({CHALLENGE.source}). We then simulate the same 2,000 visits for your picks and for Primordial&apos;s launch rule, each visit buying at that product&apos;s real conversion rate. Primordial never sees the names or the rates, only the sales as they arrive.</div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {CHALLENGE.products.map((p, i) => {
-          const on = picks.includes(i);
+      <div className="mb-4 flex flex-wrap gap-2">
+        {ITEMS.map((it) => (
+          <button key={it.id} type="button" onClick={() => { setItemId(it.id); reset(); }} className={`rounded-full border px-4 py-1.5 text-sm ${it.id === item.id ? "border-ink bg-ink text-ground" : "border-hairline text-ink-2 hover:border-[#3a3a40]"}`}>
+            {title(it.brand)} {it.kind}
+          </button>
+        ))}
+      </div>
+      <div className="mb-1 text-3xl font-semibold tracking-tight">{title(item.brand)} {item.kind}</div>
+      <div className="mb-5 text-lg text-ink-2">The store sold it at these five prices. Which one earns the most per visitor? Tap it.</div>
+      <div className="grid grid-cols-5 gap-3">
+        {levels.map((l, i) => {
+          const mine = pick === i, best = done && i === res!.bestIdx;
           return (
-            <button key={p.id} type="button" onClick={() => toggle(i)} className={`rounded-2xl border p-4 text-left transition-colors ${on ? "border-[#ff9f0a] bg-[#ff9f0a14]" : "border-hairline hover:border-[#3a3a40]"} ${done && i === sim!.primPick ? "ring-2 ring-accent" : ""}`}>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-semibold capitalize">{p.brand || "no brand"}</span>
-                <span className="text-lg font-semibold tabular-nums">${p.price.toFixed(0)}</span>
-              </div>
-              <div className="truncate text-sm text-ink-3">{p.kind}</div>
-              <div className="mt-2 h-5 text-sm">
-                {done ? <span className={i === bestIdx ? "font-semibold text-sale" : "text-ink-2"}>{((100 * p.k) / p.n).toFixed(1)}% bought · ${((p.k / p.n) * p.price).toFixed(2)} a visit{i === bestIdx ? " · best" : ""}</span> : on ? <span className="text-[#ff9f0a]">your pick</span> : null}
-              </div>
+            <button key={l.price} type="button" disabled={res !== null} onClick={() => choose(i)}
+              className={`rounded-2xl border py-6 text-center text-2xl font-semibold tabular-nums transition-colors md:text-3xl ${mine ? "border-[#ff9f0a] bg-[#ff9f0a14] text-[#ff9f0a]" : best ? "border-sale text-sale" : "border-hairline"} ${res === null ? "hover:border-ink-2" : mine || best ? "" : "opacity-50"}`}>
+              ${l.price.toFixed(2)}
+              <div className="mt-1 h-5 text-sm font-normal">{mine ? "your price" : best ? "best" : ""}</div>
             </button>
           );
         })}
       </div>
-      <div className="mt-5 flex items-center gap-4">
-        <button type="button" disabled={picks.length !== PICKS || sim !== null} onClick={() => setSim(simulate(picks))} className="rounded-full bg-ink px-6 py-2.5 font-semibold text-ground disabled:opacity-30">
-          {picks.length === PICKS ? "Run 2,000 visits" : `Pick ${PICKS - picks.length} more`}
-        </button>
-        {sim && <button type="button" onClick={() => { setSim(null); setPicks([]); setT(0); }} className="rounded-full border border-hairline px-5 py-2.5 text-ink-2">Try again</button>}
-        {done && (
-          <span className="text-lg">
-            {primEnd >= youEnd
-              ? <>Primordial earned <span className="font-semibold text-accent">{(primEnd / Math.max(1, youEnd)).toFixed(1)}×</span> your picks (${Math.round(primEnd)} against ${Math.round(youEnd)}).</>
-              : <>You won: <span className="font-semibold text-[#ff9f0a]">${Math.round(youEnd)}</span> against ${Math.round(primEnd)}. Good instinct. Primordial got {Math.round((100 * primEnd) / youEnd)}% of that without knowing a single product name.</>}
-          </span>
-        )}
-      </div>
-      {sim && (
+      {res && (
         <div className="mt-5 rounded-2xl border border-hairline p-5">
+          <div className="mb-2 flex flex-wrap items-center gap-4">
+            <div className="text-lg">
+              {done
+                ? <>{primEnd > youEnd ? "Primordial earned more than your price this run" : primEnd < youEnd ? "Your price beat Primordial this run" : "A tie this run"}: you {usd(youEnd)}, Primordial {usd(primEnd)}, best price in hindsight {usd(bestEnd)}.</>
+                : <>{Math.round(t * VISITS).toLocaleString("en-US")} of {VISITS.toLocaleString("en-US")} simulated visits</>}
+            </div>
+            {done && <button type="button" onClick={reset} className="rounded-full border border-hairline px-5 py-2 text-ink-2">Try again</button>}
+          </div>
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: H }}>
             <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="var(--hairline)" />
-            {[500, 1000, 1500, 2000].map((v) => <text key={v} x={x(v / VISITS)} y={H - 8} fill="var(--ink-3)" fontSize="13" textAnchor="middle">{v.toLocaleString()} visits</text>)}
+            {[500, 1000, 1500, 2000].map((v) => <text key={v} x={x((v / VISITS) * P)} y={H - 8} fill="var(--ink-3)" fontSize="13" textAnchor="middle">{v.toLocaleString("en-US")} visits</text>)}
             {lines.map((l) => {
-              const upto = t * ROUNDS;
+              const upto = t * P;
               const pts = [[x(0), y(0)], ...l.arr.map((v, i) => [x(i + 1), y(v)]).filter((_, i) => i + 1 <= upto), [x(upto), y(at(l.arr, t))]];
               return <polyline key={l.key} points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={l.color} strokeWidth={l.w} strokeDasharray={l.dash} strokeLinecap="round" strokeLinejoin="round" />;
             })}
             {ends.map(({ l, v, yy }) => (
               <g key={l.key}>
-                <circle cx={x(t * ROUNDS)} cy={y(v)} r={l.key === "prim" ? 6 : 4} fill={l.color} className={l.key === "prim" ? "glow" : ""} />
-                <text x={x(t * ROUNDS) + 14} y={yy + 5} fill={l.color} fontSize={l.key === "prim" ? 17 : 14} fontWeight={l.key === "prim" ? 700 : 400}>${Math.round(v)} {l.label}</text>
+                <circle cx={x(t * P)} cy={y(v)} r={l.key === "prim" ? 6 : 4} fill={l.color} className={l.key === "prim" ? "glow" : ""} />
+                <text x={x(t * P) + 14} y={yy + 5} fill={l.color} fontSize={l.key === "prim" ? 17 : 14} fontWeight={l.key === "prim" ? 700 : 400}>{usd(v)} {l.label}</text>
               </g>
             ))}
           </svg>
-          <div className="mt-1 text-sm text-ink-3">Average of {RUNS} simulations of 2,000 visits at real conversion rates. {done ? "The card with the blue ring is the product Primordial ended on." : ""}</div>
+          <div className="mt-1 text-xs text-ink-3">Recorded prices and purchase rates from one store (REES46, 2019). Prices ran on different days; visits here are simulated at those recorded rates.</div>
+          {done && (
+            <table className="mt-4 w-full text-sm tabular-nums">
+              <thead className="text-left text-ink-3">
+                <tr><th className="py-1 font-normal">Price</th><th className="font-normal">Recorded views</th><th className="font-normal">Bought</th><th className="font-normal">Buy rate</th><th className="font-normal">Revenue per visitor</th><th className="font-normal">Primordial&apos;s visits this run</th></tr>
+              </thead>
+              <tbody>
+                {levels.map((l, i) => (
+                  <tr key={l.price} className={`border-t border-hairline ${i === res.bestIdx ? "text-sale" : i === pick ? "text-[#ff9f0a]" : ""}`}>
+                    <td className="py-1.5">${l.price.toFixed(2)}{i === pick ? " · your price" : ""}{i === res.bestIdx ? " · best" : ""}</td>
+                    <td>{l.n.toLocaleString("en-US")}</td>
+                    <td>{l.k}</td>
+                    <td>{((100 * l.k) / l.n).toFixed(1)}%</td>
+                    <td>${perVisit(l).toFixed(2)}</td>
+                    <td>{res.primVisits[i].toLocaleString("en-US")}{i === primMost ? " · most" : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
     </div>
