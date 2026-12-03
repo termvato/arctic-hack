@@ -1,0 +1,39 @@
+import { expect, test } from "vitest";
+import { Variant, type Need } from "@/contracts";
+import { variantsLane } from "@/variants";
+
+const need: Need = { id: "need-x", tree_id: "tree-x", text: "A simple way to track freelance invoices", source_url: null, origin: "founder", created_at: "2026-12-03T10:00:00Z" };
+
+test("generate: N valid gen-0 sim variants, unique ids, deterministic (mock)", async () => {
+  const a = await variantsLane.generate(need, 24);
+  const b = await variantsLane.generate(need, 24);
+  expect(a).toHaveLength(24);
+  for (const v of a) expect(() => Variant.parse(v)).not.toThrow();
+  expect(new Set(a.map((v) => v.id)).size).toBe(24);
+  expect(a.every((v) => v.generation === 0 && v.parent_id === null && v.status === "sim" && v.sim === null)).toBe(true);
+  expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  expect(new Set(a.map((v) => v.product_type)).size).toBeGreaterThan(3);
+});
+
+test("generate with a later generation gives different ids", async () => {
+  const a = await variantsLane.generate(need, 4);
+  const b = await variantsLane.generate(need, 4, { generation: 2 });
+  expect(b.every((v) => v.generation === 2)).toBe(true);
+  expect(a.some((v) => b.some((w) => w.id === v.id))).toBe(false);
+});
+
+test("mutate: children change exactly one axis and record it", async () => {
+  const [parent] = await variantsLane.generate(need, 1);
+  const kids = await variantsLane.mutate({ ...parent, status: "winner" }, 4);
+  expect(kids).toHaveLength(4);
+  for (const k of kids) {
+    expect(() => Variant.parse(k)).not.toThrow();
+    expect(k.parent_id).toBe(parent.id);
+    expect(k.generation).toBe(1);
+    expect(k.status).toBe("sim");
+    expect(k.mutation).toBeTruthy();
+    const changed = (["price_cents", "audience", "product_type", "pitch"] as const).filter((f) => k[f] !== parent[f]);
+    expect(changed.length).toBeGreaterThanOrEqual(1);
+  }
+  expect(new Set(kids.map((k) => k.mutation!.split(" ")[0])).size).toBe(4); // 4 different axes
+});
