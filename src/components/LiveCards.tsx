@@ -70,7 +70,7 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
             )}
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-0.5">
               <div className="flex items-center gap-2 text-[15px] font-medium leading-snug" title={v.title}>
-                <span className="h-2 w-2 shrink-0 rounded-full bg-accent" />
+                <span className="ping h-2 w-2 shrink-0 rounded-full bg-accent" />
                 <span className="truncate">{v.title}</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">

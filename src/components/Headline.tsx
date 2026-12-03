@@ -30,7 +30,7 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
         {last ? (
           <div className="flex items-end gap-6 leading-none">
             <Num value={p} digits={1} label="predicted" tone="text-ink-2" />
-            <span className="pb-9 text-6xl font-light text-ink-3">→</span>
+            <span className="arrow-nudge pb-9 text-6xl font-light text-ink-3">→</span>
             <Num value={g} digits={0} label={`actual sales · ${views} agent-buyer visits`} tone={close ? "text-sale" : "text-ink"} />
           </div>
         ) : (
@@ -40,7 +40,8 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
       {pts.length > 1 && (
         <div className="mb-9 flex flex-col gap-2">
           <svg width={W} height={H} className="overflow-visible">
-            <path d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ")} fill="none" stroke="var(--ink-3)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            <path key={pts.length} pathLength={1} className="draw" d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ")} fill="none" stroke="var(--ink-3)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r={4.5} fill="none" stroke="var(--ink)" strokeWidth={1.5} className="svg-ping" />
             {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 4.5 : 2.5} fill={i === pts.length - 1 ? "var(--ink)" : "var(--ink-3)"} />)}
           </svg>
           <div className="text-sm text-ink-3">
@@ -55,7 +56,7 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
 function Num({ value, digits, label, tone }: { value: number | null; digits: number; label: string; tone: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className={`text-[112px] font-semibold tabular-nums tracking-[-0.05em] ${tone}`}>{value == null ? "–" : value.toFixed(digits)}</span>
+      <span className={`digits text-[112px] font-semibold tabular-nums tracking-[-0.05em] ${tone}`}>{value == null ? "–" : value.toFixed(digits)}</span>
       <span className="text-sm text-ink-3">{label}</span>
     </div>
   );

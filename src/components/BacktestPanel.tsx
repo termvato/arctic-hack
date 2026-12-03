@@ -14,7 +14,7 @@ function Est({ ci, min, max, strong }: { ci: Ci | undefined; min: number; max: n
         <span className="absolute inset-x-0 top-1/2 h-px bg-[var(--hairline)]" />
         <span className="absolute top-0 h-3 w-px bg-hairline" style={{ left: x(0) }} />
         {lo != null && hi != null && <span className="absolute top-1/2 h-[2px] -translate-y-1/2 rounded bg-ink-3" style={{ left: x(lo), width: `calc(${x(hi)} - ${x(lo)})` }} />}
-        <span className={`pop absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${strong ? "bg-accent" : "bg-ink"}`} style={{ left: x(est) }} />
+        <span className={`pop absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${strong ? "ping bg-accent" : "bg-ink"}`} style={{ left: x(est) }} />
       </span>
       <span className={`w-12 text-right tabular-nums ${strong ? "font-semibold" : ""}`}>{est.toFixed(2)}</span>
     </span>

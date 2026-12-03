@@ -28,6 +28,7 @@ import { BuyerGrid, LaunchThis, MarketGrid, pickWinner } from "./Decision";
 import { RaceChart } from "./RaceChart";
 import { MEASURED } from "./raceData";
 import { Challenge } from "./Challenge";
+import { Confetti, Punch, Sold, Ticker, useBump } from "./Juice";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -198,10 +199,11 @@ export function Dashboard() {
 
   return (
     <MotionConfig reducedMotion="user" transition={SPRING}>
-      <div className="flex min-h-screen flex-col bg-ground text-ink">
+      <div className="relative flex min-h-screen flex-col bg-ground text-ink">
+        <div className="aurora" aria-hidden />
         <header className="chrome sticky top-0 z-40 flex items-center gap-8 px-10 py-4">
           <div className="flex shrink-0 items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_14px_var(--accent)]" />
+            <span className="ping h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_14px_var(--accent)]" />
             <span className="text-xl font-semibold tracking-tight">Primordial</span>
           </div>
           <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
@@ -211,14 +213,16 @@ export function Dashboard() {
             {error && <span className="text-death">offline</span>}
             {state && (
               <span className="flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 uppercase tracking-wider">
-                <span className={`h-1.5 w-1.5 rounded-full ${state.mode === "live" ? "bg-sale" : "bg-ink-3"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${state.mode === "live" ? "breathe bg-sale" : "bg-ink-3"}`} />
                 {state.mode}
               </span>
             )}
           </div>
         </header>
 
-        <main className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
+        {tree && <Ticker decisions={buyers.decisions} sales={state?.sales ?? []} variants={view.variants} reports={view.reports} running={buyers.running || !!auto} />}
+
+        <main className="relative z-10 grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
           <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 pb-2">
             <button type="button" onClick={() => setSheet("model")} className="text-left" title="Open the error curve and the market twins">
               <Headline reports={heroErr.reports} from={heroErr.from} />
@@ -226,7 +230,7 @@ export function Dashboard() {
             {tree && (
               <div className="flex max-w-[560px] flex-col items-end gap-3 pb-4">
                 <div className="text-right">
-                  <div className="text-sm text-ink-2">Idea · generation {tree.generation} · {view.totalSales} sold</div>
+                  <div className="text-sm text-ink-2">Idea · generation <Punch value={tree.generation}>{tree.generation}</Punch> · <Punch value={view.totalSales}>{view.totalSales}</Punch> sold</div>
                   <div className="line-clamp-2 text-2xl font-semibold tracking-tight">{need?.text ?? tree.title}</div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -249,7 +253,8 @@ export function Dashboard() {
             )}
           </div>
 
-          <Tile className={`col-span-12 md:col-span-4 ${autoDone === treeId ? "ring-2 ring-sale" : ""}`} title={autoDone === treeId ? "Launch this · autopilot finished" : auto ? "Leading so far" : "Launch this"} i={0}>
+          <Tile className={`col-span-12 md:col-span-4 ${autoDone === treeId ? "win-pulse" : ""}`} title={autoDone === treeId ? "Launch this · autopilot finished" : auto ? "Leading so far" : "Launch this"} i={0}>
+            <Confetti fire={autoDone === treeId && !!treeId} />
             <LaunchThis pick={winner} />
           </Tile>
           <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
@@ -281,15 +286,16 @@ export function Dashboard() {
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               {live.length ? (
                 live.map((v) => (
-                  <div key={v.id} className="flex items-center gap-3 border-b border-hairline py-2 last:border-b-0">
+                  <SaleRow key={v.id} sales={view.salesBy.get(v.id) ?? 0}>
+                    <span className="ping h-2 w-2 shrink-0 rounded-full bg-accent" />
                     <span className="min-w-0 flex-1" title={`${v.title}\n${v.pitch}`}>
                       <span className="block truncate text-[15px]">{v.title}</span>
                       {/* What sets it apart from its siblings: titles can repeat across one idea's variants. */}
                       <span className="block truncate text-sm text-ink-3">{v.product_type} · for {v.audience}{v.mutation ? ` · ${v.mutation}` : ""}</span>
                     </span>
                     <span className="text-lg font-semibold tabular-nums">{fmtEur(v.price_cents)}</span>
-                    <span className={`w-14 text-right text-sm tabular-nums ${view.salesBy.get(v.id) ? "font-medium text-sale" : "text-ink-3"}`}>{view.salesBy.get(v.id) ?? 0} sold</span>
-                  </div>
+                    <Sold n={view.salesBy.get(v.id) ?? 0} priceCents={v.price_cents} className={`w-14 text-right text-sm tabular-nums ${view.salesBy.get(v.id) ? "font-medium text-sale" : "text-ink-3"}`} />
+                  </SaleRow>
                 ))
               ) : (
                 <div className="grid flex-1 place-items-center text-ink-3">Nothing on sale yet.</div>
@@ -304,7 +310,7 @@ export function Dashboard() {
           <Tile className="col-span-12 md:col-span-6 lg:col-span-3" title="Agent buyers" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={3}>
             <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
             <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
-            <div className="truncate text-sm text-ink-3">{view.allSales} test-mode orders · 3 of 4 buyer models served by Verda</div>
+            <div className="truncate text-sm text-ink-3"><Punch value={view.allSales}>{view.allSales}</Punch> test-mode orders · 3 of 4 buyer models served by Verda</div>
             {real ? <div className="mt-1 truncate text-sm text-ink-3" title="Level from 1.6M real shop sessions (REES46); ranking from our agent buyers">real shoppers: about <span className="font-medium text-ink-2">{real} in 1,000</span> · level from 1.6M real sessions</div>
               : lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
           </Tile>
@@ -432,5 +438,17 @@ export function Dashboard() {
 
 function BigNum({ value, fmt }: { value: number | null; fmt: (n: number) => string }) {
   const shown = useCountUp(value);
-  return <div className="mb-1 text-6xl font-semibold tabular-nums tracking-[-0.04em]">{shown == null ? <span className="text-ink-3">–</span> : fmt(shown)}</div>;
+  const on = useBump(value == null ? null : fmt(value));
+  return <div className="mb-1 text-6xl font-semibold tabular-nums tracking-[-0.04em]">{shown == null ? <span className="text-ink-3">–</span> : <span key={on} className={on ? "punch" : "digits inline-block"}>{fmt(shown)}</span>}</div>;
+}
+
+/** One product on sale: the row flashes green when a sale lands on it. */
+function SaleRow({ sales, children }: { sales: number; children: React.ReactNode }) {
+  const on = useBump(sales, 1400);
+  return (
+    <div className="relative -mx-2 flex items-center gap-3 border-b border-hairline px-2 py-2 last:border-b-0">
+      {on > 0 && <span key={on} className="row-flash pointer-events-none absolute inset-0 rounded-lg" />}
+      {children}
+    </div>
+  );
 }

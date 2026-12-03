@@ -27,7 +27,7 @@ export function TwinStrip({ twins, generation }: { twins: Twin[]; generation: nu
         </span>
       </div>
       <div className="flex max-h-[150px] flex-wrap content-start gap-[3px] overflow-hidden" onMouseLeave={() => setHover(null)}>
-        {sorted.map((t) => {
+        {sorted.map((t, i) => {
           const fresh = !t.alive && generation !== undefined && generation !== mountGen && t.died_generation === generation;
           return (
             <div
@@ -36,8 +36,9 @@ export function TwinStrip({ twins, generation }: { twins: Twin[]; generation: nu
               onMouseEnter={() => setHover(t)}
               onFocus={() => setHover(t)}
               onBlur={() => setHover(null)}
+              style={t.alive && i % 4 === 0 ? { animationDelay: `${(i * 613) % 5500}ms` } : undefined}
               title={t.alive ? `${t.id}: alive` : `${t.id}: died in generation ${t.died_generation ?? "?"}`}
-              className={`h-2 w-2 rounded-full outline-none focus:ring-2 focus:ring-ink ${t.alive ? "border border-[var(--ink-3)] bg-card" : fresh ? "twin-die bg-[var(--hairline)]" : "bg-[var(--hairline)]"}`}
+              className={`h-2 w-2 rounded-full outline-none focus:ring-2 focus:ring-ink ${t.alive ? `border border-[var(--ink-3)] bg-card ${i % 4 === 0 ? "twinkle" : ""}` : fresh ? "twin-die bg-[var(--hairline)]" : "bg-[var(--hairline)]"}`}
             />
           );
         })}

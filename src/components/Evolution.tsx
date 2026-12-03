@@ -16,6 +16,9 @@ function Chip({ v, sales, i }: { v: Variant; sales: number; i: number }) {
   // Pop only for sales that arrive while the screen is watched.
   const [mountSales] = useState(sales);
   const kind = v.status === "sim" ? "benched" : v.status;
+  // Shake only for a kill that happens while the screen is watched.
+  const [mountKind] = useState(kind);
+  const justDied = kind === "dead" && mountKind !== "dead";
   return (
     <motion.div
       layout
@@ -23,15 +26,17 @@ function Chip({ v, sales, i }: { v: Variant; sales: number; i: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING, delay: i * 0.03 }}
       title={`${v.title}\n${v.audience} · ${v.product_type}${v.mutation ? ` · ${v.mutation}` : ""}`}
-      className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[15px] ${STYLE[kind]}`}
+      className={`rounded-full border text-[15px] ${STYLE[kind]}`}
     >
-      <span className={`h-2 w-2 rounded-full ${kind === "winner" || kind === "live" ? "bg-accent" : kind === "dead" ? "bg-death" : "bg-ink-3"}`} />
+     <span className={`flex items-center gap-2 px-3 py-1.5 ${justDied ? "shake-out" : ""}`}>
+      <span className={`h-2 w-2 rounded-full ${kind === "winner" || kind === "live" ? "ping bg-accent" : kind === "dead" ? "bg-death" : "bg-ink-3"}`} />
       <span className="font-medium tabular-nums">{fmtEur(v.price_cents)}</span>
       {sales > 0 && (
         <motion.span key={sales} initial={sales > mountSales ? { scale: 0.5, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={POP} className="font-medium text-sale tabular-nums">
           {sales}✓
         </motion.span>
       )}
+     </span>
     </motion.div>
   );
 }
