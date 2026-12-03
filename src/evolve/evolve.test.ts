@@ -42,7 +42,11 @@ test("three generations: kills, winners with children, shelf <= 6, twins die, de
   expect(winners.length).toBeGreaterThan(0);
   for (const w of winners) expect(s.variants.filter((x) => x.parent_id === w.id)).toHaveLength(RULES.childrenPerWinner);
   expect(s.variants.some((x) => x.status === "dead")).toBe(true);
-  expect(reports.at(-1)!.twins_alive).toBeLessThan(50);
+  // SMC keeps the ensemble at 50: wrong twins die and are replaced by newborns, which must be stored (not dropped).
+  expect(reports.every((r) => r.twins_alive === 50)).toBe(true);
+  expect(s.twins.filter((t) => t.alive)).toHaveLength(50);
+  expect(s.twins.some((t) => !t.alive && t.died_generation !== null)).toBe(true);
+  expect(s.twins.some((t) => t.alive && t.born_generation > 0)).toBe(true);
   expect(reports.every((r) => r.rows.length > 0)).toBe(true);
   expect(new Set(s.variants.map((x) => x.id)).size).toBe(s.variants.length);
   for (let g = 0; g <= 3; g++) expect(s.variants.filter((x) => x.generation === g)).toHaveLength(RULES.poolSize); // N new per generation

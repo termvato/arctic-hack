@@ -150,8 +150,8 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
         st.variants = st.variants.map((v) => (status.has(v.id) ? { ...v, status: status.get(v.id)! } : byId.get(v.id) ?? v));
         const known = new Set(st.variants.map((v) => v.id));
         st.variants.push(...nextPool.filter((v) => !known.has(v.id)));
-        const twinById = new Map(upd.twins.map((t) => [t.id, t]));
-        st.twins = st.twins.map((t) => twinById.get(t.id) ?? t);
+        // The update returns this tree's whole ensemble: survivors, twins born this generation (new ids) and the dead.
+        st.twins = [...st.twins.filter((t) => t.tree_id !== tree_id), ...upd.twins];
         st.reports.push(report);
         const t = st.trees.find((x) => x.id === tree_id)!;
         t.generation = gen + 1;

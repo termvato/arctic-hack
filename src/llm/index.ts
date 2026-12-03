@@ -1,4 +1,5 @@
 // The one LLM client. Every lane calls through here: model ids, concurrency cap, call log.
+import fs from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 
 export const MODELS = { fast: "claude-haiku-5-5", smart: "claude-sonnet-5-5" } as const;
@@ -42,7 +43,12 @@ export async function complete(opts: {
       system: opts.system ? [{ type: "text", text: opts.system, cache_control: { type: "ephemeral" } }] : undefined,
       messages: [{ role: "user", content: opts.prompt }],
     });
-    callLog.push({ at: new Date().toISOString(), model, in: res.usage.input_tokens, out: res.usage.output_tokens, ms: Date.now() - t0, tag: opts.tag ?? "" });
+    const row = { at: new Date().toISOString(), model, in: res.usage.input_tokens, out: res.usage.output_tokens, ms: Date.now() - t0, tag: opts.tag ?? "" };
+    callLog.push(row);
+    try {
+      fs.mkdirSync("data", { recursive: true });
+      fs.appendFileSync("data/llm_usage.jsonl", JSON.stringify(row) + "\n"); // persistent token log: scripts/usage.mts sums it
+    } catch {}
     return res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
   });
 }
