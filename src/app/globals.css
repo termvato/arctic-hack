@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -12,15 +13,82 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Family tree */
+.tree-node {
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 1200ms ease;
+}
+.tree-node.status-dead {
+  opacity: 0.45;
+}
+.tree-node-enter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tree-node-box {
+  transition: fill 600ms ease, stroke 600ms ease;
+}
+.tree-node.status-live .tree-node-box {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+.tree-node.status-winner .tree-node-box {
+  filter: drop-shadow(0 0 6px #22c55e);
+}
+.tree-node-flash {
+  fill: #22c55e;
+  pointer-events: none;
+  animation: sale-flash 1.4s ease-out both;
+}
+.tree-edge {
+  stroke-opacity: 0.6;
+  transition: d 700ms cubic-bezier(0.2, 0.8, 0.2, 1), stroke 600ms ease, stroke-opacity 1200ms ease;
+  animation: edge-in 800ms ease both;
+}
+.tree-edge.status-dead {
+  stroke-opacity: 0.2;
+}
+.tree-edge.status-sim {
+  stroke-dasharray: 4 4;
+}
+
+@keyframes node-in {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes live-pulse {
+  0%, 100% { stroke-width: 2; filter: drop-shadow(0 0 0 #f59e0b); }
+  50% { stroke-width: 3.5; filter: drop-shadow(0 0 10px #f59e0b); }
+}
+@keyframes sale-flash {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes edge-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Live cards and toasts */
+.live-card {
+  animation: card-in 500ms ease both, card-flash 1.4s ease-out;
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes card-flash {
+  0% { box-shadow: 0 0 0 3px #22c55e; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.toast {
+  animation: card-in 250ms ease both;
+}
+.twin-square {
+  transition: background-color 800ms ease, box-shadow 800ms ease;
 }
