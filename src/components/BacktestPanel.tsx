@@ -12,7 +12,7 @@ function Est({ ci, min, max }: { ci: Ci | undefined; min: number; max: number })
   const { est, lo, hi } = ci;
   const x = (v: number) => `${((Math.max(min, Math.min(max, v)) - min) / (max - min)) * 100}%`;
   return (
-    <span className="flex items-center gap-2" title={lo != null && hi != null ? `${est.toFixed(2)} (95% CI ${lo.toFixed(2)} to ${hi.toFixed(2)})` : est.toFixed(2)}>
+    <span className="flex items-center gap-2" title={lo != null && hi != null ? `${est.toFixed(2)} (90% CI ${lo.toFixed(2)} to ${hi.toFixed(2)})` : est.toFixed(2)}>
       <span className="relative h-2.5 w-20 shrink-0">
         <span className="absolute inset-x-0 top-1/2 h-px bg-[#e5e5ea]" />
         {lo != null && hi != null && (
