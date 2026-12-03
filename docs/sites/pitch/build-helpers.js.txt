@@ -1,0 +1,33 @@
+/* eslint-disable */
+// Helpers used to build the pitch site through the Framer agent CLI (npx @framer/agent exec).
+const T = {bg:"48b65478-3ab4-4a98-91db-c302cd3cc99a",surface:"fafa0061-308d-485e-bcf0-8d655f28094a",line:"e468d9e5-8692-4ae8-9bad-4106c5f1d209",ink:"f3c4555c-d4c7-43a2-9de1-e5dec7a17343",muted:"e66686ba-36cd-47c0-8b2b-1511fe29a9ea",sale:"3ca5ee69-d7e0-42a6-a1d1-f8405b6c1ff4",death:"887088d4-fa8b-43e6-b644-9ece0317a227"};
+const S = {display:"g9hjHktIT",h2:"JmizwULkD",h3:"NNMgO7gA2",body:"m6BuHNnIy",small:"dE6MfTVEp",label:"mhw8YMs7J",stat:"vExbBuwij"};
+const TAG = {display:"h1",h2:"h2",h3:"h3",body:"p",small:"p",label:"p",stat:"p"};
+const BP = "WQLkyLRf1";
+const PHOS = "omX0gWFPqDwhaiWwf6ab";
+const v = k => `var(--token-${T[k]})`;
+const esc = s => String(s).replace(/"/g, '\\"');
+const APPEAR = `appearEffect.trigger="onInView" appearEffect.threshold="0.2" appearEffect.enter.opacity="0" appearEffect.enter.x="0" appearEffect.enter.y="24" appearEffect.enter.scale="1" appearEffect.enter.rotate="0" appearEffect.enter.transition="spring-duration 0.7s 0 0s" appearEffect.replay="false"`;
+function text(id, parent, str, style, extra = "") {
+  return `+RichTextNode ${id} parent="${parent}" text="${esc(str)}" tag="${TAG[style]}" textStylePreset="${S[style]}" width="1fr" textWrap="balance" ${extra};\n`;
+}
+function frame(id, parent, attrs) {
+  return `+FrameNode ${id} parent="${parent}" ${attrs};\n`;
+}
+// full width section with a centered 1120px column
+function section(id, name, pad = "140px 40px 140px 40px", extra = "") {
+  return frame(id, BP, `name="${name}" elementId="${id}" width="100%" height="auto" layout="stack" stackDirection="vertical" stackAlignment="center" stackDistribution="start" padding="${pad}" overflow="clip" ${extra}`) +
+    frame(id + "-in", id, `name="${name} content" width="100%" maxWidth="1120px" height="auto" layout="stack" stackDirection="vertical" stackAlignment="start" stackDistribution="start" gap="28px"`);
+}
+function icon(id, parent, name, color = "ink", size = 28) {
+  return `+IconNode ${id} parent="${parent}" set="${PHOS}" $control__icon="${name}" $control__color="${v(color)}" width="${size}px" height="${size}px";\n`;
+}
+function button(id, parent, label, href, primary = true, newTab = false) {
+  return frame(id, parent, `name="${label} button" width="auto" height="auto" layout="stack" stackDirection="horizontal" stackAlignment="center" stackDistribution="center" gap="8px" padding="14px 22px 14px 22px" radius="999px" fill="${primary ? v("ink") : "null"}" border="${primary ? "null" : "1px solid " + v("line")}" link.href="${href}" ${newTab ? 'link.openInNewTab="true"' : 'link.smoothScroll="true"'} hoverEffect.scale="1.03" hoverEffect.transition="spring-duration 0.3s 0 0s" tapEffect.scale="0.97" tapEffect.transition="spring-duration 0.2s 0 0s" cursor="pointer"`) +
+    `+RichTextNode ${id}-t parent="${id}" text="${esc(label)}" tag="p" fontName="Geist" fontWeight="500" fontSize="15px" lineHeight="1em" textColor="${primary ? v("bg") : v("ink")}" width="auto";\n`;
+}
+async function apply(dsl) {
+  const r = await framer.agent.applyChanges(dsl, { pagePath: "/" });
+  console.log(JSON.stringify(r).slice(0, 5000));
+  return r;
+}
