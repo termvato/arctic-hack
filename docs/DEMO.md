@@ -7,10 +7,10 @@ The demo laptop is the lead's laptop, in **live** mode, with `creem listen` runn
 
 A judge says an idea. We type it and press **Plant**. That is the last button we press.
 
-1. **Plant** (`POST /api/trees`). The app reads the idea, models who would buy, writes 24 versions, and the world model picks 2 to 5 of them to put on sale as CREEM test products. The overlay narrates the steps. A measured live run took about 9 s.
+1. **Plant** (`POST /api/trees`). The app reads the idea, models who would buy, writes 24 versions, and the market twin picks 2 to 5 of them to put on sale as CREEM test products. The overlay narrates the steps. A measured live run took about 10 s.
 2. **Autopilot starts by itself** about 1 s after the new branch appears, in live mode only. The idea card shows "Autopilot · round 1 of up to 4 · agent buyers are shopping".
 3. **Agent buyers visit** (`POST /api/buyers`). Each product on sale gets 4 visits. The models rotate between Claude, DeepSeek, Kimi and GLM (the last three through Verda). Each buyer reads the page, decides, and says why. A buyer that decides to buy goes through the CREEM test checkout with the test card. The order counts only when CREEM's webhook arrives (`/api/creem/webhook`).
-4. **A new generation is bred** (`POST /api/trees/:id/generation`). The 200 guesses about the market that predicted the orders wrong are dropped. Clearly worse versions die. The best 2 get 2 children each, and the next shelf goes on sale. The idea card shows "evolving: losers out, winners breed".
+4. **A new generation is bred** (`POST /api/trees/:id/generation`). Of the 200 guesses about the market, the ones that predicted the orders wrong are dropped. Clearly worse versions die. The best 2 get 2 children each, and the next shelf goes on sale. The idea card shows "evolving: losers out, winners breed".
 5. **It stops by itself.** After at least 2 rounds, it stops when the leading version is ahead in 90% of draws, or after 4 rounds at the most. The card title changes to "Launch this · autopilot finished" with a green ring.
 
 Timing: the autopilot needs at least 2 rounds of buyers and 1 generation before it can stop, so it usually runs longer than our 60 s. That is fine. We go to the challenge while it runs and come back to the card at the end. Rehearse once and write the real times into the table below.
