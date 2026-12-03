@@ -1,7 +1,11 @@
 import { expect, test } from "vitest";
 import { REAL, realRate } from "./real";
-import { BuyerType as BuyerTypeSchema, Twin as TwinSchema, type BuyerType, type Exposure, type Need, type Sale, type Twin, type Variant } from "@/contracts";
+import { BuyerType as BuyerTypeSchema, Twin as TwinSchema, type BuyerType, type GenerationReport, type Exposure, type Need, type Sale, type Twin, type Variant } from "@/contracts";
 import {
+  calibration,
+  gapText,
+  pooledLevel,
+  sampleTwins,
   N_TWINS,
   PRODUCT_TYPES,
   conformalBand,
@@ -275,4 +279,75 @@ test("liveCount: an unsure model fills every slot, a confident one launches few,
   expect(liveCount([0.92, 0.05, 0.03], 5)).toBe(2);
   expect(liveCount([0.6, 0.25, 0.1, 0.05], 5)).toBe(3);
   expect(liveCount([0.99, 0.01], 1)).toBe(1);
+});
+
+const report = (tree_id: string, generation: number, rows: [string, number, number, number][]): GenerationReport => ({
+  tree_id,
+  generation,
+  rows: rows.map(([variant_id, predicted_p_buy, real_views, real_sales]) => ({ variant_id, predicted_p_buy, real_views, real_sales, real_rate: real_views ? real_sales / real_views : null })),
+  error: 0,
+  twins_alive: N_TWINS,
+  killed: [],
+  cloned: [],
+});
+
+test("calibration: running totals over visits keep the sign; a twin that is behind shows behind", () => {
+  expect(calibration([])).toMatchObject({ points: [], views: 0, predicted: 0, actual: 0, gap_se: null });
+  // Given out of order on purpose. v-carried stays on the shelf: generation 1 reports its running totals (2 -> 12 views).
+  const c = calibration([
+    report("t", 1, [["v-carried", 0.1, 12, 4], ["v-b", 0.1, 20, 7], ["v-unseen", 0.5, 0, 0]]),
+    report("t", 0, [["v-a", 0.1, 20, 6], ["v-carried", 0.1, 2, 1]]),
+  ]);
+  expect(c.points.map((p) => [p.generation, p.views, p.actual])).toEqual([[0, 22, 7], [1, 52, 17]]);
+  expect(c.points[0].predicted).toBeCloseTo(2.2, 9);
+  expect(c.views).toBe(52); // not 54: the carried variant's first 2 visits are counted once
+  expect(c.predicted).toBeCloseTo(5.2, 9);
+  expect(c.actual).toBe(17);
+  expect(c.se).toBeCloseTo(Math.sqrt(52 * 0.1 * 0.9), 9);
+  expect(c.gap_se).toBeCloseTo((17 - 5.2) / Math.sqrt(52 * 0.1 * 0.9), 9);
+  expect(gapText(c)).toBe("twin under-predicts by 11.8 sales (5.5 standard errors)");
+  // Over-prediction has the opposite sign; a small gap reads as noise.
+  expect(calibration([report("t", 0, [["v", 0.6, 50, 10]])]).gap_se!).toBeLessThan(-2);
+  expect(gapText(calibration([report("t", 0, [["v", 0.6, 50, 10]])]))).toContain("over-predicts by 20.0 sales");
+  expect(gapText(calibration([report("t", 0, [["v", 0.3, 50, 16]])]))).toContain("within noise");
+});
+
+test("hierarchical start: a new tree starts at the level earlier trees learned; no data = the fixed prior, unchanged", async () => {
+  const cloud = (tree_id: string, interest_rate: number, wtp_scale: number, n = 4): Twin[] =>
+    Array.from({ length: n }, (_, i) => ({ id: `${tree_id}-tw-${i}`, tree_id, weight: 1 / n, alive: true, params: { interest_rate, wtp_scale, price_elasticity: 9, fit: 9 }, born_generation: 0, died_generation: null }));
+  const twinsAll = [...cloud("t1", 0.5, 2), ...cloud("t2", 0.2, 1, 40), ...cloud("t-nodata", 0.9, 5), ...cloud("t-new", 0.9, 5)];
+  const reports = [report("t1", 0, [["a", 0.1, 20, 8]]), report("t2", 0, [["b", 0.1, 20, 4]]), report("t-nodata", 0, [["c", 0.1, 0, 0]]), report("t-new", 0, [["d", 0.1, 20, 18]])];
+
+  expect(pooledLevel({ twins: twinsAll, reports: [] })).toBeNull();
+  expect(pooledLevel({ twins: twinsAll, reports: [report("t-nodata", 0, [["c", 0.1, 0, 0]])] })).toBeNull();
+  // Each tree counts once (t2 has 10x the twins of t1); trees without visits and the tree itself are left out.
+  const level = pooledLevel({ twins: twinsAll, reports }, "t-new")!;
+  expect(level.trees).toBe(2);
+  expect(level.interest_logit).toBeCloseTo((Math.log(0.5 / 0.5) + Math.log(0.2 / 0.8)) / 2, 9);
+  expect(level.wtp_log).toBeCloseTo(Math.log(2) / 2, 9);
+
+  const median = (tw: Twin[], k: string) => tw.map((t) => t.params[k]).sort((a, b) => a - b)[tw.length >> 1];
+  const fixed = sampleTwins(need()), started = sampleTwins(need(), level);
+  expect(JSON.stringify(fixed)).toBe(JSON.stringify((await worldLane.build(need())).twins)); // mock build = fixed prior
+  started.forEach((t) => TwinSchema.parse(t));
+  expect(started.every((t) => t.params.interest_rate > 0 && t.params.interest_rate <= 0.95)).toBe(true);
+  expect(median(fixed, "interest_rate")).toBeLessThan(0.15);
+  expect(median(started, "interest_rate")).toBeGreaterThan(0.25); // pooled centre = 1/3
+  expect(median(started, "interest_rate")).toBeLessThan(0.42);
+  expect(median(started, "wtp_scale")).toBeGreaterThan(1.25); // pooled centre = sqrt(2)
+  // Still wide: one in ten twins sits far from the centre on either side.
+  const ir = started.map((t) => t.params.interest_rate).sort((a, b) => a - b);
+  expect(ir[20]).toBeLessThan(0.12);
+  expect(ir[180]).toBeGreaterThan(0.6);
+  // Tree-specific parameters are not copied (the earlier clouds had price_elasticity 9 and fit 9).
+  expect(median(started, "price_elasticity")).toBeGreaterThan(1.3);
+  expect(median(started, "price_elasticity")).toBeLessThan(1.7);
+  expect(median(started, "fit")).toBeLessThan(2);
+
+  // The point of it: for a market at the earlier trees' level, the first prediction is closer than the fixed prior's.
+  const { buyer_types } = await worldLane.build(need());
+  const truth = { ...Object.fromEntries(Object.keys(fixed[0].params).map((k) => [k, 1])), interest_rate: 1 / 3, wtp_scale: Math.SQRT2, price_elasticity: 1.5, fit: 1.5 };
+  const miss = async (tw: Twin[]) =>
+    (await worldLane.score(variants, tw, buyer_types)).reduce((a, v) => a + Math.abs(v.sim!.p_buy - predict(truth, v, buyer_types)), 0) / variants.length;
+  expect(await miss(started)).toBeLessThan(0.5 * (await miss(fixed)));
 });

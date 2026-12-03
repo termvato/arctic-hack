@@ -1,51 +1,54 @@
 "use client";
 import type { GenerationReport } from "@/contracts";
+import { calibration, gapText } from "@/world/calibration";
 import { useCountUp } from "./useCountUp";
 
 /**
- * The one thing a judge should read: what the world model predicted for the last generation, and what real buyers did.
- * "8.4 → 9" (predicted sales → real sales). No percent change: from a small first generation it reads as noise
- * (e.g. "↑133%"). The error per generation stays as a small trend line beside it, with plain values.
+ * The one thing a judge should read: what the market twin predicted and what real buyers did, added up over every visit
+ * of this tree so far. Each generation's prediction was made before its buyers came. "75.4 → 117" (predicted sales →
+ * actual sales). Beside it, the two running totals over visits: if the twin is behind, its line is visibly below.
  */
 export function Headline({ reports, from }: { reports: GenerationReport[]; from: string | null }) {
-  const errs = [...reports].sort((a, b) => a.generation - b.generation).filter((r) => r.error != null && r.rows.some((x) => x.real_views > 0));
-  const last = errs.at(-1);
-  const rows = last?.rows ?? [];
-  const predicted = rows.reduce((a, x) => a + x.predicted_p_buy * x.real_views, 0);
-  const got = rows.reduce((a, x) => a + x.real_sales, 0);
-  const views = rows.reduce((a, x) => a + x.real_views, 0);
-  const p = useCountUp(last ? predicted : null);
-  const g = useCountUp(last ? got : null);
-  const close = last != null && Math.abs(predicted - got) <= Math.max(1, 0.2 * got);
+  const c = calibration(reports);
+  const has = c.views > 0;
+  const p = useCountUp(has ? c.predicted : null);
+  const g = useCountUp(has ? c.actual : null);
+  const close = c.gap_se != null && Math.abs(c.gap_se) < 2;
   const W = 240, H = 56;
-  const max = Math.max(0.01, ...errs.map((r) => r.error!));
-  const pts = errs.map((r, i) => [errs.length > 1 ? (i / (errs.length - 1)) * W : W / 2, H - 6 - (r.error! / max) * (H - 12)] as const);
+  const max = Math.max(1, c.predicted, c.actual);
+  const xy = (views: number, sales: number) => [(views / Math.max(1, c.views)) * W, H - 4 - (sales / max) * (H - 8)] as const;
+  const path = (key: "predicted" | "actual") => [xy(0, 0), ...c.points.map((q) => xy(q.views, q[key]))].map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+  const endP = xy(c.views, c.predicted), endA = xy(c.views, c.actual);
   return (
     <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
       <div>
         <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">
-          {last ? `Generation ${last.generation}: predicted vs actual sales (test-mode orders)` : "Predicted vs actual sales (test-mode orders)"}
+          Predicted vs actual sales so far (test-mode orders)
           {from && <span className="text-ink-3"> · {from.length > 34 ? from.slice(0, 33) + "…" : from}</span>}
         </div>
-        {last ? (
+        {has ? (
           <div className="flex items-end gap-6 leading-none">
-            <Num value={p} digits={1} label="predicted" tone="text-ink-2" />
+            <Num value={p} digits={1} label="predicted, each generation before its buyers came" tone="text-ink-2" />
             <span className="arrow-nudge pb-9 text-6xl font-light text-ink-3">→</span>
-            <Num value={g} digits={0} label={`actual sales · ${views} agent-buyer visits`} tone={close ? "text-sale" : "text-ink"} />
+            <Num value={g} digits={0} label={`actual sales · ${c.views} agent-buyer visits`} tone={close ? "text-sale" : "text-ink"} />
           </div>
         ) : (
           <div className="text-4xl font-semibold tracking-tight text-ink-3">Send buyers, then run a generation.</div>
         )}
       </div>
-      {pts.length > 1 && (
+      {has && (
         <div className="mb-9 flex flex-col gap-2">
           <svg width={W} height={H} className="overflow-visible">
-            <path key={pts.length} pathLength={1} className="draw" d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ")} fill="none" stroke="var(--ink-3)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r={4.5} fill="none" stroke="var(--ink)" strokeWidth={1.5} className="svg-ping" />
-            {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 4.5 : 2.5} fill={i === pts.length - 1 ? "var(--ink)" : "var(--ink-3)"} />)}
+            <path d={path("predicted")} fill="none" stroke="var(--ink-3)" strokeWidth={2} strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
+            <path key={c.points.length} pathLength={1} className="draw" d={path("actual")} fill="none" stroke="var(--ink)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx={endP[0]} cy={endP[1]} r={3} fill="var(--ink-3)" />
+            <circle cx={endA[0]} cy={endA[1]} r={4.5} fill="var(--ink)" />
+            <circle cx={endA[0]} cy={endA[1]} r={4.5} fill="none" stroke="var(--ink)" strokeWidth={1.5} className="svg-ping" />
           </svg>
           <div className="text-sm text-ink-3">
-            model error per generation: {errs.map((r) => r.error!.toFixed(2)).join(" → ")}
+            sales so far over visits: <span className="text-ink-2">— actual</span> · - - predicted
+            <br />
+            {gapText(c)}
           </div>
         </div>
       )}

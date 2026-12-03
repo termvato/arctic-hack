@@ -3,8 +3,8 @@
 // Methods: docs/research/prediction-methods.md (beta-binomial likelihood, adaptive tempered SMC with MH rejuvenation,
 // defensive prior, Beta posterior per variant, exploration-sampling launch picker, split-conformal band).
 import { z } from "zod";
-import type { BuyerType, Exposure, Need, Sale, Twin, Variant, WorldLane } from "@/contracts";
-import { mode } from "@/db";
+import type { BuyerType, Exposure, GenerationReport, Need, Sale, Twin, Variant, WorldLane } from "@/contracts";
+import { load, mode } from "@/db";
 import { completeJson } from "@/llm";
 
 export const N_TWINS = 200; // 50 -> 200 at 12:40: scripts/test-twins.mts, held-out error 1.40 -> 1.33 pts at kappa 30, 0.81 -> 0.65 at kappa 300; ~10 ms per update
@@ -19,6 +19,8 @@ export const KAPPA0_CAP = 20; // the sim is never worth more than 20 real views 
 const KAPPA0_MIN = 2;
 const FIT_MEDIAN = 1.5; // prior median: perfect fit x2.1, no fit x0.47 (13:05 agent data: fit drives most of the spread)
 const FIT_LEGACY = 0.2; // twins stored before the fit param (~ the old 0.9..1.1 match factor)
+
+export { calibration, gapText, type Calibration, type CalibrationPoint } from "./calibration";
 
 // ---- seeded randomness ----
 
@@ -59,15 +61,44 @@ export function phi(x: number): number {
 const INTEREST_LO = 0.01, INTEREST_HI = 0.9;
 
 /**
+ * What earlier trees taught about the overall buy level of the buyers (empirical Bayes; docs: hierarchical start).
+ * Means over trees of each tree's posterior mean, in the space the sampler works in. Only the level is shared:
+ * price slope, product-type affinities and audience fit stay tree-specific.
+ */
+export type LevelPrior = { interest_logit: number; wtp_log: number; trees: number };
+
+/**
+ * Pooled posterior of the level parameters over every tree that has real visits (other than `exclude_tree_id`).
+ * Each tree counts once, whatever its number of visits, so one long tree cannot dominate. Null when no tree has data.
+ */
+export function pooledLevel(state: { twins: Twin[]; reports: GenerationReport[] }, exclude_tree_id?: string): LevelPrior | null {
+  const withData = new Set(state.reports.filter((r) => r.tree_id !== exclude_tree_id && r.rows.some((x) => x.real_views > 0)).map((r) => r.tree_id));
+  let interest = 0, wtp = 0, trees = 0;
+  for (const id of withData) {
+    const { alive, w } = aliveWeights(state.twins.filter((t) => t.tree_id === id));
+    if (!alive.length) continue;
+    interest += alive.reduce((a, t, i) => a + w[i] * logit(clampP(t.params.interest_rate ?? 0.1, 1e-6)), 0);
+    wtp += alive.reduce((a, t, i) => a + w[i] * Math.log(Math.max(t.params.wtp_scale ?? 1, 1e-12)), 0);
+    trees++;
+  }
+  return trees ? { interest_logit: interest / trees, wtp_log: wtp / trees, trees } : null;
+}
+
+/**
  * One draw of a twin's params from the priors. `widen` multiplies every log-scale sd and the log-width of the
  * interest range (2 = the defensive prior); interest_rate stays below 0.95.
+ * With `level` (earlier trees have data) the two level parameters are centred on the pooled posterior and keep the
+ * fixed prior's spread: wtp_scale the same log sd, interest_rate a logit-normal with the sd of the fixed log-uniform
+ * range. Without it the draw is the fixed prior, unchanged.
  */
-export function samplePrior(r: () => number, widen = 1): Record<string, number> {
+export function samplePrior(r: () => number, widen = 1, level: LevelPrior | null = null): Record<string, number> {
   const lc = (Math.log(INTEREST_LO) + Math.log(INTEREST_HI)) / 2, lh = ((Math.log(INTEREST_HI) - Math.log(INTEREST_LO)) / 2) * widen;
   const params: Record<string, number> = {
-    wtp_scale: Math.exp(0.4 * widen * normal(r)), // log-normal, median 1
+    wtp_scale: Math.exp((level?.wtp_log ?? 0) + 0.4 * widen * normal(r)), // log-normal, median 1 (or the pooled median)
     price_elasticity: ELASTICITY_REF * Math.exp(0.3 * widen * normal(r)), // log-normal, median 1.5
-    interest_rate: Math.min(0.95, Math.exp(lc - lh + r() * 2 * lh)), // log-uniform 0.01..0.9 (widen 1)
+    interest_rate: level
+      ? Math.min(0.95, sigmoid(level.interest_logit + (lh / Math.sqrt(3)) * normal(r))) // sd of a uniform of half-width lh
+      : Math.min(0.95, Math.exp(lc - lh + r() * 2 * lh)), // log-uniform 0.01..0.9 (widen 1)
   };
   for (const t of PRODUCT_TYPES) params[`aff_${t}`] = Math.exp(0.3 * widen * normal(r)); // log-normal, median 1
   params.fit = FIT_MEDIAN * Math.exp(0.6 * widen * normal(r)); // how much audience fit matters; learned from sales
@@ -77,14 +108,15 @@ export function samplePrior(r: () => number, widen = 1): Record<string, number> 
 /** Every 10th twin (indices 9, 19, ...) is defensive: drawn from the 2x-wider prior so tempering + MH can reach a truth outside the prior. */
 const isDefensive = (i: number) => (i + 1) % Math.round(1 / DEFENSIVE_FRACTION) === 0;
 
-function sampleTwins(need: Need): Twin[] {
+/** A new tree's starting cloud. `level` = pooledLevel of the earlier trees, or null for the fixed prior. */
+export function sampleTwins(need: Need, level: LevelPrior | null = null): Twin[] {
   const r = rng(hash(`twins:${need.id}`));
   return Array.from({ length: N_TWINS }, (_, i) => ({
     id: `${need.id}-twin-${i}`,
     tree_id: need.tree_id,
     weight: 1 / N_TWINS,
     alive: true,
-    params: samplePrior(r, isDefensive(i) ? 2 : 1),
+    params: samplePrior(r, isDefensive(i) ? 2 : 1, level),
     born_generation: 0,
     died_generation: null,
   }));
@@ -717,7 +749,10 @@ export function conformalBand(
 export const worldLane: WorldLane = {
   async build(need) {
     const buyer_types = mode() === "live" ? await liveBuyerTypes(need) : mockBuyerTypes(need);
-    return { buyer_types, twins: sampleTwins(need) };
+    // Hierarchical start: a new tree begins at the buy level the earlier trees' real visits taught. Live only: mock mode
+    // stays offline and byte-identical, and stored trees are never rebuilt.
+    const level = mode() === "live" ? pooledLevel(load(), need.tree_id) : null;
+    return { buyer_types, twins: sampleTwins(need, level) };
   },
 
   async score(variants, twins, buyer_types) {
