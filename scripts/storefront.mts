@@ -4,6 +4,7 @@
 // Usage:
 //   npx tsx scripts/storefront.mts test <variant_id>...         # test store (CREEM_API_KEY, creem_test_)
 //   npx tsx scripts/storefront.mts live <variant_id>... --yes   # live store (CREEM_LIVE_API_KEY), real money
+//     [--prices <variant_id>=<cents>,...]                      # override prices (e.g. from scripts/price-test.mts)
 //   npx tsx scripts/storefront.mts test|live --file <path> --name "<name>" --price <cents> --desc "<text>" [--yes]  # any file (e.g. a dataset zip)
 // Agent buyers never run against live products.
 import crypto from "node:crypto";
@@ -13,7 +14,7 @@ import { load } from "../src/db";
 import { complete } from "../src/llm";
 
 const [env, ...rest] = process.argv.slice(2);
-const ids = rest.filter((x, i) => !x.startsWith("--") && !(i > 0 && ["--file", "--name", "--price", "--desc"].includes(rest[i - 1])));
+const ids = rest.filter((x, i) => !x.startsWith("--") && !(i > 0 && ["--file", "--name", "--price", "--desc", "--prices"].includes(rest[i - 1])));
 if (env !== "test" && env !== "live") throw new Error("first arg: test | live");
 if (env === "live" && !rest.includes("--yes")) throw new Error("live publishes real products for real money: add --yes");
 const key = env === "live" ? process.env.CREEM_LIVE_API_KEY ?? "" : process.env.CREEM_API_KEY ?? "";
@@ -36,6 +37,7 @@ rules, nutrition is general guidance and not medical advice). Never invent stati
 
 const arg = (k: string) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : undefined; };
 const filePath = arg("--file");
+const priceOf = Object.fromEntries((arg("--prices") ?? "").split(",").filter(Boolean).map((p) => { const [id, c] = p.split("="); return [id, Number(c)]; }));
 
 async function uploadAndCreate(buf: Buffer, fileName: string, contentType: string, name: string, desc: string, price: number, metadata: Record<string, string>) {
   const up = await api<{ id: string; upload_url: string; upload_fields: Record<string, string> }>("/files", {
@@ -72,6 +74,7 @@ const out: { variant_id: string; product_id: string; url: string; price_cents: n
 for (const id of ids) {
   const v = s.variants.find((x) => x.id === id);
   if (!v) throw new Error(`no variant ${id}`);
+  const price = priceOf[id] ?? v.price_cents;
   // 1. The product itself: rewrite the draft into a finished product (Sonnet), cached on disk so test and live match.
   const mdPath = `${dir}/../${id}.md`;
   if (!fs.existsSync(mdPath)) {
@@ -123,11 +126,11 @@ for (const id of ids) {
   // 4. One-time product that delivers the file.
   const prod = await api<{ id: string; product_url?: string }>("/products", {
     name: v.title.slice(0, 120), description: `${v.pitch} For: ${v.audience}. Instant PDF download.`.slice(0, 500),
-    price: v.price_cents, currency: "EUR", billing_type: "onetime", tax_mode: "inclusive", tax_category: "ebooks",
+    price, currency: "EUR", billing_type: "onetime", tax_mode: "inclusive", tax_category: "ebooks",
     features: [{ type: "file", description: "Your PDF download", file: { files: [{ id: up.id }] } }],
     metadata: { primordial_variant_id: v.id, tree_id: v.tree_id } });
-  out.push({ variant_id: v.id, product_id: prod.id, url: prod.product_url ?? "", price_cents: v.price_cents, title: v.title });
-  console.log(`${env} ${prod.id} €${v.price_cents / 100} ${v.title} -> ${prod.product_url}`);
+  out.push({ variant_id: v.id, product_id: prod.id, url: prod.product_url ?? "", price_cents: price, title: v.title });
+  console.log(`${env} ${prod.id} €${price / 100} ${v.title} -> ${prod.product_url}`);
 }
 await browser.close();
 fs.writeFileSync(`${dir}/products.json`, JSON.stringify(out, null, 1));
