@@ -154,7 +154,7 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       const need = s.needs.find((n) => n.tree_id === tree_id);
       const short = RULES.poolSize - winners.length * RULES.childrenPerWinner;
       const [kids, fresh] = await Promise.all([
-        Promise.all(winners.map((id) => deps.variants.mutate(live.find((v) => v.id === id)!, RULES.childrenPerWinner))),
+        Promise.all(winners.map((id) => deps.variants.mutate(live.find((v) => v.id === id)!, RULES.childrenPerWinner, { audiences: buyer_types.map((b) => b.label) }))),
         short > 0 && need ? deps.variants.generate(need, short, { generation: gen + 1 }) : Promise.resolve([] as Variant[]),
       ]);
       const children = kids.flat();

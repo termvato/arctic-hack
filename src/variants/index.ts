@@ -149,7 +149,7 @@ function finish(vs: Variant[]): Variant[] {
 }
 
 /** One child per axis, cycling through the axes; the price change is computed, not asked for. */
-function mutateSpec(parent: Variant, axis: Axis, r: () => number): { spec: Spec; mutation: string } {
+function mutateSpec(parent: Variant, axis: Axis, r: () => number, audiences: string[]): { spec: Spec; mutation: string } {
   const s: Spec = { product_type: parent.product_type, title: parent.title, pitch: parent.pitch, price_cents: parent.price_cents, audience: parent.audience };
   switch (axis) {
     case "price": {
@@ -159,7 +159,11 @@ function mutateSpec(parent: Variant, axis: Axis, r: () => number): { spec: Spec;
       return { spec: { ...s, price_cents: p }, mutation: `price ${parent.price_cents / 100} -> ${p / 100}` };
     }
     case "audience": {
-      const a = pick(r, AUDIENCES.filter((x) => x !== parent.audience));
+      // The tree's own buyer types when evolve passes them, so a child never targets people outside the need
+      // (lead's live run 11:44: "indie hackers" on a student-athlete meal plan, and every agent passed).
+      const pool = (audiences.length ? audiences : AUDIENCES).filter((x) => x.toLowerCase() !== parent.audience.toLowerCase());
+      if (!pool.length) return mutateSpec(parent, "price", r, audiences);
+      const a = pick(r, pool);
       return { spec: { ...s, audience: a, pitch: parent.pitch.replace(parent.audience, a) }, mutation: `audience -> ${a}` };
     }
     case "product_type": {
@@ -187,9 +191,11 @@ async function livePitch(parent: Variant): Promise<{ title: string; pitch: strin
 
 /** VariantsLane plus an optional `generation` so evolve can top a later generation up with fresh variants. */
 /** Also `writeContent`: write the full product for variants about to launch (live: one fast call each, in parallel). */
-export type VariantsLaneX = Omit<VariantsLane, "generate"> & {
+export type VariantsLaneX = Omit<VariantsLane, "generate" | "mutate"> & {
   generate(need: Need, n: number, opts?: { generation?: number }): Promise<Variant[]>;
   writeContent(vs: Variant[], needText: string): Promise<Variant[]>;
+  /** `audiences`: the tree's buyer type labels; audience mutations pick only from these. */
+  mutate(parent: Variant, n: number, opts?: { audiences?: string[] }): Promise<Variant[]>;
 };
 
 export const variantsLane: VariantsLaneX = {
@@ -212,13 +218,14 @@ export const variantsLane: VariantsLaneX = {
     );
   },
 
-  async mutate(parent, n) {
+  async mutate(parent, n, opts) {
+    const audiences = (opts?.audiences ?? []).map((a) => a.replace(/\s*\((human|agent)\)\s*$/i, "").trim()).filter(Boolean);
     const r = rngFrom(`${parent.id}|mutate`);
     const start = Math.floor(r() * AXES.length);
     const children = await Promise.all(
       Array.from({ length: n }, async (_, i) => {
         const axis = AXES[(start + i) % AXES.length];
-        const { spec, mutation } = mutateSpec(parent, axis, r);
+        const { spec, mutation } = mutateSpec(parent, axis, r, audiences);
         if (axis === "pitch" && mode() === "live") {
           const p = await livePitch(parent);
           if (p) Object.assign(spec, p);

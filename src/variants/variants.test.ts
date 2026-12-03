@@ -46,3 +46,12 @@ test("live spec schema clamps long fields and odd prices instead of rejecting th
   expect(s.price_cents).toBe(2000);
   expect(Spec.parse({ product_type: "tool", title: "t", pitch: "p", price_cents: 50, audience: "a" }).price_cents).toBe(100);
 });
+
+test("audience mutations stay inside the tree's buyer types", async () => {
+  const [parent] = await variantsLane.generate(need, 1);
+  const audiences = ["solo dog walkers", "dog walking agencies"];
+  for (let k = 0; k < 6; k++) {
+    const kids = await variantsLane.mutate({ ...parent, id: `${parent.id}-${k}` }, 4, { audiences });
+    for (const c of kids.filter((x) => x.mutation?.startsWith("audience"))) expect(audiences).toContain(c.audience);
+  }
+});
