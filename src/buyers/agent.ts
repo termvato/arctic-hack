@@ -54,7 +54,7 @@ Title: ${v.title}
 Price: €${(v.price_cents / 100).toFixed(2)} (one-time)
 For: ${v.audience}
 ${v.pitch}`;
-  const out = await completeJson<{ buy?: unknown; reason?: unknown }>({ prompt, system: SYSTEM, model: "fast", maxTokens: 120, tag: "agent-buyer" });
+  const out = await completeJson<{ buy?: unknown; reason?: unknown }>({ prompt, system: SYSTEM, model: "fast", maxTokens: 400, tag: "agent-buyer" });
   return { buy: out.buy === true, reason: typeof out.reason === "string" ? out.reason.slice(0, 200) : "" };
 }
 
