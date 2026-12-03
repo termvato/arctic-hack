@@ -2,7 +2,7 @@ import type { GenerationReport } from "@/contracts";
 import { Label } from "./Label";
 
 const W = 860;
-const H = 190;
+const H = 170;
 const M = { l: 44, r: 44, t: 16, b: 30 };
 
 /** World model error (measured, left axis) and twins alive (modelled, right axis) per generation. */
@@ -21,50 +21,50 @@ export function ErrorChart({ reports, twinsTotal }: { reports: GenerationReport[
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-1">
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
-        <span className="text-rose-300">
-          ● world model error, measured<Label kind="measured" />
-          {last?.error != null && <span className="ml-2 font-mono text-lg text-rose-200">{last.error.toFixed(3)}</span>}
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-base">
+        <span>
+          world model error<Label kind="measured" />
+          {last?.error != null && <span className="ml-2 text-2xl font-semibold">{last.error.toFixed(3)}</span>}
         </span>
-        <span className="text-sky-300">
-          ● twins alive<Label kind="modelled" />
-          {last && <span className="ml-2 font-mono text-lg text-sky-200">{last.twins_alive}</span>}
+        <span className="text-ink-2">
+          - - twins alive<Label kind="modelled" />
+          {last && <span className="ml-2 text-xl text-ink">{last.twins_alive}</span>}
         </span>
       </div>
       {rs.length === 0 ? (
-        <div className="grid flex-1 place-items-center text-zinc-500">No generation reports yet.</div>
+        <div className="grid flex-1 place-items-center text-ink-3">No generations yet.</div>
       ) : (
         <div className="relative min-h-0 flex-1">
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet">
           {[0, 0.5, 1].map((f) => (
             <g key={f}>
-              <line x1={M.l} x2={W - M.r} y1={yE(maxErr * f)} y2={yE(maxErr * f)} stroke="#27272a" />
-              <text x={M.l - 6} y={yE(maxErr * f) + 4} textAnchor="end" fill="#fda4af" fontSize={11}>
+              <line x1={M.l} x2={W - M.r} y1={yE(maxErr * f)} y2={yE(maxErr * f)} stroke="#e5e5ea" />
+              <text x={M.l - 6} y={yE(maxErr * f) + 4} textAnchor="end" fill="#86868b" fontSize={11}>
                 {(maxErr * f).toFixed(2)}
               </text>
-              <text x={W - M.r + 6} y={yT(maxTw * f) + 4} fill="#7dd3fc" fontSize={11}>
+              <text x={W - M.r + 6} y={yT(maxTw * f) + 4} fill="#a1a1a6" fontSize={11}>
                 {Math.round(maxTw * f)}
               </text>
             </g>
           ))}
           {rs.map((r) => (
-            <text key={r.generation} x={x(r.generation)} y={H - 10} textAnchor="middle" fill="#a1a1aa" fontSize={11}>
+            <text key={r.generation} x={x(r.generation)} y={H - 10} textAnchor="middle" fill="#86868b" fontSize={11}>
               gen {r.generation}
             </text>
           ))}
-          <path d={line(twPts)} fill="none" stroke="#38bdf8" strokeWidth={2} strokeDasharray="5 4" />
-          <path d={line(errPts)} fill="none" stroke="#fb7185" strokeWidth={3} />
+          <path d={line(twPts)} fill="none" stroke="#a1a1a6" strokeWidth={1.5} strokeDasharray="5 4" />
+          <path d={line(errPts)} fill="none" stroke="#1d1d1f" strokeWidth={2} />
           {twPts.map(([a, b, r]) => (
-            <circle key={`t${r.generation}`} cx={a} cy={b} r={4} fill="#38bdf8">
+            <circle key={`t${r.generation}`} cx={a} cy={b} r={3.5} fill="#ffffff" stroke="#a1a1a6">
               <title>{`gen ${r.generation}: ${r.twins_alive} twins alive (modelled)`}</title>
             </circle>
           ))}
           {errPts.map(([a, b, r]) => (
             <g key={`e${r.generation}`}>
-              <circle cx={a} cy={b} r={5} fill="#fb7185">
+              <circle cx={a} cy={b} r={5} fill="#1d1d1f">
                 <title>{`gen ${r.generation}: error ${r.error} (measured)`}</title>
               </circle>
-              <text x={a + 8} y={b - 8} fill="#fecdd3" fontSize={13}>
+              <text x={a + 8} y={b - 8} fill="#1d1d1f" fontSize={13}>
                 {r.error!.toFixed(3)}
               </text>
             </g>
