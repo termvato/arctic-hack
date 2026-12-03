@@ -17,7 +17,7 @@ Time Machine). CREEM test mode only. Simulated crowd on Verda. JSON store in `da
 | `src/contracts/`, `src/llm/`, `src/db/`, `src/mock/` | lead (Vato's Claude) |
 | `src/needs/`, `src/variants/`, `src/evolve/` | Kirill (+ his Claude) |
 | `src/world/`, `src/creem/`, `app/api/creem/`, `src/buyers/` | Vato + lead |
-| `src/app/` pages + `src/components/` (dashboard) | Devin, Vato reviews |
+| `src/app/` pages + `src/components/` (dashboard) | Kirill (design, from 12:55), lead merges |
 | `src/backtest/` | lead |
 Contract change? Post `[CONTRACT]` in Slack #agents; never edit `src/contracts/` yourself.
 
