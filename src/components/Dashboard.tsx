@@ -27,7 +27,7 @@ import { realRate } from "@/world/real";
 import { uniqueReports } from "@/world/calibration";
 import { BuyerGrid, CLEAR_WINNER, LaunchThis, TwinFan, pickWinner } from "./Decision";
 import { RaceChart } from "./RaceChart";
-import { MEASURED } from "./raceData";
+import { Report } from "./Report";
 import { Challenge } from "./Challenge";
 import { Punch, Sold, Ticker, useBump } from "./Juice";
 import { Flow, FlowStrip, type FlowData } from "./Flow";
@@ -422,47 +422,8 @@ export function Dashboard() {
         <Sheet open={sheet === "flow"} title="How it works · live" onClose={() => setSheet(null)}>
           <Flow d={flow} />
         </Sheet>
-        <Sheet open={sheet === "results"} title="Results: what we measured today" onClose={() => setSheet(null)}>
-          <div className="mx-auto max-w-5xl">
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              {[
-                ["$1,222", "average revenue from 2,000 visits, cosmetics shop", "tuned A/B test: $1,026 from the same visits. 19% to 24% more on all three datasets, visits simulated at recorded purchase rates"],
-                [`${MEASURED.thompson_pooled_sharp.top3[0]}%`, "of runs end on a truly top-3 product", `${MEASURED.thompson_pooled_sharp.top3.join("% / ")}% on the three datasets; tuned A/B test: ${MEASURED.ab.top3.join("% / ")}%`],
-                ["ρ 0.53", "ranks 19 real launches", "blind, via Keenable Time Machine; price alone 0.11; a plain LLM gets 0.49, so the first guess is a tie"],
-                ["€49", "what our robot data sells for", "earned the most per agent visit of 15 versions; agents bought equally at €9 to €49, so the price is not validated"],
-              ].map(([big, what, how]) => (
-                <div key={big} className="rounded-2xl border border-hairline p-5">
-                  <div className="text-5xl font-semibold tabular-nums tracking-tight">{big}</div>
-                  <div className="mt-2 font-medium">{what}</div>
-                  <div className="mt-1 text-sm text-ink-3">{how}</div>
-                </div>
-              ))}
-            </div>
-            <div className="mb-2 mt-8 text-sm font-medium tracking-wide text-ink-2">Launch rule on recorded purchase data · measured</div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
-            <div className="mb-3 rounded-2xl border border-hairline p-5"><RaceChart height={360} /></div>
-            <table className="mb-8 w-full text-left text-sm">
-              <thead className="text-ink-3"><tr><th className="py-2 font-medium">Rule (2,000 visits, 3,000 trials)</th><th className="font-medium">Average revenue from 2,000 visits: cosmetics Oct / Nov / second shop</th><th className="font-medium">Final pick truly top 3: Oct / Nov / second shop</th></tr></thead>
-              <tbody className="tabular-nums">
-                {([["Pick 5 at random, no testing", [425, 462, 2833], MEASURED.random.top3], ["Launch the 5 most expensive, never learn", [666, 762, 4912], MEASURED.top_price.top3], ["A/B test, split tuned in hindsight", [1026, 1165, 8630], MEASURED.ab.top3], ["Primordial launch rule", [1222, 1438, 10663], MEASURED.thompson_pooled_sharp.top3], ["Best possible (perfect hindsight)", [1583, 1804, 15447], undefined]] as const).map(([name, usd, top3]) => (
-                  <tr key={name} className="border-t border-hairline"><td className={`py-2 ${name === "Primordial launch rule" ? "font-semibold text-ink" : "text-ink-2"}`}>{name}</td><td>{usd.map((v) => `$${v.toLocaleString("en-US")}`).join(" / ")}</td><td>{top3 ? `${top3.join("% / ")}%` : ""}</td></tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="-mt-6 mb-8 text-sm text-ink-3">Thompson sampling with posterior sharpening and a pooled prior, a standard method; sharpening tuned on cosmetics Oct only (Nov is a hold-out, the second shop not fully blind); visits simulated at recorded purchase rates (REES46); the app&apos;s rule is close to, not identical to, the tested one.</p>
-            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · measured</div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
-            <img src="/agent-tests.png" alt="Agent-buyer tests" className="mb-8 w-full rounded-2xl border border-hairline" />
-            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Honest limits</div>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
-              <li>Thompson sampling, the method behind the launch rule, is standard, and so are its sharpening and pooled prior. What is ours is the simulation that chooses what to pilot, and the pilots that correct it.</li>
-              <li>The test uses a close but not identical version of the app&apos;s launch rule (the app keeps 2 to 5 versions live, at least one visit each, in rounds of 16 to 20 visits), and simulated visits at each product&apos;s real conversion rate, not replayed sessions.</li>
-              <li>The recorded-data test checks the launch rule. It does not check the AI&apos;s first guess: the shop&apos;s products have no descriptions to score.</li>
-              <li>On first guesses we tie a plain LLM on the 19-launch backtest (0.53 against 0.49).</li>
-              <li>Pilot buyers in this demo are AI agents. They buy 10 to 25 times more often than real shoppers, so we rescale to real-shopper level.</li>
-              <li>No real-money sales yet. Sales in this demo are CREEM test-mode orders. The robot data pack is on sale on CREEM&apos;s live store.</li>
-            </ul>
-          </div>
+        <Sheet open={sheet === "results"} title="Results: prediction report for this idea" onClose={() => setSheet(null)}>
+          <Report state={state} treeId={treeId} decisions={buyers.decisions} sim={sim} backtest={backtest} />
         </Sheet>
         <Sheet open={sheet === "model"} title="The market twin learning from reality" onClose={() => setSheet(null)}>
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
