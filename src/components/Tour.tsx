@@ -151,7 +151,7 @@ export function Tour({ d, onSheet }: { d: FlowData; onSheet: (s: TourSheet | nul
     const prev = at.current == null ? undefined : STEPS[at.current];
     const next = n == null ? undefined : STEPS[n];
     if (next?.sheet) onSheet(next.sheet);
-    else if (prev?.sheet) onSheet(null);
+    else if (next || prev?.sheet) onSheet(null);
     if (n == null) setAuto(false);
     else if (at.current == null) { setAuto(true); (document.activeElement as HTMLElement | null)?.blur?.(); }
     setI(n);
