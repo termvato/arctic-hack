@@ -59,7 +59,7 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
 function Num({ value, digits, label, tone }: { value: number | null; digits: number; label: string; tone: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className={`digits text-[112px] font-semibold tabular-nums tracking-[-0.05em] ${tone}`}>{value == null ? "–" : value.toFixed(digits)}</span>
+      <span className={`digits text-[clamp(76px,5.6vw,112px)] font-semibold tabular-nums tracking-[-0.05em] ${tone}`}>{value == null ? "–" : value.toFixed(digits)}</span>
       <span className="text-sm text-ink-3">{label}</span>
     </div>
   );

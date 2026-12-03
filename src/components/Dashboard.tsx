@@ -24,7 +24,7 @@ import { Button } from "./Button";
 import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, type SimRun } from "./market";
 import { realRate } from "@/world/real";
-import { BuyerGrid, LaunchThis, TwinFan, pickWinner } from "./Decision";
+import { BuyerGrid, CLEAR_WINNER, LaunchThis, TwinFan, pickWinner } from "./Decision";
 import { RaceChart } from "./RaceChart";
 import { MEASURED } from "./raceData";
 import { Challenge } from "./Challenge";
@@ -112,6 +112,7 @@ export function Dashboard() {
   const round = latestRound(buyers.decisions);
   const twinBuyerTypes = useMemo(() => (state?.buyer_types ?? []).filter((b) => b.need_id === need?.id), [state, need?.id]);
   const winner = useMemo(() => pickWinner(view.variants, view.salesBy, view.viewsBy, view.allViews ? view.allSales / view.allViews : 0.3), [view]);
+  const clearWin = !!winner && winner.sure >= CLEAR_WINNER;
   // Agent buy rates are not a forecast for people: rescale the best live product to real-shopper level (src/world/real.ts).
   const real = useMemo(() => {
     if (!view.allViews) return null;
@@ -247,22 +248,21 @@ export function Dashboard() {
         <FlowStrip d={flow} onOpen={() => setSheet("flow")} />
 
         <main className="relative z-10 grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
-          <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 pb-2">
-            <button type="button" onClick={() => setSheet("model")} className="text-left" title="Open the error curve and the market twins">
-              <Headline reports={heroErr.reports} from={heroErr.from} />
-            </button>
-            {tree && (
-              <div className="flex max-w-[560px] flex-col items-end gap-3 pb-4">
-                <div className="text-right">
+          <div className="col-span-12 grid grid-cols-1 gap-x-10 gap-y-6 pb-2 xl:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]">
+            <div className="flex min-w-0 flex-col justify-between gap-5">
+              {tree && (
+                <div className="min-w-0">
                   <div className="text-sm text-ink-2">Idea · generation <Punch value={tree.generation}>{tree.generation}</Punch> · <Punch value={view.totalSales}>{view.totalSales}</Punch> sold</div>
-                  <div className="line-clamp-2 text-2xl font-semibold tracking-tight">{need?.text ?? tree.title}</div>
+                  <div className="line-clamp-2 text-2xl font-semibold tracking-tight" title={need?.text ?? tree.title}>{need?.text ?? tree.title}</div>
                 </div>
-                <div className="flex items-center gap-2">
+              )}
+              <button type="button" onClick={() => setSheet("model")} className="min-w-0 text-left" title="Open the error curve and the market twin">
+                <Headline reports={heroErr.reports} from={heroErr.from} />
+              </button>
+              {tree && (
+                <div className="flex min-w-0 items-center gap-2">
                   {auto ? (
-                    <>
-                      <span className="flex items-center gap-2 text-sm text-ink-2"><span className="breathe h-2 w-2 rounded-full bg-sale" />Autopilot · round {auto.round} of up to {AUTO.maxRounds} · {auto.step}</span>
-                      <Button onClick={() => { live_.current.stop = true; }} title="Stop after the current step">Stop</Button>
-                    </>
+                    <Button onClick={() => { live_.current.stop = true; }} title="Stop after the current step">Stop</Button>
                   ) : (
                     <Button primary onClick={() => treeId && autopilot(treeId)} title="Runs buyers and generations by itself until the model is 90% sure what to launch (at most 4 rounds)">{autoDone === treeId ? "Run again" : "Run on autopilot"}</Button>
                   )}
@@ -272,20 +272,30 @@ export function Dashboard() {
                   <Button primary={false} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="Reality judges this generation: wrong twins die, losers die, winners breed">
                     {busy.has("gen") ? "Evolving…" : "Next generation"}
                   </Button>
+                  {auto && (
+                    <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink-2" title={`Autopilot · round ${auto.round} of up to ${AUTO.maxRounds} · ${auto.step}`}>
+                      <span className="breathe h-2 w-2 shrink-0 rounded-full bg-sale" />
+                      <span className="truncate">Autopilot · round {auto.round} of up to {AUTO.maxRounds} · {auto.step}</span>
+                    </span>
+                  )}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+            <button type="button" onClick={() => setSheet("model")} className="group flex min-h-[300px] min-w-0 flex-col text-left" title="Open how the market twin learns">
+              <span className="mb-2 flex items-center justify-between gap-3 text-sm">
+                <span className="truncate font-medium tracking-wide text-ink-2">Market twin · {view.twins.filter((t) => t.alive).length || 200} demand curves against what agent buyers did</span>
+                <span className="shrink-0 text-ink-3 transition-colors group-hover:text-ink-2">How it learns ↗</span>
+              </span>
+              <TwinFan key={treeId ?? "none"} twins={view.twins} variants={view.variants} buyerTypes={twinBuyerTypes} salesBy={view.salesBy} viewsBy={view.viewsBy} rep={winner?.v ?? null} />
+            </button>
           </div>
 
-          <Tile className={`col-span-12 md:col-span-4 ${autoDone === treeId ? "win-pulse" : ""}`} title={autoDone === treeId ? "Launch this · autopilot finished" : auto ? "Leading so far" : "Launch this"} i={0}>
-            <Confetti fire={autoDone === treeId && !!treeId} />
+          <Tile className={`col-span-12 md:col-span-6 lg:col-span-5 ${clearWin && autoDone === treeId ? "win-pulse" : ""}`} title={winner && !clearWin ? "No clear winner yet" : autoDone === treeId ? "Launch this · autopilot finished" : auto ? "Leading so far" : "Launch this"} i={0}>
+            <Confetti fire={clearWin && autoDone === treeId && !!treeId} />
             <LaunchThis pick={winner} />
           </Tile>
-          <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
+          <Tile className="col-span-12 md:col-span-6 lg:col-span-7" title="Pilot buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={1}>
             <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} variants={view.variants} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
-          </Tile>
-          <Tile className="col-span-12 md:col-span-4" title={`Market twin · ${view.twins.filter((t) => t.alive).length || 200} demand curves against what buyers did`} hint="How it learns" onOpen={() => setSheet("model")} i={0}>
-            <TwinFan key={treeId ?? "none"} twins={view.twins} variants={view.variants} buyerTypes={twinBuyerTypes} salesBy={view.salesBy} viewsBy={view.viewsBy} rep={winner?.v ?? null} />
           </Tile>
 
           <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>

@@ -121,12 +121,19 @@ body {
 @media (prefers-reduced-motion: reduce) { .twinkle, .glow, .breathe { animation: none; } }
 
 /* ---- Juice (3 Dec, Vato: "something going on at all times"). Decorates real events only; ambient motion claims nothing. ---- */
-/* Idle sheen: a soft light sweeps across every tile, staggered by --i. */
-@keyframes sheen { 0%, 62% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(330%) skewX(-18deg); } }
+/* Idle sheen: a soft light sweeps a tile now and then. --sheen-t runs 0 to 1 over the tile's own long period
+   (--sheen-period, start --sheen-delay, both from Tile.tsx); the sweep fills only the last --sheen-frac of it (about 1.2 s). */
+@property --sheen-t { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes sheen { from { --sheen-t: 0; } to { --sheen-t: 1; } }
 .sheen { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.sheen::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.045), transparent); animation: sheen 7s ease-in-out calc(var(--i, 0) * 900ms) infinite; }
+.sheen::after, .btn-sheen::after {
+  --s: clamp(0, (var(--sheen-t) - 1 + var(--sheen-frac)) / var(--sheen-frac), 1);
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; pointer-events: none;
+  transform: translateX(calc(-130% + 460% * var(--s) * var(--s) * (3 - 2 * var(--s)))) skewX(-18deg);
+}
+.sheen::after { width: 38%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.045), transparent); animation: sheen var(--sheen-period, 40s) linear var(--sheen-delay, 0s) infinite; }
 .btn-sheen { position: relative; overflow: hidden; }
-.btn-sheen::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(41, 151, 255, 0.35), transparent); animation: sheen 3.2s ease-in-out infinite; pointer-events: none; }
+.btn-sheen::after { --sheen-frac: 0.1; width: 45%; background: linear-gradient(90deg, transparent, rgba(41, 151, 255, 0.35), transparent); animation: sheen 12s linear -6s infinite; }
 /* Slow colour drift behind the whole page. */
 @keyframes aurora { 0% { transform: translate3d(-6%, -4%, 0) scale(1); } 50% { transform: translate3d(6%, 5%, 0) scale(1.15); } 100% { transform: translate3d(-6%, -4%, 0) scale(1); } }
 .aurora { position: fixed; inset: -20%; z-index: 0; pointer-events: none; background: radial-gradient(38% 32% at 22% 28%, rgba(41, 151, 255, 0.10), transparent 70%), radial-gradient(34% 30% at 78% 68%, rgba(48, 209, 88, 0.07), transparent 70%), radial-gradient(28% 26% at 62% 18%, rgba(191, 90, 242, 0.06), transparent 70%); animation: aurora 22s ease-in-out infinite; }

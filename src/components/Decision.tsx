@@ -29,7 +29,8 @@ function gamma(a: number, r: () => number): number {
 }
 const beta = (a: number, b: number, r: () => number) => { const x = gamma(a, r); return x / (x + gamma(b, r)); };
 
-export type Pick = { v: Variant; n: number; k: number; perVisit: number; sure: number; real: number };
+export type Ranked = { v: Variant; n: number; k: number; share: number };
+export type Pick = { v: Variant; n: number; k: number; perVisit: number; sure: number; real: number; top: Ranked[] };
 
 /** The version to launch: highest revenue per buyer visit among versions buyers have seen. `sure` is the chance it
  * truly earns the most per visit, from 2,000 draws of each version's Beta(1 + sales, 1 + misses) buy rate. */
@@ -45,25 +46,49 @@ export function pickWinner(variants: Variant[], salesBy: Map<string, number>, vi
   }
   const j = wins.indexOf(Math.max(...wins));
   const x = seen[j];
-  return { ...x, perVisit: (x.v.price_cents * (x.k + 1)) / (x.n + 2), sure: wins[j] / 2000, real: realRate(x.k, x.n, agentMean || 0.3) };
+  const top = seen.map((y, i) => ({ ...y, share: wins[i] / 2000 })).sort((a, b) => b.share - a.share).slice(0, 3);
+  return { ...x, perVisit: (x.v.price_cents * (x.k + 1)) / (x.n + 2), sure: wins[j] / 2000, real: realRate(x.k, x.n, agentMean || 0.3), top };
 }
+
+/** Under this share of draws the leader is only leading, not a winner. */
+export const CLEAR_WINNER = 0.5;
 
 export function LaunchThis({ pick }: { pick: Pick | null }) {
   const sure = useCountUp(pick ? pick.sure * 100 : null);
   const price = useCountUp(pick ? pick.v.price_cents / 100 : null);
   const perVisit = useCountUp(pick ? pick.perVisit / 100 : null);
-  if (!pick) return <div className="grid flex-1 place-items-center text-center text-ink-3">Send buyers to see which version to launch.</div>;
+  if (!pick) return <div className="grid flex-1 place-items-center py-6 text-center text-ink-3">Send buyers to see which version to launch.</div>;
+  const clear = pick.sure >= CLEAR_WINNER;
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="line-clamp-2 text-xl font-semibold leading-snug" title={pick.v.title}>{pick.v.title}</div>
-      <div className="mt-3 flex items-baseline gap-3">
-        <span className="text-5xl font-semibold tabular-nums tracking-tight">€{Math.round(price ?? 0)}</span>
-        <span className="text-ink-2">{pick.k} of {pick.n} agent buyers bought</span>
+    <div className="flex min-h-0 flex-col">
+      <div className="text-xs font-medium uppercase tracking-wider text-ink-3">{clear ? "1 · launch this" : "1 · leading so far"}</div>
+      <div className="mt-1 flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <div className="truncate text-xl font-semibold leading-snug" title={pick.v.title}>{pick.v.title}</div>
+          <div className="mt-1 flex items-baseline gap-3">
+            <span className="text-5xl font-semibold tabular-nums tracking-tight">€{Math.round(price ?? 0)}</span>
+            <span className="truncate text-ink-2">{pick.k} of {pick.n} agent buyers bought</span>
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className={`text-4xl font-semibold tabular-nums tracking-tight ${clear ? "text-sale" : "text-ink"}`}>{Math.round(sure ?? 0)}%</div>
+          <div className="text-xs text-ink-3">of draws ahead</div>
+        </div>
       </div>
-      <div className="mt-3 text-sm text-ink-2">
-        <span className="font-medium text-ink">Ahead in {Math.round(sure ?? 0)}% of draws</span> among the piloted versions
-        <span className="text-ink-3"> · about €{(perVisit ?? 0).toFixed(2)} per agent visit · real shoppers: about {Math.round(pick.real * 1000)} in 1,000</span>
-      </div>
+      <div className="mt-2 truncate text-sm text-ink-3">about €{(perVisit ?? 0).toFixed(2)} per agent visit · real shoppers: about {Math.round(pick.real * 1000)} in 1,000</div>
+      {pick.top.length > 1 && (
+        <ol className="mt-3 border-t border-hairline">
+          {pick.top.slice(1).map((r, i) => (
+            <li key={r.v.id} className="flex items-center gap-3 border-b border-hairline py-1.5 text-sm last:border-b-0" title={r.v.title}>
+              <span className="w-4 shrink-0 tabular-nums text-ink-3">{i + 2}</span>
+              <span className="min-w-0 flex-1 truncate text-ink-2">{r.v.title}</span>
+              <span className="shrink-0 tabular-nums text-ink-3">€{Math.round(r.v.price_cents / 100)} · {r.k}/{r.n}</span>
+              <span className="relative h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-card-2"><span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${Math.round(r.share * 100)}%` }} /></span>
+              <span className="w-10 shrink-0 text-right font-medium tabular-nums text-ink">{Math.round(r.share * 100)}%</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -172,43 +197,70 @@ export function TwinFan({ twins, variants, buyerTypes, salesBy, viewsBy, rep }: 
   }, [twins, variants, buyerTypes, salesBy, viewsBy, rep]);
   const actual = useCountUp(model && model.visits ? (100 * model.sold) / model.visits : null);
   const said = useCountUp(model && model.visits ? (100 * model.expected) / model.visits : null);
+  // The chart is drawn at the box's pixel size, so labels keep their size at any width.
+  const box = useRef<HTMLDivElement>(null);
+  const hasModel = model != null;
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasModel]);
   if (!model) return <div className="grid flex-1 place-items-center text-center text-ink-3">The demand curves appear when an idea is planted.</div>;
-  const W = 480, H = 210, L = 34, R = 8, T = 8, B = 24;
+  const W = size?.w ?? 0, H = size?.h ?? 0, L = 8, R = 8, T = 10, B = 30;
   const X = (c: number) => L + ((c - model.x0) / (model.x1 - model.x0)) * (W - L - R), Y = (p: number) => H - B - (Math.min(p, model.top) / model.top) * (H - T - B);
   const path = (ys: number[]) => ys.map((y, i) => `${i ? "L" : "M"}${X(model.xs[i]).toFixed(1)} ${Y(y).toFixed(1)}`).join(" ");
-  const ticks = [0, 0.5, 1].map((f) => model.x0 + f * (model.x1 - model.x0));
+  const steps = [0, 0.25, 0.5, 0.75, 1];
+  const ticks = steps.map((f) => model.x0 + f * (model.x1 - model.x0));
   const gap = model.visits ? model.sold - model.expected : 0;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-1 text-ink-2">
+      <div className="mb-1 text-lg text-ink-2">
         {model.visits > 0
-          ? <>Buyers bought <span className="text-2xl font-semibold tabular-nums text-sale">{Math.round(actual ?? 0)}%</span> of visits · the twin now says <span className="text-2xl font-semibold tabular-nums text-ink">{Math.round(said ?? 0)}%</span></>
-          : <><span className="text-2xl font-semibold tabular-nums text-ink">{model.alive}</span> demand curves, no buyer visits yet</>}
+          ? <>Buyers bought <span className="text-4xl font-semibold tabular-nums tracking-tight text-sale">{Math.round(actual ?? 0)}%</span> of visits · the twin now says <span className="text-4xl font-semibold tabular-nums tracking-tight text-ink">{Math.round(said ?? 0)}%</span></>
+          : <><span className="text-4xl font-semibold tabular-nums text-ink">{model.alive}</span> demand curves, no agent-buyer visits yet</>}
       </div>
       <div className="mb-2 text-sm text-ink-3">
-        Each faint line is one guess at how the buy rate falls as the price rises. Green dots are what agent buyers did.{" "}
+        Each faint line is one candidate demand curve: how the buy rate falls as the price rises. Green dots are what agent buyers did.{" "}
         {model.visits > 0 && Math.abs(gap) / model.visits > 0.03 && <span className="text-ink-2">Dots {gap > 0 ? "above" : "below"} the lines: the twin is predicting too {gap > 0 ? "few" : "many"} sales.</span>}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Market twin demand curves against observed buy rates">
-        <defs><clipPath id="fan-clip"><rect x={L} y={T} width={W - L - R} height={H - T - B} /></clipPath></defs>
-        {[0, 0.5, 1].map((f) => (
-          <g key={f}>
-            <line x1={L} x2={W - R} y1={Y(f * model.top)} y2={Y(f * model.top)} stroke="var(--hairline)" />
-            <text x={L - 6} y={Y(f * model.top) + 4} fill="var(--ink-3)" fontSize="11" textAnchor="end">{Math.round(100 * f * model.top)}%</text>
-          </g>
-        ))}
-        {ticks.map((c, i) => <text key={i} x={X(c)} y={H - 6} fill="var(--ink-3)" fontSize="11" textAnchor={i === 0 ? "start" : i === 2 ? "end" : "middle"}>€{Math.round(c / 100)}</text>)}
-        <g clipPath="url(#fan-clip)">
-          {model.curves.map((c, i) => <path key={i} d={path(c.ys)} fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.13} className="fan-line" />)}
-          <path d={path(model.mean)} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" className="fan-line" />
-          {model.obs.map((o) => (
-            <circle key={o.v.id} cx={X(o.v.price_cents)} cy={Y(o.k / o.n)} r={Math.min(9, 2.5 + Math.sqrt(o.n))} fill="var(--sale)" fillOpacity={o.v.status === "live" ? 0.9 : 0.45} stroke="#0b0b0d" strokeWidth="1" className={o.v.status === "live" ? "twinkle" : ""}>
-              <title>{`${o.v.title}\n€${(o.v.price_cents / 100).toFixed(0)} · ${o.k} of ${o.n} agent buyers bought`}</title>
-            </circle>
-          ))}
-        </g>
-      </svg>
-      <div className="mt-1 line-clamp-1 text-xs text-ink-3">White line: the twin&apos;s average. Curves drawn for “{model.base.title}” at each price; bigger dot = more visits.</div>
+      <div ref={box} className="relative min-h-[180px] flex-1">
+        {size && W > 40 && H > 60 && (
+          <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 overflow-visible" role="img" aria-label="Market twin demand curves against observed buy rates">
+            <defs>
+              <clipPath id="fan-clip"><rect x={0} y={T} width={W} height={H - T - B} /></clipPath>
+              <linearGradient id="fan-fade-x" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.1" stopColor="#fff" /><stop offset="0.88" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+              <linearGradient id="fan-fade-y" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.14" stopColor="#fff" /><stop offset="1" stopColor="#fff" /></linearGradient>
+              <mask id="fan-mask-x" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}><rect width={W} height={H} fill="url(#fan-fade-x)" /></mask>
+              <mask id="fan-mask-y" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}><rect width={W} height={H} fill="url(#fan-fade-y)" /></mask>
+              <radialGradient id="fan-glow" cx="0.5" cy="0.62" r="0.55"><stop offset="0" stopColor="var(--accent)" stopOpacity="0.1" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient>
+            </defs>
+            <rect width={W} height={H} fill="url(#fan-glow)" />
+            <g mask="url(#fan-mask-x)">
+              <g mask="url(#fan-mask-y)">
+                {steps.map((f) => <line key={f} x1={0} x2={W} y1={Y(f * model.top)} y2={Y(f * model.top)} stroke="var(--hairline)" />)}
+                <g clipPath="url(#fan-clip)">
+                  {model.curves.map((c, i) => <path key={i} d={path(c.ys)} fill="none" stroke="var(--accent)" strokeWidth="1.25" opacity={0.16} className="fan-line" />)}
+                  <path d={path(model.mean)} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" className="fan-line" />
+                </g>
+              </g>
+            </g>
+            {steps.slice(1).map((f) => <text key={f} x={L + 2} y={Y(f * model.top) - 5} fill="var(--ink-3)" fontSize="13">{Math.round(100 * f * model.top)}%</text>)}
+            <text x={L + 2} y={Y(0) - 5} fill="var(--ink-3)" fontSize="13">0% buy rate</text>
+            {ticks.map((c, i) => <text key={i} x={X(c)} y={H - 8} fill="var(--ink-2)" fontSize="13" textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}>€{Math.round(c / 100)}</text>)}
+            <g>
+              {model.obs.map((o) => (
+                <circle key={o.v.id} cx={X(o.v.price_cents)} cy={Y(o.k / o.n)} r={Math.min(11, 3.5 + Math.sqrt(o.n))} fill="var(--sale)" fillOpacity={o.v.status === "live" ? 0.9 : 0.45} stroke="#0b0b0d" strokeWidth="1" className={o.v.status === "live" ? "twinkle" : ""}>
+                  <title>{`${o.v.title}\n€${(o.v.price_cents / 100).toFixed(0)} · ${o.k} of ${o.n} agent buyers bought`}</title>
+                </circle>
+              ))}
+            </g>
+          </svg>
+        )}
+      </div>
+      <div className="mt-1 line-clamp-1 text-xs text-ink-3">Price along the bottom. White line: the twin&apos;s average. Curves drawn for “{model.base.title}” at each price; bigger dot = more visits.</div>
     </div>
   );
 }
