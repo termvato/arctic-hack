@@ -133,3 +133,36 @@ test("runGeneration: a generation already judged elsewhere is not written twice"
   expect(state.variants.filter((x) => x.generation === 1)).toHaveLength(RULES.poolSize);
   expect(new Set(state.variants.map((x) => x.id)).size).toBe(state.variants.length);
 });
+
+test("later generations: children change one or two axes and say which; an old stored tree without levels still runs", async () => {
+  const { evolve, state } = memoryEvolve();
+  const tree = await evolve.createTree({ text: "iphone for 200$", origin: "founder" });
+  await evolve.runGeneration(tree.id);
+  const kids = state().variants.filter((v) => v.parent_id);
+  expect(kids.length).toBeGreaterThan(0);
+  for (const k of kids) {
+    expect(k.changed_axes!.length).toBeGreaterThanOrEqual(1);
+    expect(k.changed_axes!.length).toBeLessThanOrEqual(2);
+    expect(k.product_type).toBe("other");
+    expect(k.title).toMatch(/iphone/i);
+  }
+
+  // The same store as written before the combination design: no levels, no changed_axes.
+  const old = memoryEvolve();
+  const t2 = await old.evolve.createTree({ text: "a planner for dog walkers", origin: "founder" });
+  const stripped = old.state();
+  for (const v of stripped.variants) {
+    delete v.levels;
+    delete v.changed_axes;
+  }
+  const reloaded = AppState.parse(JSON.parse(JSON.stringify(stripped)));
+  expect(reloaded.variants.every((v) => v.levels === undefined)).toBe(true);
+  let st = reloaded;
+  const store = { load: () => structuredClone(st), update: (fn: (s: AppState) => void) => { const s = structuredClone(st); fn(s); st = AppState.parse(s); return s; } };
+  const creem = { launch: async (v: Variant) => ({ creem_product_id: `prod_${v.id}`, checkout_url: `https://creem.io/test/product/prod_${v.id}` }) };
+  const e = createEvolve({ needs: needsLane, variants: variantsLane, world: worldLane, pick: (a, b, c, k) => pickLive(a, b, c, k), posterior: (v, t, b, k, n) => posterior(v, t, b, k, n), creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
+  await e.runGeneration(t2.id);
+  const next = st.variants.filter((v) => v.generation === 1);
+  expect(next).toHaveLength(RULES.poolSize);
+  expect(next.every((v) => v.levels)).toBe(true);
+});

@@ -18,6 +18,10 @@ export type Need = z.infer<typeof Need>;
 
 /** One business variant: a node in the tree. */
 export const VariantStatus = z.enum(["sim", "live", "dead", "winner"]);
+/** One level of one design axis on a variant (audience, format, pitch angle, price), e.g. {id: "price:16000", label: "€160"}. */
+export const LevelRef = z.object({ id: z.string(), label: z.string() });
+export const DesignAxis = z.enum(["audience", "format", "pitch", "price"]);
+
 export const Variant = z.object({
   id: Id,
   tree_id: Id,
@@ -40,6 +44,9 @@ export const Variant = z.object({
   status: VariantStatus,
   creem_product_id: z.string().nullable(),
   checkout_url: z.string().url().nullable(),
+  // Optional, so stored variants from before the combination design still load.
+  levels: z.object({ audience: LevelRef, format: LevelRef, pitch: LevelRef, price: LevelRef }).optional(), // the version's level on each axis
+  changed_axes: z.array(DesignAxis).optional(), // axes changed vs parent_id (one or two)
 });
 export type Variant = z.infer<typeof Variant>;
 

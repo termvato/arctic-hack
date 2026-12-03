@@ -12,7 +12,8 @@ test("generate: N valid gen-0 sim variants, unique ids, deterministic (mock)", a
   expect(new Set(a.map((v) => v.id)).size).toBe(24);
   expect(a.every((v) => v.generation === 0 && v.parent_id === null && v.status === "sim" && v.sim === null)).toBe(true);
   expect(JSON.stringify(a)).toBe(JSON.stringify(b));
-  expect(new Set(a.map((v) => v.product_type)).size).toBeGreaterThan(3);
+  expect(new Set(a.map((v) => v.product_type)).size).toBe(3); // three formats
+  expect(a.every((v) => v.levels && v.levels.audience.label === v.audience && v.levels.price.id === `price:${v.price_cents}`)).toBe(true);
 });
 
 test("generate with a later generation gives different ids", async () => {
@@ -22,9 +23,9 @@ test("generate with a later generation gives different ids", async () => {
   expect(a.some((v) => b.some((w) => w.id === v.id))).toBe(false);
 });
 
-test("mutate: children change exactly one axis and record it", async () => {
+test("mutate: children change one or two axes and record them", async () => {
   const [parent] = await variantsLane.generate(need, 1);
-  const kids = await variantsLane.mutate({ ...parent, status: "winner" }, 4);
+  const kids = await variantsLane.mutate({ ...parent, status: "winner" }, 4, { focus: "pitch" });
   expect(kids).toHaveLength(4);
   for (const k of kids) {
     expect(() => Variant.parse(k)).not.toThrow();
@@ -32,10 +33,13 @@ test("mutate: children change exactly one axis and record it", async () => {
     expect(k.generation).toBe(1);
     expect(k.status).toBe("sim");
     expect(k.mutation).toBeTruthy();
-    const changed = (["price_cents", "audience", "product_type", "pitch"] as const).filter((f) => k[f] !== parent[f]);
-    expect(changed.length).toBeGreaterThanOrEqual(1);
+    expect(k.changed_axes!.length).toBeGreaterThanOrEqual(1);
+    expect(k.changed_axes!.length).toBeLessThanOrEqual(2);
+    for (const a of ["audience", "format", "pitch", "price"] as const) expect(k.changed_axes!.includes(a)).toBe(k.levels![a].id !== parent.levels![a].id);
   }
-  expect(new Set(kids.map((k) => k.mutation!.split(" ")[0])).size).toBe(4); // 4 different axes
+  expect(kids[0].changed_axes).toEqual(["pitch"]); // the focus axis first
+  expect(kids[1].changed_axes).toContain("pitch");
+  expect(kids[1].changed_axes).toHaveLength(2);
 });
 
 test("live spec schema clamps long fields and odd prices instead of rejecting the spec", async () => {
@@ -58,13 +62,13 @@ test("audience mutations stay inside the tree's buyer types", async () => {
 
 // The founder's idea is the product (3 Dec: "iPhone for 200$" used to come back as playbooks and checklists about iPhones).
 test("a founder idea with a price is sold as itself, around that price", async () => {
-  const { typedPrice, heuristicBrief, priceLadder } = await import("@/variants");
+  const { typedPrice, heuristicBrief, priceLevels } = await import("@/variants");
   expect(typedPrice("iphone for 200$")).toBe(20000);
   expect(typedPrice("€12 meal plan")).toBe(1200);
   expect(typedPrice("dog walking, 30 euros")).toBe(3000);
   expect(typedPrice("A meal-prep plan for students on 30 euros a week")).toBeNull(); // a budget, not a selling price
   expect(typedPrice("a dataset of 140 servo trajectories")).toBeNull();
-  expect(priceLadder(20000, 6)).toEqual([20000, 16000, 25000, 12000, 30000, 18000]);
+  expect(priceLevels(20000).map((l) => l.cents)).toEqual([12000, 16000, 20000, 25000]);
 
   const phone: Need = { ...need, id: "need-phone", text: "iphone for 200$" };
   expect(heuristicBrief(phone).kind).toBe("offer");
@@ -85,8 +89,7 @@ test("an offer never mutates into a guide about the product", async () => {
   const [parent] = await variantsLane.generate(phone, 1);
   for (let k = 0; k < 5; k++) {
     const kids = await variantsLane.mutate({ ...parent, id: `${parent.id}-${k}` }, 4);
-    expect(kids.every((c) => c.product_type === "other")).toBe(true);
-    expect(new Set(kids.map((c) => c.mutation!.split(" ")[0])).size).toBe(4);
+    expect(kids.every((c) => c.product_type === "other" && /iphone/i.test(c.title))).toBe(true);
   }
 });
 
@@ -95,7 +98,7 @@ test("a digital idea keeps the product-type spread, and a typed price is among t
   const plan: Need = { ...need, id: "need-plan", text: "a weekly meal-prep plan PDF for student athletes for €12" };
   expect(heuristicBrief(plan)).toMatchObject({ kind: "digital", anchor_cents: 1200 });
   const vs = await variantsLane.generate(plan, 24);
-  expect(new Set(vs.map((v) => v.product_type)).size).toBeGreaterThan(3);
-  expect(vs.some((v) => v.price_cents === 1200)).toBe(true);
+  expect(new Set(vs.map((v) => v.product_type)).size).toBe(3);
+  expect(vs.filter((v) => v.price_cents === 1200)).toHaveLength(6); // the typed price is one of 4 price levels
   expect(heuristicBrief({ ...plan, origin: "discovery" }).kind).toBe("digital");
 });
