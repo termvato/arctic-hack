@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useAppState } from "./useAppState";
 import { useBuyers } from "./useBuyers";
 import { Lineage } from "./Lineage";
+import { BuyerQuotes } from "./BuyerQuotes";
 import { ErrorChart } from "./ErrorChart";
 import { TwinStrip } from "./TwinStrip";
 import { LiveCards } from "./LiveCards";
@@ -186,6 +187,9 @@ export function Dashboard() {
               <Planting active={planting} />
               <GenSummary result={gen} />
               <Evolution variants={view.variants} salesBy={view.salesBy} />
+              <div className="flex min-h-0 flex-1 flex-col pt-5">
+                <BuyerQuotes decisions={buyers.decisions} variants={view.variants} running={buyers.running} max={6} />
+              </div>
             </div>
             <div className="mt-3 flex gap-5 text-xs text-ink-3">
               <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-accent align-middle" />live · winner</span>
@@ -199,8 +203,12 @@ export function Dashboard() {
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               {live.length ? (
                 live.map((v) => (
-                  <div key={v.id} className="flex items-baseline gap-3 border-b border-hairline py-2.5 last:border-b-0">
-                    <span className="min-w-0 flex-1 truncate text-[15px]" title={v.title}>{v.title}</span>
+                  <div key={v.id} className="flex items-center gap-3 border-b border-hairline py-2 last:border-b-0">
+                    <span className="min-w-0 flex-1" title={`${v.title}\n${v.pitch}`}>
+                      <span className="block truncate text-[15px]">{v.title}</span>
+                      {/* What sets it apart from its siblings: titles can repeat across one idea's variants. */}
+                      <span className="block truncate text-sm text-ink-3">{v.product_type} · for {v.audience}{v.mutation ? ` · ${v.mutation}` : ""}</span>
+                    </span>
                     <span className="text-lg font-semibold tabular-nums">{fmtEur(v.price_cents)}</span>
                     <span className={`w-14 text-right text-sm tabular-nums ${view.salesBy.get(v.id) ? "font-medium text-sale" : "text-ink-3"}`}>{view.salesBy.get(v.id) ?? 0} sold</span>
                   </div>

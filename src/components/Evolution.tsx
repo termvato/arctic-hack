@@ -45,7 +45,7 @@ export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy:
   const hidden = all.length - gens.length;
   if (!gens.length) return <div className="grid flex-1 place-items-center text-xl text-ink-3">Plant an idea to start.</div>;
   return (
-    <div className="flex min-h-0 flex-1 gap-4 overflow-hidden pb-1">
+    <div className="flex gap-4 overflow-hidden pb-1">
       {hidden > 0 && (
         <div className="flex w-10 shrink-0 flex-col items-center justify-center gap-1 text-xs text-ink-3" title={`${hidden} earlier generations: open All ideas`}>
           <span className="text-lg">⋯</span>
