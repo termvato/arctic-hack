@@ -1,0 +1,136 @@
+// Claude agent buyers: the real side of the loop (test mode).
+// Each visit: a persona drawn from the tree's buyer types reads a live variant (what the checkout page shows),
+// decides with Claude, and logs one agent view. A "buy" goes through the real CREEM test checkout
+// (Playwright + test card); the sale reaches state only through the CREEM webhook, never written here.
+import fs from "node:fs";
+import type { BuyerType, Variant } from "@/contracts";
+import { load, mode, update } from "@/db";
+import { completeJson } from "@/llm";
+import { agentCheckout } from "@/creem";
+import { payTestCheckout } from "./checkout";
+
+export type AgentDecision = {
+  at: string;
+  tree_id: string;
+  variant_id: string;
+  persona: string;
+  budget_cents: number;
+  buy: boolean;
+  reason: string;
+  paid: boolean | null; // null = not attempted (no buy), false = checkout failed
+};
+
+const LOG = "data/agent_buyers.json";
+
+function seeded(seed: number) {
+  let s = seed % 2147483647 || 1;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+function normal(r: () => number) {
+  return Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
+}
+function pickType(types: BuyerType[], r: () => number): BuyerType {
+  let u = r();
+  for (const t of types) if ((u -= t.share) <= 0) return t;
+  return types[types.length - 1];
+}
+
+export function samplePersona(types: BuyerType[], r: () => number) {
+  const t = pickType(types, r);
+  const budget_cents = Math.max(100, Math.round(t.wtp_median_cents * Math.exp(t.wtp_spread * normal(r))));
+  return { type: t, budget_cents, label: `${t.label} (${t.kind})` };
+}
+
+const SYSTEM = `You are a shopper deciding whether to buy one digital product right now.
+Most visitors leave without buying (typical conversion is 1-5%). Buy only if this product clearly fits your situation, you'd use it this week, and the price is within your budget and feels worth it. Walking away is normal.
+Reply with JSON only: {"buy": true|false, "reason": "<one short sentence in first person>"}`;
+
+export async function decide(v: Variant, persona: ReturnType<typeof samplePersona>): Promise<{ buy: boolean; reason: string }> {
+  const prompt = `Who you are: ${persona.label}. You care about: ${persona.type.cares_about.join(", ") || "value"}.
+Your budget for something like this: €${(persona.budget_cents / 100).toFixed(2)}.
+
+The product page:
+Title: ${v.title}
+Price: €${(v.price_cents / 100).toFixed(2)} (one-time)
+For: ${v.audience}
+${v.pitch}`;
+  const out = await completeJson<{ buy?: unknown; reason?: unknown }>({ prompt, system: SYSTEM, model: "fast", maxTokens: 120, tag: "agent-buyer" });
+  return { buy: out.buy === true, reason: typeof out.reason === "string" ? out.reason.slice(0, 200) : "" };
+}
+
+function appendLog(rows: AgentDecision[]) {
+  fs.mkdirSync("data", { recursive: true });
+  let all: AgentDecision[] = [];
+  try {
+    all = JSON.parse(fs.readFileSync(LOG, "utf8"));
+  } catch {}
+  fs.writeFileSync(LOG, JSON.stringify([...all, ...rows].slice(-2000), null, 1));
+}
+
+export function readAgentLog(tree_id?: string): AgentDecision[] {
+  try {
+    const all: AgentDecision[] = JSON.parse(fs.readFileSync(LOG, "utf8"));
+    return tree_id ? all.filter((d) => d.tree_id === tree_id) : all;
+  } catch {
+    return [];
+  }
+}
+
+/** One round of agent shopping on a tree's live variants. Live mode only; in mock mode evolve simulates reality itself. */
+export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?: number; maxCheckouts?: number; seed?: number }) {
+  if (mode() !== "live") return { skipped: "mock mode: evolve simulates buyers", decisions: [] as AgentDecision[] };
+  const s = load();
+  const tree = s.trees.find((t) => t.id === opts.tree_id);
+  if (!tree) throw new Error(`no tree ${opts.tree_id}`);
+  const need = s.needs.find((n) => n.tree_id === tree.id);
+  const types = s.buyer_types.filter((b) => b.need_id === need?.id);
+  const live = s.variants.filter((v) => v.tree_id === tree.id && v.status === "live" && v.creem_product_id);
+  if (!types.length || !live.length) return { skipped: "no buyer types or no live variants with a CREEM product", decisions: [] };
+
+  const r = seeded(opts.seed ?? Date.now());
+  const visits = live.flatMap((v) => Array.from({ length: opts.visitsPerVariant ?? 4 }, () => ({ v, persona: samplePersona(types, r) })));
+
+  // Decide all visits in parallel (the llm client caps concurrency).
+  const decided = await Promise.all(
+    visits.map(async ({ v, persona }) => {
+      const d = await decide(v, persona).catch((e) => ({ buy: false, reason: `error: ${String(e).slice(0, 80)}` }));
+      return { v, persona, ...d };
+    }),
+  );
+
+  // Every visit is a real agent view.
+  update((st) => {
+    for (const { v } of decided) st.exposures.push({ variant_id: v.id, source: "agent", views: 1 });
+  });
+
+  // Buys go through the real CREEM test checkout, 3 browsers at a time. The webhook records the sale.
+  const buys = decided.filter((d) => d.buy).slice(0, opts.maxCheckouts ?? 12);
+  const paid = new Map<number, boolean>();
+  for (let i = 0; i < buys.length; i += 3) {
+    await Promise.all(
+      buys.slice(i, i + 3).map(async (d, j) => {
+        try {
+          const url = await agentCheckout(d.v.creem_product_id!, `agent-${d.v.id}-${Date.now()}-${i + j}`);
+          const res = await payTestCheckout({ url, email: `agent+${Date.now()}${i + j}@example.com`, name: d.persona.type.label.slice(0, 40) });
+          paid.set(decided.indexOf(d), res.ok);
+        } catch {
+          paid.set(decided.indexOf(d), false);
+        }
+      }),
+    );
+  }
+
+  const at = new Date().toISOString();
+  const rows: AgentDecision[] = decided.map((d, i) => ({
+    at,
+    tree_id: tree.id,
+    variant_id: d.v.id,
+    persona: d.persona.label,
+    budget_cents: d.persona.budget_cents,
+    buy: d.buy,
+    reason: d.reason,
+    paid: d.buy ? (paid.get(i) ?? false) : null,
+  }));
+  appendLog(rows);
+  return { decisions: rows, views: rows.length, buys: buys.length, paid: [...paid.values()].filter(Boolean).length };
+}
