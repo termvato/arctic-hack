@@ -51,3 +51,9 @@
 ## 13:20 Fit param: held-out check, motion approved
 - Fresh live tree (drone pilots, 2 generations, 32 sales total on the laptop): fit learned vs fixed gives |error| 0.308 vs 0.309, log-lik -2.02 vs -2.13. No gain where audiences already match; a big gain (0.355 → 0.214) where they don't. Keep it: it never hurts, and it helps on mismatch.
 - Kirill may add `motion` (pinned, lockfile, check green, never blocks demo clicks).
+
+## 13:50 Real recorded purchases (REES46 cosmetics, Oct 2019), Vato approved the download
+- Real conversion is 2.86% pooled, median product 2.8%; kappa across products is about 80; within-category price elasticity of conversion is -0.25.
+- LLM buyers are 10-25x too eager and about 5x too price-sensitive; our price curve is too steep too. The kill rule (3 views, 0 sales) would kill 79% of good real products.
+- Next: priors from REES46 (interest centred at about 3%, WTP sigma about 1.6); a posterior-based kill rule (Kirill's lane).
+- Added src/proxy.ts: basic auth when DEMO_PASSWORD is set, for exposing the laptop through a tunnel (Vato is in Finland, the laptop in Luton).

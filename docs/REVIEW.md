@@ -123,17 +123,43 @@ Synthetic recovery test, 12 hidden markets, held-out error in percentage points:
 - With 3 visits per variant, the observed rate can only be 0, 33, 67 or 100%. A perfect model still scores about 0.2 |error| (**modelled**: binomial expectation).
 - So our "error drops each generation" chart is mostly noise at the demo's visit counts. Live trees showed 0.29 → 0.28, and 0.11 → 0.27.
 
+
+### 4.8 Real recorded purchases (REES46 cosmetics shop, Oct 2019; 1.6M product views, 41k products, attribution licence)
+Script `scripts/rees46.py`. Views and buys counted per session.
+
+**Measured on real shoppers:**
+- Pooled conversion **2.86%**. Per product (50+ views): median 2.8%, p90 6.6%, p99 10.6%.
+- Beta-binomial fit across products: mean 3.2%, **κ ≈ 80**.
+- **Price elasticity of conversion within category: −0.25** (90% interval −0.28 to −0.23; 6,515 products, 211 categories). Conversion by price band:
+
+| Price band | Conversion |
+|---|---|
+| $0–3 | 3.9% |
+| $3–6 | 2.9% |
+| $6–10 | 2.6% |
+| $10–20 | 2.3% |
+| $20–40 | 1.6% |
+| $40+ | 1.0% |
+
+- **Kill rule check:** of the 1,476 products that convert at 5% or more, **79% would be killed** by "0 buys in the first 3 views".
+
+**What it means:**
+- LLM buyers are **10–25x too eager**: 30–75% conversion against about 3%.
+- They are also **far too price-sensitive**. From €3 to €39 they drop 9x, where real shoppers drop about 1.9x (13^−0.25). Our own price curve drops 16x, so it is also too steep.
+- At real conversion rates a variant needs about 100 or more views before a kill decision means anything.
+- **Caveats:** cosmetics, not digital products. The elasticity is cross-sectional within category (expensive items may also be better), not a randomised price test.
+
 ## 5. Assumptions
 
 | # | Assumption | Status | Evidence / test |
 |---|---|---|---|
-| A1 | WTP per buyer type is log-normal, and P(buy) follows P(WTP ≥ price) | Shape supported | §4.3: LLM buyers fall with price the same way; no human data yet |
-| A2 | The base interest rate (share of visitors in the market) is 1–90%, log-uniform | **Untested on humans** | LLM buyers sit about 7x above our level, so the level is unidentified without human data |
+| A1 | WTP per buyer type is log-normal, and P(buy) follows P(WTP ≥ price) | Form OK; **too steep** | REES46 elasticity is −0.25 (§4.8); LLM buyers and our curve are 5–10x steeper. The WTP spread must be much wider (σ ≈ 1.6) |
+| A2 | The base interest rate (share of visitors in the market) is 1–90%, log-uniform | **Wrong for humans** | REES46: real conversion is about 3% (§4.8); the prior should centre on about 3% |
 | A3 | Buyer types from web evidence (Keenable) beat a prior | **Not supported** | §4.4: evidence = prior at n = 19 |
 | A4 | Visits are correlated, κ = 30 | **Untested** | §4.5: it caps learning; it should be fitted on real data |
 | A5 | Audience fit matters, and its weight is learned | Supported for agents | §4.6; humans unknown |
 | A6 | Agent buyers are a stand-in for reality | **Weak** | They are LLMs. Now multi-engine (Claude, DeepSeek, Kimi, GLM on Verda) so no single model's taste dominates; still not human |
-| A7 | 3 views and 0 sales is enough to kill a variant | Convenient, not principled | Under p = 0.3 the chance of 0/3 is 34%. We kill good variants often (**modelled**) |
+| A7 | 3 views and 0 sales is enough to kill a variant | **Refuted for humans** | REES46: 79% of good products would be killed (§4.8). It only works with LLM buyers' inflated rates |
 | A8 | Revenue per view is the right objective | Standard | cited: Misra et al. 2019 price bandits |
 | A9 | The backtest outcomes (strong/weak launch) are labelled fairly | Partly | Labels come from public launch reports; n = 19 gives a 95% interval of about ±0.4 on ρ |
 
@@ -142,7 +168,7 @@ Synthetic recovery test, 12 hidden markets, held-out error in percentage points:
 1. **No human purchase data.** Options:
    - (a) Humans buy with the test card: judges or the crowd at the event. No money, but real decisions.
    - (b) CREEM live mode at €1. Real revenue, but it needs account verification and delivery, and it breaks our test-only rule.
-   - (c) **Calibrate on a public recorded dataset:** REES46 e-commerce events (view, cart, purchase, with price per product; cosmetics shop, 2019-Oct, 87 MB, no login, attribution licence). Fit κ (overdispersion), the price elasticity and the base conversion level on millions of real sessions, then use those as priors. Proposed next.
+   - (c) **Done (§4.8). Calibrate on a public recorded dataset:** REES46 e-commerce events (view, cart, purchase, with price per product; cosmetics shop, 2019-Oct, 87 MB, no login, attribution licence). Fit κ (overdispersion), the price elasticity and the base conversion level on millions of real sessions, then use those as priors. Proposed next.
 2. **The error chart is noise-dominated.** Fixes:
    - more visits per variant (cheap for decisions, slow for checkouts, about 40–70 s each, 3 in parallel);
    - use the model's buy probability (logprobs) instead of a sampled choice (cited: Sun & Zhang 2025, about 20x less variance);
