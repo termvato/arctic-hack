@@ -1,6 +1,6 @@
 # No founder should launch on gut.
 
-## Main pitch: Keenable and CREEM version (Vato, about 100 s plus the live demo)
+## Main pitch: Keenable and CREEM version (Vato, about 2 minutes plus the live demo)
 
 "Every launch is a bet on three things: who it is for, what it is, and what it costs. Get one wrong and months of work go into something nobody buys. In the records of one real shop we studied, 38 percent of the products never sold once.
 
@@ -19,7 +19,7 @@ Primordial is a world model for e-commerce. It stands on two things. Keenable is
 
 **Correct.** This is where CREEM makes it more than a simulation. Every promising version becomes a CREEM product with a real checkout, created through the API in seconds. Buyers go through that checkout, CREEM's webhooks report every order, and every order corrects the model, live. And when a version wins, it is already a CREEM product, ready to go on sale.
 
-**Proof.** Keenable's Time Machine lets us test this honestly: we replayed 19 real launches using only pages dated before each launch, and the model ranked what sold far better than price alone. On 1.6 million recorded shop sessions, our testing rule earned 1,222 dollars where a tuned A/B test earned 1,026, from the same 2,000 visits.
+**Proof.** Keenable's Time Machine lets us test this honestly: we replayed 19 real launches using only pages dated before each launch, and the model ranked what sold far better than price alone. And on recorded purchases: we started with 1.6 million sessions from one shop, where our testing rule earned 1,222 dollars against 1,026 for a tuned A/B test, from the same 2,000 visits. Then we confirmed it on a second month and on a second shop. It won on all three.
 
 We ran it on ourselves. We had robot-arm data and were going to charge 9 euros. Buyers going through CREEM checkout paid about as often at 79. It is on sale on CREEM today.
 
