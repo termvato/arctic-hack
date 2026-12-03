@@ -247,11 +247,15 @@ export function buildReport({ state, treeId, decisions, sim }: ReportInput): Rep
   const buyerTypes = state.buyer_types.filter((b) => b.need_id === need?.id);
   const reports = state.reports.filter((r) => r.tree_id === tree.id);
   const salesBy = new Map<string, number>(), revenueBy = new Map<string, number>(), viewsBy = new Map<string, number>();
-  for (const s of state.sales) {
+  // The agent market counts agent-buyer visits and orders only (QR-link orders are human). Older states and the
+  // fixture do not tag their visits as agent ones; they are counted whole, as on the rest of the dashboard.
+  const agentOnly = state.exposures.some((e) => e.source === "agent" && ids.has(e.variant_id));
+  const mine = <T extends { source: "human" | "agent" }>(xs: T[]) => (agentOnly ? xs.filter((x) => x.source === "agent") : xs);
+  for (const s of mine(state.sales)) {
     salesBy.set(s.variant_id, (salesBy.get(s.variant_id) ?? 0) + 1);
     revenueBy.set(s.variant_id, (revenueBy.get(s.variant_id) ?? 0) + s.amount_cents);
   }
-  for (const e of state.exposures) viewsBy.set(e.variant_id, (viewsBy.get(e.variant_id) ?? 0) + e.views);
+  for (const e of mine(state.exposures)) viewsBy.set(e.variant_id, (viewsBy.get(e.variant_id) ?? 0) + e.views);
   // Same pooled agent rate as the dashboard's Launch card, so the two never disagree.
   const allViews = state.exposures.reduce((a, e) => a + e.views, 0);
   const agentMean = allViews ? state.sales.length / allViews : 0.3;

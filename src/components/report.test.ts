@@ -142,6 +142,12 @@ describe("buildReport on the default fixture", () => {
     expect(risks(e)).toEqual([]);
     expect(reportText(e).match(/After the first pilot\./g)!.length).toBe(5);
   });
+  it("counts agent-buyer orders only once visits are tagged as agent ones", () => {
+    const tagged: AppState = { ...s, exposures: s.exposures.map((e) => ({ ...e, source: "agent" as const })) };
+    const agentSales = s.sales.filter((x) => x.source === "agent").length;
+    expect(agentSales).toBeLessThan(s.sales.length);
+    expect(buildReport({ state: tagged, treeId: "tree-1", decisions: [] })!.agent!.orders).toBeLessThanOrEqual(agentSales);
+  });
   it("returns null for an unknown idea", () => {
     expect(buildReport({ state: s, treeId: "nope", decisions: [] })).toBeNull();
   });
