@@ -21,17 +21,16 @@ export async function payTestCheckout(opts: { url: string; email: string; name: 
     await p.fill('input[placeholder="John Doe"]', opts.name);
     await p.click("button[type=submit]");
     const card = p.frameLocator('iframe[title="card-form"]');
-    await card.locator("input[name=number]").fill(TEST_CARD.number, { timeout: 30_000 });
-    await card.locator("input[name=expirationDate]").fill(TEST_CARD.exp);
-    await card.locator("input[name=cvv]").fill(TEST_CARD.cvv);
+    // y.uno validates on key events: paste-style fill() leaves Pay inert, so type the card key by key.
+    await card.locator("input[name=number]").pressSequentially(TEST_CARD.number, { delay: 25, timeout: 30_000 });
+    await card.locator("input[name=expirationDate]").pressSequentially(TEST_CARD.exp.replace("/", ""), { delay: 25 });
+    await card.locator("input[name=cvv]").pressSequentially(TEST_CARD.cvv, { delay: 25 });
+    await card.locator("input[name=cvv]").press("Tab");
     await p.fill("input[name=cardHolderName]", opts.name);
-    const before = p.url();
     await p.getByRole("button", { name: /^Pay €/ }).click();
-    await p.waitForURL((u) => u.toString() !== before, { timeout: 60_000 }).catch(() => {});
-    await p.waitForTimeout(2000);
+    // Success = CREEM confirms and navigates to .../<checkout id>/return (seen 3 Dec, then the checkout.completed webhook fires).
+    const ok = await p.waitForURL(/\/return(\?|$)/, { timeout: 60_000 }).then(() => true, () => false);
     if (opts.screenshot) await p.screenshot({ path: opts.screenshot, fullPage: true });
-    const body = (await p.innerText("body")).toLowerCase();
-    const ok = /success|thank|paid|confirmed|complete/.test(body) || p.url() !== before;
     return { ok, finalUrl: p.url(), ms: Date.now() - t0 };
   } finally {
     await ctx.close();

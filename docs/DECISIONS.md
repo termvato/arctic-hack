@@ -14,3 +14,4 @@
 - 10:55 Vato: judges take part in the demo by scanning a QR code. Each live variant gets a QR on screen; judges buy with the test card and the tree reacts live.
 - 10:55 Contract v2: Need.evidence (optional) and EvolveLane {createTree, runGeneration}, both requested by Kirill's agent. db API stays load/save/update(fn).
 - 11:05 Vato: replaces the QR plan. A judge says an idea, we type it in, and it appears as a new branch on one big tree. Real buyers are Claude agent buyers; human QR scans are a bonus and aren't counted. No tunnel. Devin asked for the single-tree view (branch devin/forest).
+- 11:25 PROVEN: CREEM test product → Playwright pays with the test card → `checkout.completed` webhook reaches /api/creem/webhook (ch_4I9St1AbqLTLda3otlPY5R). Gotcha: the card must be typed key by key (pressSequentially), because fill() leaves Pay inert. One checkout takes about 40–70 s.
