@@ -6,6 +6,7 @@ import { POP, SPRING } from "./springs";
 import type { Variant } from "@/contracts";
 import { fmtEur, fmtPct, Label } from "./Label";
 import type { Rates } from "./market";
+import { versionTitle } from "./whatMattered";
 
 /** QR as SVG with the standard 4-module quiet zone. */
 function Qr({ text, size = 62 }: { text: string; size?: number }) {
@@ -69,14 +70,15 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
               <div className="grid h-[62px] w-[62px] shrink-0 place-items-center bg-card-2 text-sm text-ink-3">no link</div>
             )}
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-0.5">
-              <div className="flex items-center gap-2 text-[15px] font-medium leading-snug" title={v.title}>
+              <div className="flex items-center gap-2 text-[15px] font-medium leading-snug" title={versionTitle(v)}>
                 <span className="ping h-2 w-2 shrink-0 rounded-full bg-accent" />
                 <span className="truncate">{v.title}</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-xl font-semibold tracking-tight">
-                  {fmtEur(v.price_cents)}
-                  <Label kind="set" />
+                <span className="flex min-w-0 items-baseline gap-1.5 text-[15px] text-ink-2" title={versionTitle(v)}>
+                  <span className="min-w-0 truncate">for {v.audience}</span>
+                  <span className="shrink-0">· {v.product_type} ·</span>
+                  <span className="shrink-0 font-medium tabular-nums text-ink">{fmtEur(v.price_cents)}<Label kind="set" /></span>
                 </span>
                 <span className="whitespace-nowrap text-sm text-ink-2">
                   <motion.span key={sales} initial={sales ? { scale: 0.6, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={POP} className={`inline-block ${sales ? "font-medium text-sale" : ""}`}>{sales} sold</motion.span> / {views} seen

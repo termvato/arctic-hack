@@ -2,7 +2,8 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import type { Variant } from "@/contracts";
-import { fmtEur } from "./Label";
+import { changedParams } from "./whatMattered";
+import { AxisTag, VersionLabel } from "./WhatMattered";
 import { POP, SPRING } from "./springs";
 
 const STYLE: Record<string, string> = {
@@ -12,29 +13,36 @@ const STYLE: Record<string, string> = {
   benched: "border-hairline text-ink-3",
 };
 
-function Chip({ v, sales, i }: { v: Variant; sales: number; i: number }) {
+function Chip({ v, parent, sales, i }: { v: Variant; parent?: Variant; sales: number; i: number }) {
   // Pop only for sales that arrive while the screen is watched.
   const [mountSales] = useState(sales);
   const kind = v.status === "sim" ? "benched" : v.status;
   // Shake only for a kill that happens while the screen is watched.
   const [mountKind] = useState(kind);
   const justDied = kind === "dead" && mountKind !== "dead";
+  const changed = v.parent_id ? changedParams(v, parent) : [];
   return (
     <motion.div
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING, delay: i * 0.03 }}
-      title={`${v.title}\n${v.audience} · ${v.product_type}${v.mutation ? ` · ${v.mutation}` : ""}`}
-      className={`rounded-full border text-[15px] ${STYLE[kind]}`}
+      className={`min-w-0 max-w-full rounded-2xl border text-[15px] ${STYLE[kind]}`}
     >
-     <span className={`flex items-center gap-2 px-3 py-1.5 ${justDied ? "shake-out" : ""}`}>
-      <span className={`h-2 w-2 rounded-full ${kind === "winner" || kind === "live" ? "ping bg-accent" : kind === "dead" ? "bg-death" : "bg-ink-3"}`} />
-      <span className="font-medium tabular-nums">{fmtEur(v.price_cents)}</span>
-      {sales > 0 && (
-        <motion.span key={sales} initial={sales > mountSales ? { scale: 0.5, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={POP} className="font-medium text-sale tabular-nums">
-          {sales}✓
-        </motion.span>
+     <span className={`flex flex-col gap-0.5 px-3 py-1.5 ${justDied ? "shake-out" : ""}`}>
+      <span className="flex min-w-0 items-center gap-2">
+        <span className={`h-2 w-2 shrink-0 rounded-full ${kind === "winner" || kind === "live" ? "ping bg-accent" : kind === "dead" ? "bg-death" : "bg-ink-3"}`} />
+        <VersionLabel v={v} priceClass="font-medium" />
+      </span>
+      {(changed.length > 0 || sales > 0) && (
+        <span className="flex items-center gap-1.5 pl-4">
+          {changed.map((p) => <AxisTag key={p} param={p} />)}
+          {sales > 0 && (
+            <motion.span key={sales} initial={sales > mountSales ? { scale: 0.5, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={POP} className="ml-auto text-sm font-medium text-sale tabular-nums">
+              {sales}✓
+            </motion.span>
+          )}
+        </span>
       )}
      </span>
     </motion.div>
@@ -44,6 +52,7 @@ function Chip({ v, sales, i }: { v: Variant; sales: number; i: number }) {
 /** The selected idea as a timeline: one column per generation, only the variants that went on sale.
  * Live = blue ring, winner = filled blue (it breeds), dead = struck red, benched = grey. Untested ones are a count. */
 export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy: Map<string, number> }) {
+  const byId = new Map(variants.map((v) => [v.id, v]));
   const all = [...new Set(variants.map((v) => v.generation))].sort((a, b) => a - b);
   // The newest generations matter on stage; the full history is one click away (All ideas).
   const gens = all.slice(-MAX_COLS);
@@ -67,8 +76,8 @@ export function Evolution({ variants, salesBy }: { variants: Variant[]; salesBy:
               <span className="text-[15px] font-semibold">Gen {g}</span>
               <span className="text-xs text-ink-3">{untested ? `+${untested} untested` : ""}</span>
             </div>
-            <div className="flex flex-wrap content-start gap-2">
-              {shown.slice(0, MAX_CHIPS).map((v, i) => <Chip key={v.id} v={v} sales={salesBy.get(v.id) ?? 0} i={i} />)}
+            <div className="flex min-w-0 flex-wrap content-start gap-2">
+              {shown.slice(0, MAX_CHIPS).map((v, i) => <Chip key={v.id} v={v} parent={v.parent_id ? byId.get(v.parent_id) : undefined} sales={salesBy.get(v.id) ?? 0} i={i} />)}
             </div>
             {shown.length > MAX_CHIPS && <div className="text-xs text-ink-3">{rest(shown.slice(MAX_CHIPS))}</div>}
           </div>

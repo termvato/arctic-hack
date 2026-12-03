@@ -8,6 +8,9 @@ import { realRate } from "@/world/real";
 import { useHumanMarket } from "./Humans";
 import { aliveTwins, fitTerms, predictAt } from "./twinCurve";
 import { useCountUp } from "./useCountUp";
+import { fmtEur } from "./Label";
+import { truncate, twinByParam, versionTitle } from "./whatMattered";
+import { VersionLabel } from "./WhatMattered";
 
 // Small seeded generator: the same data always shows the same confidence.
 function rng(seed: number) {
@@ -56,7 +59,6 @@ export const CLEAR_WINNER = 0.5;
 
 export function LaunchThis({ pick }: { pick: Pick | null }) {
   const sure = useCountUp(pick ? pick.sure * 100 : null);
-  const price = useCountUp(pick ? pick.v.price_cents / 100 : null);
   const perVisit = useCountUp(pick && pick.n ? (pick.v.price_cents * pick.k) / pick.n / 100 : null);
   const human = useHumanMarket(pick?.v, pick?.real ?? null, pick?.n ?? 0) ?? { rate: pick?.real ?? 0, lo: 0, hi: 0, prior_visits: 0, pilot_visits: 1 }; // the range is shown only while the synthetic panel is the whole estimate
   if (!pick) return <div className="grid flex-1 place-items-center py-6 text-center text-ink-3">Send buyers to see which version to launch.</div>;
@@ -64,13 +66,13 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
   return (
     <div className="flex min-h-0 flex-col">
       <div className="text-xs font-medium uppercase tracking-wider text-ink-3">{clear ? "1 · launch this" : "1 · leading so far"}</div>
-      <div className="mt-1 flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <div className="truncate text-xl font-semibold leading-snug" title={pick.v.title}>{pick.v.title}</div>
-          <div className="mt-1 flex items-baseline gap-3">
-            <span className="text-5xl font-semibold tabular-nums tracking-tight">€{Math.round(price ?? 0)}</span>
-          </div>
-        </div>
+      <div className="mt-1 flex items-start justify-between gap-4">
+        <dl className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[17px] leading-snug" title={versionTitle(pick.v)}>
+          <dt className="text-ink-3">For</dt><dd className="truncate font-semibold">{pick.v.audience}</dd>
+          <dt className="text-ink-3">Format</dt><dd className="truncate font-semibold">{pick.v.product_type}</dd>
+          <dt className="text-ink-3">Wording</dt><dd className="truncate font-semibold">“{truncate(pick.v.pitch, 90)}”</dd>
+          <dt className="text-ink-3">Price</dt><dd className="truncate font-semibold tabular-nums">{fmtEur(pick.v.price_cents)}</dd>
+        </dl>
         <div className="shrink-0 text-right">
           <div className={`text-4xl font-semibold tabular-nums tracking-tight ${clear ? "text-sale" : "text-ink"}`}>{Math.round(sure ?? 0)}%</div>
           <div className="text-xs text-ink-3">of draws ahead</div>
@@ -86,10 +88,10 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
       {pick.top.length > 1 && (
         <ol className="mt-3 border-t border-hairline">
           {pick.top.slice(1).map((r, i) => (
-            <li key={r.v.id} className="flex items-center gap-3 border-b border-hairline py-1.5 text-sm last:border-b-0" title={r.v.title}>
+            <li key={r.v.id} className="flex items-center gap-3 border-b border-hairline py-1.5 text-sm last:border-b-0">
               <span className="w-4 shrink-0 tabular-nums text-ink-3">{i + 2}</span>
-              <span className="min-w-0 flex-1 truncate text-ink-2">{r.v.title}</span>
-              <span className="shrink-0 tabular-nums text-ink-3">€{Math.round(r.v.price_cents / 100)} · {r.k}/{r.n}</span>
+              <VersionLabel v={r.v} className="flex-1 text-ink-2" />
+              <span className="shrink-0 tabular-nums text-ink-3">{r.k}/{r.n}</span>
               <span className="relative h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-card-2"><span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${Math.round(r.share * 100)}%` }} /></span>
               <span className="w-10 shrink-0 text-right font-medium tabular-nums text-ink">{Math.round(r.share * 100)}%</span>
             </li>
@@ -119,13 +121,13 @@ export function BuyerGrid({ decisions, variants, running, expected, inFlight = 0
   const current = variants.reduce((m, v) => (v.status === "live" ? Math.max(m, v.generation) : m), -1);
 
   const { bands, bought, revenue, lo, hi } = useMemo(() => {
-    const m = new Map<number, { gen: number; rows: { d: AgentDecision; i: number; price: number }[]; buys: number; cents: number }>();
+    const m = new Map<number, { gen: number; rows: { d: AgentDecision; i: number; price: number; v: Variant }[]; buys: number; cents: number }>();
     let bought = 0, revenue = 0, lo = Infinity, hi = 0;
     ds.slice(0, n).forEach((d, i) => {
       const v = byId.get(d.variant_id);
       if (!v) return;
       const b = m.get(v.generation) ?? { gen: v.generation, rows: [], buys: 0, cents: 0 };
-      b.rows.push({ d, i, price: v.price_cents });
+      b.rows.push({ d, i, price: v.price_cents, v });
       if (d.buy) { b.buys++; bought++; lo = Math.min(lo, v.price_cents); hi = Math.max(hi, v.price_cents); }
       if (d.buy && d.paid === true) { b.cents += v.price_cents; revenue += v.price_cents; }
       m.set(v.generation, b);
@@ -166,8 +168,8 @@ export function BuyerGrid({ decisions, variants, running, expected, inFlight = 0
               <div className={b.cents ? "text-sale" : ""}>€{Math.round(b.cents / 100).toLocaleString()}</div>
             </div>
             <div className="flex flex-1 flex-wrap content-start gap-[3px] pt-[2px]">
-              {b.rows.map(({ d, i, price }) => (
-                <span key={i} title={`${d.persona} · ${d.engine ?? "claude"} · €${(price / 100).toFixed(0)}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-[9px] w-[9px] rounded-full ${i >= n - 12 && waiting > 0 ? "dot-land" : ""} ${d.buy ? (i % 4 === 0 ? "twinkle" : "") : "bg-[#34343a]"}`} style={d.buy ? { ...shade(price), animationDelay: `${(i * 613) % 5500}ms` } : undefined} />
+              {b.rows.map(({ d, i, price, v }) => (
+                <span key={i} title={`${d.persona} · ${d.engine ?? "claude"}\n${v.audience} · ${v.product_type} · ${fmtEur(v.price_cents)}\nWording: ${v.pitch}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-[9px] w-[9px] rounded-full ${i >= n - 12 && waiting > 0 ? "dot-land" : ""} ${d.buy ? (i % 4 === 0 ? "twinkle" : "") : "bg-[#34343a]"}`} style={d.buy ? { ...shade(price), animationDelay: `${(i * 613) % 5500}ms` } : undefined} />
               ))}
               {running && b.gen === current && Array.from({ length: waiting }, (_, i) => <span key={`w${i}`} className="dot-think h-[9px] w-[9px] rounded-full" style={{ animationDelay: `${(i * 137) % 900}ms` }} />)}
             </div>
@@ -202,6 +204,8 @@ export function TwinFan({ twins, variants, buyerTypes, salesBy, viewsBy, rep }: 
     const top = Math.min(1, Math.max(0.05, ...mean, ...obs.map((x) => x.k / x.n)) * 1.12);
     return { xs, x0, x1, curves, mean, obs, top, alive: alive.length, visits, sold, expected, base };
   }, [twins, variants, buyerTypes, salesBy, viewsBy, rep]);
+  const [axis, setAxis] = useState<"price" | "audience" | "format">("price");
+  const byParam = useMemo(() => (axis === "price" ? null : twinByParam(axis, variants, salesBy, viewsBy, twins, buyerTypes)), [axis, variants, salesBy, viewsBy, twins, buyerTypes]);
   const actual = useCountUp(model && model.visits ? (100 * model.sold) / model.visits : null);
   const said = useCountUp(model && model.visits ? (100 * model.expected) / model.visits : null);
   // The chart is drawn at the box's pixel size, so labels keep their size at any width.
@@ -229,12 +233,32 @@ export function TwinFan({ twins, variants, buyerTypes, salesBy, viewsBy, rep }: 
           ? <>Buyers bought <span className="text-4xl font-semibold tabular-nums tracking-tight text-sale">{Math.round(actual ?? 0)}%</span> of visits · the twin now says <span className="text-4xl font-semibold tabular-nums tracking-tight text-ink">{Math.round(said ?? 0)}%</span></>
           : <><span className="text-4xl font-semibold tabular-nums text-ink">{model.alive}</span> demand curves, no agent-buyer visits yet</>}
       </div>
+      {/* Inside the tile's button: spans, not nested buttons, and clicks stay here instead of opening the sheet. */}
+      <div className="mb-2 flex items-center gap-1 text-sm" role="radiogroup" aria-label="Market twin view">
+        {(["price", "audience", "format"] as const).map((a) => (
+          <span key={a} role="radio" aria-checked={axis === a} tabIndex={0}
+            onClick={(e) => { e.stopPropagation(); setAxis(a); }}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setAxis(a); } }}
+            className={`cursor-pointer rounded-full border px-3 py-0.5 ${axis === a ? "border-ink bg-ink text-ground" : "border-hairline text-ink-2 hover:text-ink"}`}>
+            by {a}
+          </span>
+        ))}
+      </div>
       <div className="mb-2 text-sm text-ink-3">
-        Each faint line is one candidate demand curve: how the buy rate falls as the price rises. Green dots are what agent buyers did.{" "}
-        {model.visits > 0 && Math.abs(gap) / model.visits > 0.03 && <span className="text-ink-2">Dots {gap > 0 ? "above" : "below"} the lines: the twin is predicting too {gap > 0 ? "few" : "many"} sales.</span>}
+        {axis === "price" ? (
+          <>
+            Each faint line is one candidate demand curve: how the buy rate falls as the price rises. Green dots are what agent buyers did.{" "}
+            {model.visits > 0 && Math.abs(gap) / model.visits > 0.03 && <span className="text-ink-2">Dots {gap > 0 ? "above" : "below"} the lines: the twin is predicting too {gap > 0 ? "few" : "many"} sales.</span>}
+          </>
+        ) : byParam?.modelled ? (
+          <>Bars: the twin&apos;s predicted buy rate for the versions with each {axis}, each at its own price. Green dots: what agent buyers did.</>
+        ) : (
+          <>Observed, not modelled: the twin has no {axis === "audience" ? "audience" : "format"} parameter for this idea, so only what agent buyers did is shown.</>
+        )}
       </div>
       <div ref={box} className="relative min-h-[180px] flex-1">
-        {size && W > 40 && H > 60 && (
+        {axis !== "price" && byParam && <ParamBars bars={byParam.bars} modelled={byParam.modelled} />}
+        {axis === "price" && size && W > 40 && H > 60 && (
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 overflow-visible" role="img" aria-label="Market twin demand curves against observed buy rates">
             <defs>
               <clipPath id="fan-clip"><rect x={0} y={T} width={W} height={H - T - B} /></clipPath>
@@ -260,14 +284,40 @@ export function TwinFan({ twins, variants, buyerTypes, salesBy, viewsBy, rep }: 
             <g>
               {model.obs.map((o) => (
                 <circle key={o.v.id} cx={X(o.v.price_cents)} cy={Y(o.k / o.n)} r={Math.min(11, 3.5 + Math.sqrt(o.n))} fill="var(--sale)" fillOpacity={o.v.status === "live" ? 0.9 : 0.45} stroke="#0b0b0d" strokeWidth="1" className={o.v.status === "live" ? "twinkle" : ""}>
-                  <title>{`${o.v.title}\n€${(o.v.price_cents / 100).toFixed(0)} · ${o.k} of ${o.n} agent buyers bought`}</title>
+                  <title>{`${versionTitle(o.v)}\n${o.k} of ${o.n} agent buyers bought`}</title>
                 </circle>
               ))}
             </g>
           </svg>
         )}
       </div>
-      <div className="mt-1 line-clamp-1 text-xs text-ink-3">Price along the bottom. White line: the twin&apos;s average. Curves drawn for “{model.base.title}” at each price; bigger dot = more visits.</div>
+      {axis === "price" && <div className="mt-1 line-clamp-1 text-xs text-ink-3">Price along the bottom. White line: the twin&apos;s average. Curves drawn for “{model.base.title}” at each price; bigger dot = more visits.</div>}
+    </div>
+  );
+}
+
+/** One row per audience or format: the twin's predicted buy rate as a bar (when modelled), the observed rate as a dot. */
+function ParamBars({ bars, modelled }: { bars: { key: string; label: string; visits: number; buys: number; observed: number; predicted: number | null }[]; modelled: boolean }) {
+  if (!bars.length) return <div className="grid h-full place-items-center text-ink-3">No agent-buyer visits yet.</div>;
+  const shown = bars.slice(0, 6);
+  const max = Math.min(1, Math.max(0.05, ...shown.flatMap((b) => [b.observed, b.predicted ?? 0])) * 1.12);
+  const pos = (p: number) => `${Math.min(100, (p / max) * 100)}%`;
+  return (
+    <div className="flex h-full flex-col justify-center gap-3">
+      {shown.map((b) => (
+        <div key={b.key} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm" title={`${b.label}: ${b.buys} of ${b.visits} agent visits bought${b.predicted != null ? ` · twin predicted ${Math.round(100 * b.predicted)}%` : ""}`}>
+          <span className="truncate text-ink-2">{b.label}</span>
+          <span className="relative h-4 rounded-full bg-card-2">
+            {b.predicted != null && <span className="absolute inset-y-0 left-0 rounded-full bg-accent/50" style={{ width: pos(b.predicted) }} />}
+            <span className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#0b0b0d] bg-sale" style={{ left: pos(b.observed) }} />
+          </span>
+          <span className="whitespace-nowrap tabular-nums text-ink-2">
+            {b.predicted != null && <>twin {Math.round(100 * b.predicted)}% · </>}seen <span className="text-sale">{Math.round(100 * b.observed)}%</span> <span className="text-ink-3">n={b.visits}</span>
+          </span>
+        </div>
+      ))}
+      {bars.length > shown.length && <div className="text-xs text-ink-3">+{bars.length - shown.length} more, fewer visits</div>}
+      {!modelled && <div className="text-xs text-ink-3">observed, not modelled</div>}
     </div>
   );
 }

@@ -36,6 +36,7 @@ import { HarshTruth } from "./HarshTruth";
 import { Humans } from "./Humans";
 import { ByModel } from "./ByModel";
 import { Tour } from "./Tour";
+import { WhatMattered } from "./WhatMattered";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -312,6 +313,7 @@ export function Dashboard() {
             <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} variants={view.variants} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
           </Tile>
           <Tile className="col-span-12" title="By model · each model is its own agent buyer" i={2}><ByModel decisions={buyers.decisions} variants={view.variants} /></Tile>
+          <Tile className="col-span-12" title="What mattered · audience, format, wording and price, from agent visits" i={3}><WhatMattered variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} /></Tile>
 
           <HarshTruth key={treeId ?? "none"} treeId={treeId} className="col-span-12" />
           <Humans treeId={treeId} leaderId={winner?.v.id} shelfKey={live.map((v) => `${v.id}:${v.price_cents}`).join(",")} className="col-span-12" />
