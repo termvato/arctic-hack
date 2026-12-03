@@ -56,7 +56,7 @@ export const CLEAR_WINNER = 0.5;
 export function LaunchThis({ pick }: { pick: Pick | null }) {
   const sure = useCountUp(pick ? pick.sure * 100 : null);
   const price = useCountUp(pick ? pick.v.price_cents / 100 : null);
-  const perVisit = useCountUp(pick ? pick.perVisit / 100 : null);
+  const perVisit = useCountUp(pick && pick.n ? (pick.v.price_cents * pick.k) / pick.n / 100 : null);
   if (!pick) return <div className="grid flex-1 place-items-center py-6 text-center text-ink-3">Send buyers to see which version to launch.</div>;
   const clear = pick.sure >= CLEAR_WINNER;
   return (
