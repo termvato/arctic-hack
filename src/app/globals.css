@@ -2,14 +2,17 @@
 
 /* Apple aluminium: light ground, near-black ink, hairline greys. Colour only for events. */
 :root {
-  --ground: #f5f5f7;
-  --ink: #1d1d1f;
-  --ink-2: #6e6e73;
-  --ink-3: #a1a1a6;
-  --hairline: #d2d2d7;
-  --accent: #0071e3; /* live and winner */
-  --sale: #34c759;
-  --death: #ff3b30;
+  /* Dark, Framer-style (Kirill 13:00): near-black ground, white type, colour only for events. */
+  --ground: #0a0a0c;
+  --card: #131316;
+  --card-2: #1c1c21;
+  --ink: #f5f5f7;
+  --ink-2: #a1a1a6;
+  --ink-3: #6e6e73;
+  --hairline: #26262b;
+  --accent: #2997ff; /* live and winner */
+  --sale: #30d158;
+  --death: #ff453a;
   /* Springs (Apple "Designing Fluid Interfaces"): sampled step responses for CSS linear().
      --spring: damping 1.0, response 0.4 s (no overshoot; the default for everything).
      --spring-pop: damping 0.6, response 0.35 s (a little overshoot; only for sale pops). */
@@ -17,7 +20,7 @@
   --spring-ms: 650ms;
   --spring-pop: linear(0, 0.139, 0.42, 0.701, 0.912, 1.037, 1.089, 1.092, 1.071, 1.043, 1.019, 1.002, 0.994, 0.991, 0.992, 0.994, 0.997, 0.999, 1, 1.001, 1.001, 1.001, 1, 1, 1);
   --spring-pop-ms: 800ms;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -26,6 +29,8 @@
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-hairline: var(--hairline);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
   --color-accent: var(--accent);
   --color-sale: var(--sale);
   --color-death: var(--death);
@@ -47,7 +52,7 @@ body {
 .eyebrow { font-size: 0.75rem; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--ink-3); }
 
 /* Frosted chrome: content scrolls under the header. */
-.chrome { background: rgba(245, 245, 247, 0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+.chrome { background: rgba(10, 10, 12, 0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
 
 /* Enter: rise and fade on the default spring, staggered with --i. */
 .rise { animation: rise var(--spring-ms) var(--spring) calc(var(--i, 0) * 60ms) both; }
@@ -81,7 +86,7 @@ body {
 
 .twin-die { animation: twin-die 2400ms var(--spring) both; }
 /* A twin that just died pops red, then settles to the quiet grey of the dead. */
-@keyframes twin-die { 0% { transform: scale(1.6); background: rgba(255, 59, 48, 0.6); } 30% { transform: none; background: rgba(255, 59, 48, 0.45); } 100% { background: #e5e5ea; } }
+@keyframes twin-die { 0% { transform: scale(1.6); background: rgba(255, 59, 48, 0.6); } 30% { transform: none; background: rgba(255, 59, 48, 0.45); } 100% { background: var(--card-2); } }
 .pop { animation: pop var(--spring-pop-ms) var(--spring-pop) both; }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 

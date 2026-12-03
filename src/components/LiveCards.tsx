@@ -16,7 +16,7 @@ function Qr({ text, size = 62 }: { text: string; size?: number }) {
     return { path: d, n: m.size + 8 };
   }, [text]);
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges" className="shrink-0 bg-white">
+    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges" className="shrink-0 rounded-md bg-white p-0.5">
       <path d={path} fill="#000" />
     </svg>
   );
@@ -29,8 +29,8 @@ function RateTrack({ r, max }: { r: Rates | undefined; max: number }) {
     <div className="flex items-center gap-3">
       <div className="relative h-3 flex-1">
         <div className="absolute inset-x-0 top-1/2 h-px bg-hairline" />
-        {r?.sim != null && <span title={`simulated buy rate ${fmtPct(r.sim)} (modelled, ${r.simViews} sim views)`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink-3 bg-white" style={{ left: pos(r.sim) }} />}
-        {r?.real != null && <span title={`real buy rate ${fmtPct(r.real)} (measured, ${r.sales}/${r.realViews})`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e8e93]" style={{ left: pos(r.real) }} />}
+        {r?.sim != null && <span title={`simulated buy rate ${fmtPct(r.sim)} (modelled, ${r.simViews} sim views)`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink-3 bg-card" style={{ left: pos(r.sim) }} />}
+        {r?.real != null && <span title={`real buy rate ${fmtPct(r.real)} (measured, ${r.sales}/${r.realViews})`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--ink-2)]" style={{ left: pos(r.real) }} />}
       </div>
       <div className="flex shrink-0 gap-3 text-xs text-ink-2 tabular-nums">
         <span title="simulated buy rate (modelled)">○ {r?.sim != null ? fmtPct(r.sim) : "–"}</span>
@@ -66,7 +66,7 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
                 <Qr text={v.checkout_url} />
               </a>
             ) : (
-              <div className="grid h-[62px] w-[62px] shrink-0 place-items-center bg-white text-sm text-ink-3">no link</div>
+              <div className="grid h-[62px] w-[62px] shrink-0 place-items-center bg-card-2 text-sm text-ink-3">no link</div>
             )}
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-0.5">
               <div className="flex items-center gap-2 text-[15px] font-medium leading-snug" title={v.title}>

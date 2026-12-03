@@ -38,12 +38,12 @@ export function BuyerFeed({ decisions, variants, running }: { decisions: AgentDe
           {rows.map(({ d, key }) => {
             const v = byId.get(d.variant_id);
             return (
-              <motion.div key={key} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING} className="flex gap-3 border-b border-[#ececf0] py-2.5 last:border-b-0">
+              <motion.div key={key} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING} className="flex gap-3 border-b border-[var(--hairline)] py-2.5 last:border-b-0">
                 <motion.span
                   initial={d.buy ? { scale: 0.4 } : false}
                   animate={{ scale: 1 }}
                   transition={POP}
-                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${d.buy ? (d.paid === false ? "border-2 border-sale bg-white" : "bg-sale") : "bg-[#c7c7cc]"}`}
+                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${d.buy ? (d.paid === false ? "border-2 border-sale bg-card" : "bg-sale") : "bg-[var(--ink-3)]"}`}
                   title={d.buy ? (d.paid === false ? "decided to buy, checkout failed" : "bought and paid (CREEM test checkout)") : "passed"}
                 />
                 <div className="min-w-0 flex-1">

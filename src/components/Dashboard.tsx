@@ -8,18 +8,23 @@ import { TwinStrip } from "./TwinStrip";
 import { LiveCards } from "./LiveCards";
 import { FounderInput } from "./FounderInput";
 import { BacktestPanel } from "./BacktestPanel";
-import { HeroStats } from "./HeroStats";
-import { useBacktest } from "./useBacktest";
+import { useBacktest, headline as backtestHeadline } from "./useBacktest";
+import { useCountUp } from "./useCountUp";
+import { Headline } from "./Headline";
+import { Evolution } from "./Evolution";
+import { Tile } from "./Tile";
+import { Sheet } from "./Sheet";
 import { MotionConfig } from "motion/react";
-import { StageRail, type Stage } from "./StageRail";
 import { Planting } from "./Planting";
 import { SPRING } from "./springs";
 import { BuyerFeed, latestRound } from "./BuyerFeed";
-import { motion } from "motion/react";
 import { GenSummary, type GenResult } from "./GenSummary";
 import { Button } from "./Button";
-import { Label } from "./Label";
+import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, simVisits, type SimRun } from "./market";
+
+/** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
+type Stage = 0 | 1 | 2 | 3;
 
 type Toast = { id: number; msg: string; kind: "error" | "ok" };
 
@@ -31,7 +36,7 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
 }
 
 export function Dashboard() {
-  const { state, error, updatedAt, fresh } = useAppState(2000);
+  const { state, error, fresh } = useAppState(2000);
   const [picked, setPicked] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
@@ -91,19 +96,12 @@ export function Dashboard() {
   }, [state, view.reports]);
   const agentVisits = useMemo(() => latestAgentVisits(buyers.decisions), [buyers.decisions]);
   const visits = useMemo(() => [...simVisits(sim), ...agentVisits], [sim, agentVisits]);
-  const agentBuys = agentVisits.filter((v) => v.buy).length;
   // Demo flow (docs/DEMO.md): Idea -> Launch (5 live) -> Buyers -> Evolve. The next click is the primary button.
   const liveIds = new Set(view.variants.filter((v) => v.status === "live").map((v) => v.id));
   const shopped = agentVisits.some((v) => liveIds.has(v.variant_id));
   const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
   const nextIsBuyers = stage === 1;
-  // Right column: Live cards or the Buyer feed. Follows the demo (Buyers while shopping and until the next generation);
-  // a click overrides it until the stage changes.
-  const [tabPick, setTabPick] = useState<{ tab: "live" | "buyers"; stage: Stage } | null>(null);
-  const autoTab: "live" | "buyers" = stage >= 2 ? "buyers" : "live";
-  const tab = tabPick && tabPick.stage === stage ? tabPick.tab : autoTab;
   const round = latestRound(buyers.decisions);
-  const liveCount = view.variants.filter((v) => v.status === "live").length;
 
   const run = async (what: "gen" | "buyers" | "sim") => {
     if (!treeId) return;
@@ -136,134 +134,145 @@ export function Dashboard() {
     }
   };
 
+  const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model">(null);
+  const bt = backtestHeadline(backtest);
+  const lastBuy = [...buyers.decisions].reverse().find((d) => d.buy) ?? buyers.decisions.at(-1);
+  const live = view.variants.filter((v) => v.status === "live");
+
   return (
     <MotionConfig reducedMotion="user" transition={SPRING}>
-    <div className="grid min-h-screen grid-cols-1 bg-ground text-ink lg:h-screen lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_minmax(0,1fr)_215px]">
-      <header className="chrome sticky top-0 z-40 flex flex-wrap items-center gap-6 border-b border-hairline px-10 py-4 lg:col-span-2 lg:flex-nowrap">
-        <div className="flex shrink-0 items-baseline gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Primordial</h1>
-          <span className="hidden text-sm text-ink-3 xl:inline">evolves tiny businesses against real buyers</span>
-        </div>
-        <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
-        <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
-          {error && <span className="text-death">offline</span>}
-          {state && (
-            <span className="flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1 uppercase tracking-wider">
-              <span className={`h-1.5 w-1.5 rounded-full ${state.mode === "live" ? "bg-sale" : "bg-ink-3"}`} />
-              {state.mode}
-            </span>
-          )}
-          <span className="tabular-nums text-ink-3">{updatedAt ? new Date(updatedAt).toLocaleTimeString() : "…"}</span>
-        </div>
-      </header>
+      <div className="flex min-h-screen flex-col bg-ground text-ink lg:h-screen">
+        <header className="chrome sticky top-0 z-40 flex items-center gap-8 px-10 py-4">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_14px_var(--accent)]" />
+            <span className="text-xl font-semibold tracking-tight">Primordial</span>
+          </div>
+          <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
+          <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
+            {error && <span className="text-death">offline</span>}
+            {state && (
+              <span className="flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 uppercase tracking-wider">
+                <span className={`h-1.5 w-1.5 rounded-full ${state.mode === "live" ? "bg-sale" : "bg-ink-3"}`} />
+                {state.mode}
+              </span>
+            )}
+          </div>
+        </header>
 
-      <section className="border-b border-hairline px-10 py-5 lg:col-span-2">
-        <HeroStats reports={heroErr.reports} errorFrom={heroErr.from} engines={round.engines} sales={view.allSales} revenueCents={view.allRevenue} visits={agentVisits.length} buys={agentBuys} backtest={backtest} />
-      </section>
-
-      <main className="flex h-[75vh] min-h-0 flex-col gap-3 px-10 pt-6 lg:h-auto">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div className="min-w-0 flex-1">
-            <div className="eyebrow mb-1.5">{tree ? `Branch · generation ${tree.generation}` : "No branch yet"}</div>
-            <div className="title truncate">{need?.text ?? tree?.title ?? "Type an idea to plant the first branch"}</div>
+        <main className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_minmax(0,1fr)_auto] gap-4 px-10 pb-8 pt-2">
+          <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 pb-2">
+            <button type="button" onClick={() => setSheet("model")} className="text-left" title="Open the error curve and the market twins">
+              <Headline reports={heroErr.reports} from={heroErr.from} />
+            </button>
             {tree && (
-              <div className="mt-1 text-sm text-ink-2">
-                {view.variants.length} variants · {view.totalSales} sold
-                <Label kind="measured" />
-                {buyers.running && <span className="text-accent"> · buyers shopping…</span>}
+              <div className="flex max-w-[560px] flex-col items-end gap-3 pb-4">
+                <div className="text-right">
+                  <div className="text-sm text-ink-2">Idea · generation {tree.generation} · {view.totalSales} sold</div>
+                  <div className="line-clamp-2 text-2xl font-semibold tracking-tight">{need?.text ?? tree.title}</div>
+                </div>
+                <div className="flex gap-2">
+                  <Button primary={nextIsBuyers} busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="Claude, DeepSeek, Kimi and GLM agent buyers visit the live products and pay with the CREEM test card">
+                    {buyers.running ? "Buyers shopping…" : "Send buyers"}
+                  </Button>
+                  <Button primary={!nextIsBuyers} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="Reality judges this generation: wrong twins die, losers die, winners breed">
+                    {busy.has("gen") ? "Evolving…" : "Next generation"}
+                  </Button>
+                </div>
               </div>
             )}
           </div>
-          {tree && (
-            <div className="flex gap-2">
-              <Button primary={nextIsBuyers} busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="POST /api/buyers: Claude agent buyers visit the live variants">
-                {buyers.running ? "Shopping…" : "Send buyers"}
-              </Button>
-              <Button primary={!nextIsBuyers} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="POST /api/trees/:id/generation: kill wrong twins, mutate winners">
-                {busy.has("gen") ? "Evolving…" : "Next generation"}
-              </Button>
-            </div>
-          )}
-        </div>
-        <StageRail stage={stage} active={planting || buyers.running || busy.has("gen")} />
-        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
-          <span><Dot c="border border-ink-3 bg-white" /> variant</span>
-          <span><Dot c="border-[3px] border-accent bg-white" /> live</span>
-          <span><Dot c="bg-accent" /> winner</span>
-          <span><Dot c="bg-sale" /> sale</span>
-          <span><Dot c="bg-death" /> died</span>
-          <span><Dot c="bg-[#8e8e93]" small /> buyer</span>
-        </div>
-        <div className="relative min-h-0 flex-1">
-          <Planting active={planting} />
-          <GenSummary result={gen} />
-          <Forest trees={state?.trees ?? []} needs={state?.needs ?? []} variants={view.all} salesBy={view.salesBy} selectedId={treeId} fresh={fresh} visits={visits} onSelect={setPicked} />
-        </div>
-      </main>
 
-      <aside className="flex max-h-[90vh] min-h-0 flex-col gap-3 border-t border-hairline px-8 pt-5 lg:max-h-none lg:border-t-0 lg:border-l">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex rounded-full border border-hairline bg-white p-1" role="tablist" aria-label="Right panel">
-            {(
-              [
-                ["live", "Live", `${liveCount}`],
-                ["buyers", "Buyers", round.visits ? `${round.buys}/${round.visits}` : "–"],
-              ] as const
-            ).map(([id, label, count]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTabPick({ tab: id, stage })}
-                className={`press relative rounded-full px-4 py-1.5 text-base ${tab === id ? "text-ink" : "text-ink-2 hover:text-ink"}`}
-              >
-                {tab === id && <motion.span layoutId="aside-tab" className="absolute inset-0 rounded-full bg-[#ececf0]" />}
-                <span className="relative flex items-center gap-2 font-medium">
-                  {id === "buyers" && buyers.running && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />}
-                  {label}
-                  <span className="tabular-nums text-ink-3">{count}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          {tree && tab === "live" && (
-            <Button busy={busy.has("sim")} title={`POST /api/sim: the simulated crowd shops the current generation (○ simulated vs ● real buy rate on each card)${sim ? ` · last run: ${new Set(sim.per_persona.map((p) => p.persona_id)).size} personas, ${sim.backend}` : ""}`} onClick={() => run("sim")}>
-              {busy.has("sim") ? "Simulating…" : "Simulate"}
-            </Button>
-          )}
-        </div>
-        {tab === "live" ? (
-          <>
-            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-              <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
+          <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              <Planting active={planting} />
+              <GenSummary result={gen} />
+              <Evolution variants={view.variants} salesBy={view.salesBy} />
             </div>
-          </>
-        ) : (
-          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="mt-3 flex gap-5 text-xs text-ink-3">
+              <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-accent align-middle" />live · winner</span>
+              <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-death align-middle" />died</span>
+              <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-ink-3 align-middle" />benched</span>
+              <span className="text-sale">n✓ real sales</span>
+            </div>
+          </Tile>
+
+          <Tile className="col-span-12 lg:col-span-4" title={`On sale now · ${live.length}`} hint="QR codes" onOpen={() => setSheet("sale")} i={1}>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              {live.length ? (
+                live.map((v) => (
+                  <div key={v.id} className="flex items-baseline gap-3 border-b border-hairline py-2.5 last:border-b-0">
+                    <span className="min-w-0 flex-1 truncate text-[15px]" title={v.title}>{v.title}</span>
+                    <span className="text-lg font-semibold tabular-nums">{fmtEur(v.price_cents)}</span>
+                    <span className={`w-14 text-right text-sm tabular-nums ${view.salesBy.get(v.id) ? "font-medium text-sale" : "text-ink-3"}`}>{view.salesBy.get(v.id) ?? 0} sold</span>
+                  </div>
+                ))
+              ) : (
+                <div className="grid flex-1 place-items-center text-ink-3">Nothing on sale yet.</div>
+              )}
+            </div>
+          </Tile>
+
+          <Tile className="col-span-12 md:col-span-4" title="Real sales" i={2}>
+            <BigNum value={view.allSales} fmt={(n) => Math.round(n).toString()} />
+            <div className="text-ink-2">€{(view.allRevenue / 100).toFixed(0)} through the CREEM test checkout</div>
+          </Tile>
+
+          <Tile className="col-span-12 md:col-span-4" title="Agent buyers" hint="Reasons" onOpen={() => setSheet("buyers")} i={3}>
+            <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
+            <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
+            {lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
+          </Tile>
+
+          <Tile className="col-span-12 md:col-span-4" title={`Backtest · ${backtest?.n ?? 19} real launches`} hint="All methods" onOpen={() => setSheet("backtest")} i={4}>
+            <BigNum value={bt.model?.spearman?.est ?? null} fmt={(n) => `ρ ${n.toFixed(2)}`} />
+            <div className="text-ink-2">{bt.price?.spearman?.est != null ? `vs ${bt.price.spearman.est.toFixed(2)} for price alone · ${bt.leaks ?? 0} leaked pages` : "rank vs real outcomes"}</div>
+          </Tile>
+        </main>
+
+        <Sheet open={sheet === "forest"} title="All ideas" onClose={() => setSheet(null)}>
+          <div className="h-[72vh]">
+            <Forest trees={state?.trees ?? []} needs={state?.needs ?? []} variants={view.all} salesBy={view.salesBy} selectedId={treeId} fresh={fresh} visits={visits} onSelect={(id) => { setPicked(id); setSheet(null); }} />
+          </div>
+        </Sheet>
+        <Sheet open={sheet === "sale"} title={`On sale now · ${need?.text ?? ""}`} onClose={() => setSheet(null)}>
+          <div className="mx-auto flex max-w-3xl flex-col gap-4">
+            <div className="flex items-center justify-between text-sm text-ink-2">
+              <span>○ simulated vs ● real buy rate on each product</span>
+              <Button busy={busy.has("sim")} onClick={() => run("sim")} title="The simulated crowd (Verda) shops this generation">{busy.has("sim") ? "Simulating…" : "Simulate crowd"}</Button>
+            </div>
+            <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
+          </div>
+        </Sheet>
+        <Sheet open={sheet === "buyers"} title="Agent buyers: who bought and why" onClose={() => setSheet(null)}>
+          <div className="mx-auto max-w-3xl">
             <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
           </div>
-        )}
-      </aside>
-
-      <section className="grid min-h-0 grid-cols-1 gap-12 border-t border-hairline px-10 py-5 lg:col-span-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} />
-        {state ? <TwinStrip key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} /> : <div />}
-        <BacktestPanel data={backtest} />
-      </section>
-
-      <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2">
-        {toasts.map((t) => (
-          <div key={t.id} className={`rise pointer-events-auto rounded-full bg-ink px-5 py-2.5 text-base shadow-[0_8px_30px_rgba(0,0,0,0.12)] ${t.kind === "error" ? "text-[#ff6961]" : "text-white"}`}>
-            {t.msg}
+        </Sheet>
+        <Sheet open={sheet === "backtest"} title="Backtest on real launches (Keenable Time Machine, no hindsight)" onClose={() => setSheet(null)}>
+          <div className="mx-auto max-w-4xl">
+            <BacktestPanel data={backtest} />
           </div>
-        ))}
+        </Sheet>
+        <Sheet open={sheet === "model"} title="The world model learning from reality" onClose={() => setSheet(null)}>
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+            <div className="h-[340px]"><ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} /></div>
+            {state && <TwinStrip key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />}
+          </div>
+        </Sheet>
+
+        <div className="pointer-events-none fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2">
+          {toasts.map((t) => (
+            <div key={t.id} className={`rise pointer-events-auto rounded-full border border-hairline bg-card-2 px-5 py-2.5 text-base ${t.kind === "error" ? "text-death" : "text-ink"}`}>
+              {t.msg}
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
     </MotionConfig>
   );
 }
 
-function Dot({ c, small }: { c: string; small?: boolean }) {
-  return <span className={`inline-block rounded-full align-middle ${small ? "h-2.5 w-2.5" : "h-3.5 w-3.5"} ${c}`} />;
+function BigNum({ value, fmt }: { value: number | null; fmt: (n: number) => string }) {
+  const shown = useCountUp(value);
+  return <div className="mb-1 text-6xl font-semibold tabular-nums tracking-[-0.04em]">{shown == null ? <span className="text-ink-3">–</span> : fmt(shown)}</div>;
 }

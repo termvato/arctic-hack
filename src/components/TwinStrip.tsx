@@ -37,7 +37,7 @@ export function TwinStrip({ twins, generation }: { twins: Twin[]; generation: nu
               onFocus={() => setHover(t)}
               onBlur={() => setHover(null)}
               title={t.alive ? `${t.id}: alive` : `${t.id}: died in generation ${t.died_generation ?? "?"}`}
-              className={`h-2 w-2 rounded-full outline-none focus:ring-2 focus:ring-ink ${t.alive ? "border border-[#c7c7cc] bg-white" : fresh ? "twin-die bg-[#e5e5ea]" : "bg-[#ececf0]"}`}
+              className={`h-2 w-2 rounded-full outline-none focus:ring-2 focus:ring-ink ${t.alive ? "border border-[var(--ink-3)] bg-card" : fresh ? "twin-die bg-[var(--hairline)]" : "bg-[var(--hairline)]"}`}
             />
           );
         })}

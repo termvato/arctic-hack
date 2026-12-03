@@ -38,34 +38,34 @@ export function ErrorChart({ reports, twinsTotal }: { reports: GenerationReport[
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet">
           {[0, 0.5, 1].map((f) => (
             <g key={f}>
-              <line x1={M.l} x2={W - M.r} y1={yE(maxErr * f)} y2={yE(maxErr * f)} stroke="#e5e5ea" />
-              <text x={M.l - 6} y={yE(maxErr * f) + 4} textAnchor="end" fill="#86868b" fontSize={11}>
+              <line x1={M.l} x2={W - M.r} y1={yE(maxErr * f)} y2={yE(maxErr * f)} stroke="var(--hairline)" />
+              <text x={M.l - 6} y={yE(maxErr * f) + 4} textAnchor="end" fill="var(--ink-2)" fontSize={11}>
                 {(maxErr * f).toFixed(2)}
               </text>
-              <text x={W - M.r + 6} y={yT(maxTw * f) + 4} fill="#a1a1a6" fontSize={11}>
+              <text x={W - M.r + 6} y={yT(maxTw * f) + 4} fill="var(--ink-3)" fontSize={11}>
                 {Math.round(maxTw * f)}
               </text>
             </g>
           ))}
           {rs.map((r) => (
-            <text key={r.generation} x={x(r.generation)} y={H - 10} textAnchor="middle" fill="#86868b" fontSize={11}>
+            <text key={r.generation} x={x(r.generation)} y={H - 10} textAnchor="middle" fill="var(--ink-2)" fontSize={11}>
               gen {r.generation}
             </text>
           ))}
-          <path d={line(twPts)} fill="none" stroke="#c7c7cc" strokeWidth={1.5} strokeDasharray="5 4" />
+          <path d={line(twPts)} fill="none" stroke="var(--ink-3)" strokeWidth={1.5} strokeDasharray="5 4" />
           {/* Re-keyed on the path so the line redraws when a generation lands. */}
-          <path key={line(errPts)} className="draw" pathLength={1} d={line(errPts)} fill="none" stroke="#1d1d1f" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+          <path key={line(errPts)} className="draw" pathLength={1} d={line(errPts)} fill="none" stroke="var(--ink)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
           {twPts.map(([a, b, r]) => (
-            <circle key={`t${r.generation}`} cx={a} cy={b} r={3.5} fill="#ffffff" stroke="#a1a1a6">
+            <circle key={`t${r.generation}`} cx={a} cy={b} r={3.5} fill="var(--card)" stroke="var(--ink-3)">
               <title>{`gen ${r.generation}: ${r.twins_alive} twins alive (modelled)`}</title>
             </circle>
           ))}
           {errPts.map(([a, b, r]) => (
             <g key={`e${r.generation}`}>
-              <circle className="pop" style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${200 + r.generation * 120}ms` }} cx={a} cy={b} r={5} fill="#1d1d1f">
+              <circle className="pop" style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${200 + r.generation * 120}ms` }} cx={a} cy={b} r={5} fill="var(--ink)">
                 <title>{`gen ${r.generation}: error ${r.error} (measured)`}</title>
               </circle>
-              <text x={a + 8} y={b - 8} fill="#1d1d1f" fontSize={13}>
+              <text x={a + 8} y={b - 8} fill="var(--ink)" fontSize={13}>
                 {r.error!.toFixed(3)}
               </text>
             </g>

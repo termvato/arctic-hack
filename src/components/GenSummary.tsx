@@ -16,7 +16,7 @@ export function GenSummary({ result }: { result: GenResult | null }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -10 }}
           transition={SPRING}
-          className="pointer-events-none absolute inset-x-0 top-6 z-10 mx-auto flex w-fit items-center gap-10 rounded-2xl border border-hairline bg-white/85 px-9 py-5 backdrop-blur-xl"
+          className="pointer-events-none absolute inset-x-0 top-6 z-10 mx-auto flex w-fit items-center gap-10 rounded-2xl border border-hairline bg-card/90 px-9 py-5 backdrop-blur-xl"
           role="status"
         >
           <div>
