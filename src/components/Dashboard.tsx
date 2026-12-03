@@ -24,6 +24,7 @@ import { Button } from "./Button";
 import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, type SimRun } from "./market";
 import { realRate } from "@/world/real";
+import { uniqueReports } from "@/world/calibration";
 import { BuyerGrid, CLEAR_WINNER, LaunchThis, TwinFan, pickWinner } from "./Decision";
 import { RaceChart } from "./RaceChart";
 import { MEASURED } from "./raceData";
@@ -82,7 +83,7 @@ export function Dashboard() {
       salesBy,
       viewsBy,
       rates: buyRates(live, sim, salesBy, viewsBy),
-      reports: (state?.reports ?? []).filter((r) => r.tree_id === treeId),
+      reports: uniqueReports((state?.reports ?? []).filter((r) => r.tree_id === treeId)),
       twins: (state?.twins ?? []).filter((t) => t.tree_id === treeId),
       totalSales: variants.reduce((a, v) => a + (salesBy.get(v.id) ?? 0), 0),
       allSales: state?.sales.length ?? 0,
@@ -191,11 +192,17 @@ export function Dashboard() {
     }
   };
   // A freshly planted idea runs on autopilot by itself.
-  const wasPlanting = useRef(false);
+  // `planted` is the id the plant call returned; it starts once, when the screen has switched to that tree. The timer
+  // is not tied to a render (state polls re-render every second, which used to clear it before it fired).
+  const planted = useRef<string | null>(null);
+  const startAuto = useRef(autopilot);
+  useEffect(() => { startAuto.current = autopilot; });
   useEffect(() => {
-    if (wasPlanting.current && !planting && treeId && state?.mode === "live") { const t = setTimeout(() => autopilot(treeId), 1200); wasPlanting.current = planting; return () => clearTimeout(t); }
-    wasPlanting.current = planting;
-  });
+    const id = planted.current;
+    if (!id || planting || treeId !== id || !state?.mode) return;
+    planted.current = null;
+    if (state.mode === "live") setTimeout(() => void startAuto.current(id), 1200);
+  }, [planting, treeId, state?.mode]);
 
   const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model" | "results" | "challenge" | "flow">(null);
   const bt = backtestHeadline(backtest);
@@ -229,7 +236,7 @@ export function Dashboard() {
             <span className="ping h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_14px_var(--accent)]" />
             <span className="text-xl font-semibold tracking-tight">Primordial</span>
           </div>
-          <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
+          <FounderInput onToast={toast} onStarted={(id) => { planted.current = id ?? null; setPicked(null); }} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
             <button type="button" onClick={() => setSheet("flow")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">How it works</button>
             <button type="button" onClick={() => setSheet("challenge")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Can you beat it?</button>

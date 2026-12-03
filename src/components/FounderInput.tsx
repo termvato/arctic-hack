@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Button } from "./Button";
 
-export function FounderInput({ onToast, onStarted, onBusy }: { onToast: (msg: string, kind: "error" | "ok") => void; onStarted: () => void; onBusy?: (busy: boolean) => void }) {
+export function FounderInput({ onToast, onStarted, onBusy }: { onToast: (msg: string, kind: "error" | "ok") => void; onStarted: (tree_id?: string) => void; onBusy?: (busy: boolean) => void }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -23,8 +23,9 @@ export function FounderInput({ onToast, onStarted, onBusy }: { onToast: (msg: st
         const body = await res.text().catch(() => "");
         throw new Error(`POST /api/trees failed: HTTP ${res.status}${body && body.length < 160 ? ` ${body}` : ""}`);
       }
+      const { tree } = (await res.json().catch(() => ({}))) as { tree?: { id?: string } };
       setText("");
-      onStarted();
+      onStarted(tree?.id);
     } catch (err) {
       onToast(err instanceof Error ? err.message : String(err), "error");
     } finally {

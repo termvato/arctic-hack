@@ -108,6 +108,7 @@ function storeContent(deps: EvolveDeps, written: Promise<Variant[]>): Promise<vo
 }
 
 export function createEvolve(deps: EvolveDeps): EvolveLane {
+  const inFlight = new Map<string, Promise<GenerationReport>>();
   return {
     async createTree(input) {
       const s0 = deps.store.load();
@@ -140,7 +141,18 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       return tree;
     },
 
-    async runGeneration(tree_id) {
+    // One generation run per tree at a time: a second call while one is running (two browsers, autopilot plus a click)
+    // gets the same run's report instead of judging the same shelf again and writing a duplicate report.
+    runGeneration(tree_id) {
+      const running = inFlight.get(tree_id);
+      if (running) return running;
+      const p = runOnce(tree_id).finally(() => inFlight.delete(tree_id));
+      inFlight.set(tree_id, p);
+      return p;
+    },
+  };
+
+  async function runOnce(tree_id: string): Promise<GenerationReport> {
       const tree0 = deps.store.load().trees.find((t) => t.id === tree_id);
       if (!tree0) throw new Error(`no tree ${tree_id}`);
       const gen = tree0.generation;
@@ -205,19 +217,20 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       // 6. Write back in one step, merging by id so sales the webhook wrote meanwhile are kept.
       deps.store.update((st) => {
         const byId = new Map(nextPool.map((v) => [v.id, v]));
+        // Idempotent per (tree, generation): if another process already judged this generation, write nothing.
+        const t = st.trees.find((x) => x.id === tree_id)!;
+        if (t.generation !== gen || st.reports.some((r) => r.tree_id === tree_id && r.generation === gen)) return;
         st.variants = st.variants.map((v) => (status.has(v.id) ? { ...v, status: status.get(v.id)! } : byId.get(v.id) ?? v));
         const known = new Set(st.variants.map((v) => v.id));
         st.variants.push(...nextPool.filter((v) => !known.has(v.id)));
         // The update returns this tree's whole ensemble: survivors, twins born this generation (new ids) and the dead.
         st.twins = [...st.twins.filter((t) => t.tree_id !== tree_id), ...upd.twins];
         st.reports.push(report);
-        const t = st.trees.find((x) => x.id === tree_id)!;
         t.generation = gen + 1;
       });
       await storeContent(deps, written);
       return report;
-    },
-  };
+  }
 }
 
 // Default wiring: the real lanes.

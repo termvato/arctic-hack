@@ -20,11 +20,32 @@ export type Calibration = {
  * again with its running totals; only its new visits and sales are added. A per-generation error at ~20 visits is mostly
  * binomial noise (a perfect model shows ~0.08) and has no sign; this sum keeps the sign and the noise shrinks with visits.
  */
+/**
+ * One report per (tree, generation). Stored state can hold repeats from before generation runs were guarded (two
+ * browsers driving one tree); keep the one with the most visits, the first on a tie. Order of first appearance is kept.
+ */
+export function uniqueReports(reports: GenerationReport[]): GenerationReport[] {
+  const views = (r: GenerationReport) => r.rows.reduce((a, x) => a + x.real_views, 0);
+  const best = new Map<string, GenerationReport>();
+  for (const r of reports) {
+    const key = `${r.tree_id}|${r.generation}`, had = best.get(key);
+    if (!had || views(r) > views(had)) best.set(key, r);
+  }
+  const out: GenerationReport[] = [], done = new Set<string>();
+  for (const r of reports) {
+    const key = `${r.tree_id}|${r.generation}`;
+    if (done.has(key) || best.get(key) !== r) continue;
+    done.add(key);
+    out.push(r);
+  }
+  return out;
+}
+
 export function calibration(reports: GenerationReport[]): Calibration {
   const counted = new Map<string, { views: number; sales: number }>();
   const points: CalibrationPoint[] = [];
   let views = 0, predicted = 0, actual = 0, variance = 0;
-  for (const r of [...reports].sort((a, b) => a.generation - b.generation)) {
+  for (const r of uniqueReports(reports).sort((a, b) => a.generation - b.generation)) {
     let added = 0;
     for (const x of r.rows) {
       const key = `${r.tree_id}|${x.variant_id}`;

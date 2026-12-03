@@ -24,7 +24,7 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
       <div>
         <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">
           Predicted vs actual sales so far (test-mode orders)
-          {from && <span className="text-ink-3"> · {from.length > 34 ? from.slice(0, 33) + "…" : from}</span>}
+          {from && <span className="text-ink-3" title={from}> · no generation judged for this idea yet; showing an earlier idea: {from.length > 34 ? from.slice(0, 33) + "…" : from}</span>}
         </div>
         {has ? (
           <div className="flex items-end gap-6 leading-none">

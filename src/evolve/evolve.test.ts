@@ -103,3 +103,33 @@ test("judge: unseen variants are never judged; seen non-winners that are not cle
   expect(j.benched).toEqual(["mid"]);
   expect([...j.killed, ...j.winners, ...j.benched]).not.toContain("new");
 });
+
+test("runGeneration: concurrent calls for one tree share one run and write one report", async () => {
+  const { evolve, state } = memoryEvolve();
+  const tree = await evolve.createTree({ text: "a planner for dog walkers", origin: "founder" });
+  const [a, b, c] = await Promise.all([evolve.runGeneration(tree.id), evolve.runGeneration(tree.id), evolve.runGeneration(tree.id)]);
+  expect(b).toBe(a);
+  expect(c).toBe(a);
+  const s = state();
+  expect(s.reports).toHaveLength(1);
+  expect(s.trees[0].generation).toBe(1);
+  expect(s.variants.filter((x) => x.generation === 1)).toHaveLength(RULES.poolSize);
+  // The guard is released afterwards: the next call is a new generation.
+  expect((await evolve.runGeneration(tree.id)).generation).toBe(1);
+  expect(state().reports.map((r) => r.generation)).toEqual([0, 1]);
+});
+
+test("runGeneration: a generation already judged elsewhere is not written twice", async () => {
+  // Two server processes on one store: each has its own in-flight guard, so the write itself must be idempotent.
+  let state = emptyState();
+  const store = { load: () => structuredClone(state), update: (fn: (s: AppState) => void) => { const s = structuredClone(state); fn(s); state = AppState.parse(s); return s; } };
+  const creem = { launch: async (v: Variant) => ({ creem_product_id: `prod_${v.id}`, checkout_url: `https://creem.io/test/product/prod_${v.id}` }) };
+  const make = () => createEvolve({ needs: needsLane, variants: variantsLane, world: worldLane, pick: (a, b, c, k) => pickLive(a, b, c, k), posterior: (v, t, b, k, n) => posterior(v, t, b, k, n), creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
+  const one = make(), two = make();
+  const tree = await one.createTree({ text: "a planner for dog walkers", origin: "founder" });
+  await Promise.all([one.runGeneration(tree.id), two.runGeneration(tree.id)]);
+  expect(state.reports.filter((r) => r.generation === 0)).toHaveLength(1);
+  expect(state.trees[0].generation).toBe(1);
+  expect(state.variants.filter((x) => x.generation === 1)).toHaveLength(RULES.poolSize);
+  expect(new Set(state.variants.map((x) => x.id)).size).toBe(state.variants.length);
+});
