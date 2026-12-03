@@ -2,48 +2,61 @@
 import type { GenerationReport } from "@/contracts";
 import { useCountUp } from "./useCountUp";
 
-/** The one number that matters: how far the world model's error has fallen since its first generation, with the
- * evidence in plain words underneath ("predicted 7.8 sales, got 10"). Before two measured generations, the error itself. */
+/**
+ * The one thing a judge should read: what the world model predicted for the last generation, and what real buyers did.
+ * "8.4 → 9" (predicted sales → real sales). No percent change: from a small first generation it reads as noise
+ * (e.g. "↑133%"). The error per generation stays as a small trend line beside it, with plain values.
+ */
 export function Headline({ reports, from }: { reports: GenerationReport[]; from: string | null }) {
   const errs = [...reports].sort((a, b) => a.generation - b.generation).filter((r) => r.error != null && r.rows.some((x) => x.real_views > 0));
-  const first = errs[0]?.error ?? null;
-  const last = errs.at(-1)?.error ?? null;
-  const drop = first != null && last != null && errs.length > 1 && first > 0 ? (first - last) / first : null;
-  const rows = errs.at(-1)?.rows ?? [];
+  const last = errs.at(-1);
+  const rows = last?.rows ?? [];
   const predicted = rows.reduce((a, x) => a + x.predicted_p_buy * x.real_views, 0);
   const got = rows.reduce((a, x) => a + x.real_sales, 0);
-  const shown = useCountUp(drop != null ? Math.abs(drop) * 100 : last);
-  const W = 260, H = 64;
+  const views = rows.reduce((a, x) => a + x.real_views, 0);
+  const p = useCountUp(last ? predicted : null);
+  const g = useCountUp(last ? got : null);
+  const close = last != null && Math.abs(predicted - got) <= Math.max(1, 0.2 * got);
+  const W = 240, H = 56;
   const max = Math.max(0.01, ...errs.map((r) => r.error!));
   const pts = errs.map((r, i) => [errs.length > 1 ? (i / (errs.length - 1)) * W : W / 2, H - 6 - (r.error! / max) * (H - 12)] as const);
   return (
-    <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+    <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
       <div>
-        <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Model error vs real buyers {from && <span className="text-ink-3">· {from.length > 34 ? from.slice(0, 33) + "…" : from}</span>}</div>
-        <div className="flex items-baseline gap-3 leading-none">
-          <span className={`text-[112px] font-semibold tabular-nums tracking-[-0.05em] ${drop != null && drop > 0 ? "text-ink" : "text-ink"}`}>
-            {shown == null ? "–" : drop != null ? `${drop > 0 ? "↓" : "↑"}${shown.toFixed(0)}%` : shown.toFixed(3)}
-          </span>
+        <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">
+          {last ? `Generation ${last.generation}: predicted vs real sales` : "Predicted vs real sales"}
+          {from && <span className="text-ink-3"> · {from.length > 34 ? from.slice(0, 33) + "…" : from}</span>}
         </div>
-      </div>
-      <div className="mb-4 flex flex-col gap-2">
-        {pts.length > 1 && (
-          <svg width={W} height={H} className="overflow-visible">
-            <path d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ")} fill="none" stroke="var(--sale)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-            {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 4.5 : 2.5} fill={i === pts.length - 1 ? "var(--sale)" : "var(--ink-3)"} />)}
-          </svg>
+        {last ? (
+          <div className="flex items-end gap-6 leading-none">
+            <Num value={p} digits={1} label="predicted" tone="text-ink-2" />
+            <span className="pb-9 text-6xl font-light text-ink-3">→</span>
+            <Num value={g} digits={0} label={`real sales · ${views} buyer visits`} tone={close ? "text-sale" : "text-ink"} />
+          </div>
+        ) : (
+          <div className="text-4xl font-semibold tracking-tight text-ink-3">Send buyers, then run a generation.</div>
         )}
-        <div className="text-lg text-ink-2">
-          {rows.length ? (
-            <>
-              predicted <span className="font-semibold text-ink tabular-nums">{predicted.toFixed(1)}</span> sales, got <span className="font-semibold text-ink tabular-nums">{got}</span>
-              {last != null && <span className="text-ink-3"> · error {last.toFixed(3)} · {errs.length} generations</span>}
-            </>
-          ) : (
-            "Send buyers, then run a generation, to measure it."
-          )}
-        </div>
       </div>
+      {pts.length > 1 && (
+        <div className="mb-9 flex flex-col gap-2">
+          <svg width={W} height={H} className="overflow-visible">
+            <path d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ")} fill="none" stroke="var(--ink-3)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 4.5 : 2.5} fill={i === pts.length - 1 ? "var(--ink)" : "var(--ink-3)"} />)}
+          </svg>
+          <div className="text-sm text-ink-3">
+            model error per generation: {errs.map((r) => r.error!.toFixed(2)).join(" → ")}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Num({ value, digits, label, tone }: { value: number | null; digits: number; label: string; tone: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className={`text-[112px] font-semibold tabular-nums tracking-[-0.05em] ${tone}`}>{value == null ? "–" : value.toFixed(digits)}</span>
+      <span className="text-sm text-ink-3">{label}</span>
     </div>
   );
 }
