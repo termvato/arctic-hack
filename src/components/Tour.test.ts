@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FlowData } from "./Flow";
 import { META, RACE } from "./raceData";
-import { autoNext, cardWidth, counter, liveRunner, placeCard, RUN_LAST, RUN_SECONDS, runStart, scrollDelta, secondsOf, STEPS, stepStatus, TOUR_EXAMPLE_IDEA, tourKey, type Rect } from "./Tour";
+import { autoNext, cardWidth, counter, placeCard, RUN_LAST, RUN_SECONDS, runStart, scrollDelta, secondsOf, STEPS, stepStatus, tourKey, type Rect } from "./Tour";
 
 const idle: FlowData = {
   idea: null, planting: false, simBusy: false, buyersRunning: false, inFlight: 0, genBusy: false, auto: null, done: false,
@@ -93,51 +93,6 @@ describe("tour counter and pace", () => {
     expect(autoNext(correct, 17_900, false)).toBe(false);
     expect(autoNext(correct, 18_000, false)).toBe(true);
     expect(RUN_SECONDS + correct.hold!).toBeLessThanOrEqual(70);
-  });
-});
-
-describe("live run", () => {
-  const setup = (planted?: string) => {
-    const runs: string[] = [], plants: string[] = [];
-    let resolve: (id: string | undefined) => void = () => {};
-    const r = liveRunner((id) => runs.push(id), (text) => { plants.push(text); return new Promise((res) => { resolve = res; }); });
-    return { r, runs, plants, land: async () => { resolve(planted); await Promise.resolve(); await Promise.resolve(); } };
-  };
-
-  it("starts autopilot on the selected idea, once per tour start", () => {
-    const { r, runs, plants } = setup();
-    expect(r.start("t1", false)).toBe("autopilot");
-    r.update("t1", false);
-    expect(runs).toEqual(["t1"]);
-    expect(plants).toEqual([]);
-  });
-
-  it("does not start a second run while autopilot is running", () => {
-    const { r, runs } = setup();
-    expect(r.start("t1", true)).toBe("running");
-    expect(runs).toEqual([]);
-  });
-
-  it("with no idea, plants the example and starts autopilot once the dashboard shows it", async () => {
-    const { r, runs, plants, land } = setup("t9");
-    expect(r.start(undefined, false)).toBe("plant");
-    expect(r.start(undefined, false)).toBe("plant");
-    expect(plants).toEqual([TOUR_EXAMPLE_IDEA]);
-    await land();
-    r.update(undefined, true);
-    r.update("t9", true);
-    expect(runs).toEqual([]);
-    r.update("t9", false);
-    r.update("t9", false);
-    expect(runs).toEqual(["t9"]);
-  });
-
-  it("gives up quietly if the plant fails", async () => {
-    const { r, runs, land } = setup(undefined);
-    r.start(undefined, false);
-    await land();
-    r.update("t1", false);
-    expect(runs).toEqual([]);
   });
 });
 

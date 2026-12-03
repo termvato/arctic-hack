@@ -1,10 +1,12 @@
 "use client";
 // Guided demo (docs/TOUR.md): a spotlight tour the founder drives while pitching. It points at the app and reads its
-// state; the one thing it does is start a live run (autopilot) once per tour start. Edit the words in STEPS.
+// state; while it plays, the dashboard replays a recorded run of one idea (replay.ts). Edit the words in STEPS.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { AppState } from "@/contracts";
 import type { FlowData } from "./Flow";
+import { pickReplayTree, replayClock, replaySpans, replaySpeed, type Replay } from "./replay";
 import { META, RACE } from "./raceData";
 import { SPRING } from "./springs";
 
@@ -67,32 +69,7 @@ export function autoNext(s: TourStep, ms: number, ready: boolean): boolean {
   return ms >= due && (ready || !s.hold || ms >= due + s.hold * 1000);
 }
 
-/** Planted when the tour starts and no idea is selected. */
-export const TOUR_EXAMPLE_IDEA = "calibration data for the SO-101 robot arm";
-export type LiveRun = "running" | "autopilot" | "plant";
-export const liveRunPlan = (treeId: string | undefined, running: boolean): LiveRun => (running ? "running" : treeId ? "autopilot" : "plant");
-
-/** The live run behind the tour: start() once per tour start; update() on every state change. */
-export function liveRunner(run: (treeId: string) => void, plant: (text: string) => Promise<string | undefined>) {
-  let pending: string | null = null; // "" while the example idea is being planted, then its id
-  return {
-    start(treeId: string | undefined, running: boolean): LiveRun {
-      const plan = liveRunPlan(treeId, running);
-      if (plan === "autopilot") run(treeId!);
-      if (plan === "plant" && pending == null) {
-        pending = "";
-        void plant(TOUR_EXAMPLE_IDEA).then((id) => { pending = id ?? null; }, () => { pending = null; });
-      }
-      return plan;
-    },
-    /** After the example plant: start autopilot once the dashboard shows the new idea. */
-    update(treeId: string | undefined, planting: boolean) {
-      if (pending && !planting && treeId === pending) { pending = null; run(treeId); }
-    },
-  };
-}
-
-export type TourLive = { treeId: string | undefined; autopilot: (treeId: string) => unknown; onPlanted: (treeId?: string) => void; onBusy: (busy: boolean) => void };
+export type TourReplay = { state: AppState | null; treeId: string | undefined; onReplay: (r: Replay | null) => void };
 
 export type TourAction = number | "exit" | "auto";
 /** Keys: Right, Space or Page Down next; Left or Page Up back; 1 to 9 jump (0 is step 10); Home first, End last; A auto; Esc exit. */
@@ -182,32 +159,45 @@ const PAD = 10, RX = 26;
 type Geo = { holes: Rect[]; view: Size; card: Size };
 
 /** The "Guided demo" header button plus the overlay. `?demo=1` in the URL starts it. */
-export function Tour({ d, onSheet, live }: { d: FlowData; onSheet: (s: TourSheet | null) => void; live: TourLive }) {
+export function Tour({ d, onSheet, replay }: { d: FlowData; onSheet: (s: TourSheet | null) => void; replay: TourReplay }) {
   const [i, setI] = useState<number | null>(null);
   const [auto, setAuto] = useState(false);
   const at = useRef<number | null>(null);
-  const now = useRef({ d, live });
-  useEffect(() => { at.current = i; now.current = { d, live }; });
+  const now = useRef({ d, replay });
+  useEffect(() => { at.current = i; now.current = { d, replay }; });
 
-  // The same plant call as the idea box.
-  const runner = useRef<ReturnType<typeof liveRunner> | null>(null);
-  runner.current ??= liveRunner(
-    (id) => void now.current.live.autopilot(id),
-    async (text) => {
-      const l = now.current.live;
-      l.onBusy(true);
-      try {
-        const res = await fetch("/api/trees", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
-        if (!res.ok) return undefined;
-        const { tree } = (await res.json().catch(() => ({}))) as { tree?: { id?: string } };
-        l.onPlanted(tree?.id);
-        return tree?.id;
-      } finally {
-        l.onBusy(false);
-      }
-    },
-  );
-  useEffect(() => { runner.current?.update(live.treeId, d.planting); }, [live.treeId, d.planting]);
+  // The recorded run of one idea, its clock mapped onto the auto run; the view snaps back on exit and at the end card.
+  const [speed, setSpeed] = useState<string | null>(null);
+  const play = useRef<(() => void) | null>(null);
+  const started = useRef<number | null>(null); // tour start, while the replay waits for the first state
+  const stopReplay = () => { started.current = null; play.current?.(); play.current = null; };
+  const startReplay = (t0: number) => {
+    const { state, treeId } = now.current.replay;
+    if (!state) { started.current = t0; return; }
+    const tree = pickReplayTree(state, treeId);
+    if (!tree) return;
+    let alive = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    play.current = () => { alive = false; clearInterval(timer); setSpeed(null); now.current.replay.onReplay(null); };
+    void fetch(`/api/buyers?tree_id=${encodeURIComponent(tree)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : {}))
+      .catch(() => ({}))
+      .then((j: { decisions?: Replay["decisions"] }) => {
+        if (!alive) return;
+        const decisions = j.decisions ?? [];
+        const spans = replaySpans(state, tree, decisions);
+        if (spans.length < 2) return;
+        setSpeed(replaySpeed(spans, RUN_SECONDS));
+        const total = runStart(RUN_LAST) * 1000;
+        const tick = () => now.current.replay.onReplay({ tree, t: replayClock(spans, (performance.now() - t0) / total), decisions });
+        tick();
+        timer = setInterval(tick, 150);
+      });
+  };
+  useEffect(() => stopReplay, []);
+  useEffect(() => {
+    if (started.current != null && replay.state) { const t0 = started.current; started.current = null; startReplay(t0); }
+  });
 
   const go = (n: number | null) => {
     const prev = at.current == null ? undefined : STEPS[at.current];
@@ -218,8 +208,10 @@ export function Tour({ d, onSheet, live }: { d: FlowData; onSheet: (s: TourSheet
     else if (at.current == null) {
       setAuto(true);
       (document.activeElement as HTMLElement | null)?.blur?.();
-      runner.current?.start(now.current.live.treeId, !!now.current.d.auto);
+      stopReplay();
+      startReplay(performance.now());
     }
+    if (n == null || n === RUN_LAST) stopReplay();
     setI(n);
   };
   const goRef = useRef(go);
@@ -264,12 +256,12 @@ export function Tour({ d, onSheet, live }: { d: FlowData; onSheet: (s: TourSheet
   return (
     <>
       <button type="button" onClick={() => go(0)} title="Guided demo for the pitch (or add ?demo=1 to the URL)" className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Guided demo</button>
-      {i != null && createPortal(<Overlay i={i} d={d} auto={auto} onAuto={() => setAuto((x) => !x)} onGo={go} />, document.body)}
+      {i != null && createPortal(<Overlay i={i} d={d} speed={speed} auto={auto} onAuto={() => setAuto((x) => !x)} onGo={go} />, document.body)}
     </>
   );
 }
 
-function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: boolean; onAuto: () => void; onGo: (n: number | null) => void }) {
+function Overlay({ i, d, speed, auto, onAuto, onGo }: { i: number; d: FlowData; speed: string | null; auto: boolean; onAuto: () => void; onGo: (n: number | null) => void }) {
   const step = STEPS[i];
   const still = useReducedMotion();
   const card = useRef<HTMLDivElement>(null);
@@ -330,14 +322,14 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
             <span className={`h-2.5 w-2.5 rounded-full bg-[#ff9f0a] ${still ? "" : "animate-pulse"}`} />{step.waiting}
           </div>
         )}
-        {d.auto && (
-          <div className={`mt-3 flex items-center gap-2.5 ${small} text-sale`} title={d.auto.step}>
-            <span className={`h-2.5 w-2.5 rounded-full bg-sale ${still ? "" : "animate-pulse"}`} />live run · round {d.auto.round} · {d.auto.step}
+        {speed && (
+          <div className={`mt-3 flex items-center gap-2.5 ${small} text-ink-3`}>
+            <span className={`h-2.5 w-2.5 rounded-full bg-ink-3 ${still ? "" : "animate-pulse"}`} />recorded run · replayed at {speed}
           </div>
         )}
         {status === "ready" && flash > 0 && (
           <motion.div key={flash} className={`mt-2 flex items-center gap-2.5 ${small} font-medium text-sale`} initial={still ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={SPRING}>
-            <span className="h-2.5 w-2.5 rounded-full bg-sale shadow-[0_0_10px_var(--sale)]" />here it is, live
+            <span className="h-2.5 w-2.5 rounded-full bg-sale shadow-[0_0_10px_var(--sale)]" />here it is{speed ? "" : ", live"}
           </motion.div>
         )}
       </motion.div>

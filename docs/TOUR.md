@@ -2,9 +2,11 @@
 
 A one-minute walkthrough of the live dashboard for the pitch (docs/PITCH.md). Start it with the **Guided demo** button in
 the header or `/?demo=1`. It runs on its own (auto on, 10 s per stop, a 60-second bar across the top); the arrow keys
-override it. Starting the tour starts one live run (the dashboard's autopilot) on the selected idea, or plants
-`TOUR_EXAMPLE_IDEA` first if there is none; it never starts a second run, and exiting does not stop it. A pulsing
-"live run · round N" line shows on the card. Otherwise the tour only points and reads state.
+override it. While it plays, the dashboard replays the recorded run of one idea (`src/components/replay.ts`): a virtual
+clock walks from the idea's planting to its last order, each generation an equal slot, so buyers land, sales tick,
+versions die and the twin fan tightens. The idea is `TOUR_REPLAY_TREE`, else the selected one, else (under 2 judged
+generations) the one with the most. The card says "recorded run · replayed at Nx" (real duration / 60 s). Polling keeps
+running; the view snaps back to the current state at the end card or on exit. The tour starts nothing.
 Edit the words in `STEPS` in `src/components/Tour.tsx` (caption at most 8 words, plus one short technical line).
 
 | # | Chapter | Lights up | Caption · technical line | Waits for |

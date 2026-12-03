@@ -34,6 +34,7 @@ import { ByModel } from "./ByModel";
 import { Tour } from "./Tour";
 import { WhatMattered } from "./WhatMattered";
 import { formatOf, versionTitle } from "./whatMattered";
+import { decisionsAsOf, stateAsOf, type Replay } from "./replay";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -50,7 +51,9 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
 export function Dashboard() {
   // The state poll runs faster while a run is in flight, so sales and views land on screen as they happen.
   const fastPoll = useRef(false);
-  const { state, error } = useAppState(2000, 5000, fastPoll);
+  const { state: polled, error } = useAppState(2000, 5000, fastPoll);
+  const [replay, setReplay] = useState<Replay | null>(null);
+  const state = useMemo(() => (polled && replay ? stateAsOf(polled, replay.tree, replay.t, replay.decisions) : polled), [polled, replay]);
   const [picked, setPicked] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [busy, setBusy] = useState<Set<"gen" | "buyers" | "sim">>(() => new Set());
@@ -67,10 +70,11 @@ export function Dashboard() {
 
   const trees = useMemo(() => [...(state?.trees ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)), [state]);
   // Follow the newest tree unless the user clicked a branch that still exists.
-  const tree = trees.find((t) => t.id === picked) ?? trees[0];
+  const tree = trees.find((t) => t.id === (replay?.tree ?? picked)) ?? trees[0];
   const treeId = tree?.id;
   const need = state?.needs.find((n) => n.tree_id === treeId);
-  const buyers = useBuyers(treeId);
+  const polledBuyers = useBuyers(treeId);
+  const buyers = useMemo(() => (replay && state ? { ...polledBuyers, decisions: decisionsAsOf(replay.decisions, state, replay.t) } : polledBuyers), [polledBuyers, replay, state]);
   // A sim run describes one generation's shelf; drop it once the branch evolves.
   const sim = treeId && sims[treeId]?.generation === tree?.generation ? sims[treeId] : undefined;
 
@@ -238,7 +242,7 @@ export function Dashboard() {
           <FounderInput onToast={toast} onStarted={(id) => { planted.current = id ?? null; setPicked(null); }} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
             <a href={process.env.NEXT_PUBLIC_STORY_URL || "https://adaptable-office-877201.framer.app"} target="_blank" rel="noreferrer" className="hidden font-medium text-ink-2 transition-colors hover:text-ink xl:inline">The story ↗</a>
-            <Tour d={flow} onSheet={setSheet} live={{ treeId, autopilot, onPlanted: (id) => { planted.current = id ?? null; setPicked(null); }, onBusy: setPlanting }} />
+            <Tour d={flow} onSheet={setSheet} replay={{ state: polled, treeId, onReplay: setReplay }} />
             <button type="button" onClick={() => setSheet("flow")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">How it works</button>
             <button type="button" onClick={() => setSheet("challenge")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Can you beat it?</button>
             <button type="button" onClick={() => setSheet("results")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Results</button>
