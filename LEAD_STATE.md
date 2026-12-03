@@ -1,7 +1,7 @@
 # LEAD_STATE (Vato's lead Claude session). Read this first after any compaction or restart.
 
 ## NOW (updated 10:50 EET, Thu 3 Dec, after compaction)
-- **Mode: BUILDING** (Vato, 10:55): commit + push often, review + merge PRs when check+smoke pass. Judges join the demo via QR.
+- **Mode: BUILDING** (Vato, 10:55): commit + push often, review + merge PRs when check+smoke pass. Judges interact by saying an idea; it grows as a new branch on one big tree (11:05). Real buyers = Claude agent buyers; no tunnel.
 - **Idea:** Primordial + world model, issue #3. **Architecture/owners:** issue #4. Team **Ambition** = Vato + Kirill (GitHub kirill271204), pair OK'd by organiser.
 - **Task (reveal 09:00):** "an agent people would pay for". Sales on the day earn nothing extra. Main track Keenable × CREEM; no side prizes.
 - **On `main`:** ee93316 skeleton (contracts, llm, db, mock state, /api/state, webhook stub). check + smoke pass.
