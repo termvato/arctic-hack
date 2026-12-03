@@ -29,6 +29,7 @@ import { RaceChart } from "./RaceChart";
 import { MEASURED } from "./raceData";
 import { Challenge } from "./Challenge";
 import { Confetti, Punch, Sold, Ticker, useBump } from "./Juice";
+import { Flow, FlowStrip, type FlowData } from "./Flow";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -154,8 +155,8 @@ export function Dashboard() {
   const AUTO = { sure: 0.9, minRounds: 2, maxRounds: 4 };
   const [auto, setAuto] = useState<{ tree: string; round: number; step: string } | null>(null);
   const [autoDone, setAutoDone] = useState<string | null>(null);
-  const live_ = useRef({ run, winner, stop: false });
-  useEffect(() => { live_.current.run = run; live_.current.winner = winner; });
+  const live_ = useRef({ run, winner, stop: false, hasSim: false, treeId: undefined as string | undefined });
+  useEffect(() => { live_.current.run = run; live_.current.winner = winner; live_.current.hasSim = !!sim; live_.current.treeId = treeId; });
   const autopilot = async (id: string) => {
     if (auto) return;
     live_.current.stop = false;
@@ -164,6 +165,8 @@ export function Dashboard() {
     try {
       for (let round = 1; round <= AUTO.maxRounds && !live_.current.stop; round++) {
         setAuto({ tree: id, round, step: "agent buyers are shopping" });
+        // The simulated crowd (Verda, about 15 s) shops the same shelf alongside, once per generation. Optional: run() reports a failure and carries on.
+        if (!live_.current.hasSim && live_.current.treeId === id) void live_.current.run("sim");
         await post("/api/buyers", { tree_id: id });
         await sleep(1500);
         for (let i = 0; i < 240 && !live_.current.stop; i++) {
@@ -192,10 +195,28 @@ export function Dashboard() {
     wasPlanting.current = planting;
   });
 
-  const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model" | "results" | "challenge">(null);
+  const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model" | "results" | "challenge" | "flow">(null);
   const bt = backtestHeadline(backtest);
   const lastBuy = [...buyers.decisions].reverse().find((d) => d.buy) ?? buyers.decisions.at(-1);
   const live = view.variants.filter((v) => v.status === "live");
+  // Live flowchart ("How it works"): every field is read from state; see Flow.tsx for how the active step is derived.
+  const flow: FlowData = useMemo(() => {
+    const rep = [...view.reports].sort((a, b) => b.generation - a.generation).find((r) => r.rows.some((x) => x.real_views > 0));
+    const personas = sim ? new Set(sim.per_persona.map((p) => p.persona_id)).size : 0;
+    return {
+      idea: tree ? (need?.text ?? tree.title) : null,
+      planting, simBusy: busy.has("sim"), buyersRunning: buyers.running, inFlight: buyers.inFlight, genBusy: busy.has("gen"),
+      auto: auto ? { round: auto.round, step: auto.step } : null, done: !!treeId && autoDone === treeId, autoRule: { sure: AUTO.sure, maxRounds: AUTO.maxRounds },
+      generation: tree?.generation ?? null,
+      versions: view.variants.filter((v) => v.generation === tree?.generation).length,
+      twinsAlive: view.twins.filter((t) => t.alive).length, twinsDropped: view.twins.filter((t) => !t.alive).length,
+      live: live.length, round: { visits: round.visits, buys: round.buys }, shopped,
+      report: rep ? { generation: rep.generation, predicted: rep.rows.reduce((a, x) => a + x.predicted_p_buy * x.real_views, 0), actual: rep.rows.reduce((a, x) => a + x.real_sales, 0), killed: rep.killed.length, bred: rep.cloned.length } : null,
+      sim: sim ? { personas, views: sim.per_variant.reduce((a, x) => a + x.views, 0), buys: sim.per_variant.reduce((a, x) => a + x.buys, 0), seconds: Math.round(sim.ms / 1000) } : null,
+      winner: winner ? { title: winner.v.title, price_cents: winner.v.price_cents, sure: winner.sure } : null,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt from the values below; AUTO is constant
+  }, [view, tree, need, planting, busy, buyers.running, buyers.inFlight, auto, autoDone, treeId, live.length, round.visits, round.buys, shopped, sim, winner]);
 
   return (
     <MotionConfig reducedMotion="user" transition={SPRING}>
@@ -208,6 +229,7 @@ export function Dashboard() {
           </div>
           <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
+            <button type="button" onClick={() => setSheet("flow")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">How it works</button>
             <button type="button" onClick={() => setSheet("challenge")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Can you beat it?</button>
             <button type="button" onClick={() => setSheet("results")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Results</button>
             {error && <span className="text-death">offline</span>}
@@ -221,6 +243,7 @@ export function Dashboard() {
         </header>
 
         {tree && <Ticker decisions={buyers.decisions} sales={state?.sales ?? []} variants={view.variants} reports={view.reports} running={buyers.running || !!auto} />}
+        <FlowStrip d={flow} onOpen={() => setSheet("flow")} />
 
         <main className="relative z-10 grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
           <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 pb-2">
@@ -374,6 +397,9 @@ export function Dashboard() {
         </Sheet>
         <Sheet open={sheet === "challenge"} title="Can you beat Primordial? Real products, real conversion rates" onClose={() => setSheet(null)}>
           <Challenge />
+        </Sheet>
+        <Sheet open={sheet === "flow"} title="How it works · live" onClose={() => setSheet(null)}>
+          <Flow d={flow} />
         </Sheet>
         <Sheet open={sheet === "results"} title="Results: what we measured today" onClose={() => setSheet(null)}>
           <div className="mx-auto max-w-5xl">
