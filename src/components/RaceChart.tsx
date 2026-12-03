@@ -1,14 +1,15 @@
 "use client";
-// The proof, alive: revenue earned as real visits are spent, one line per launch rule. The lines race from 0 to
+// The proof, alive: revenue earned as simulated visits (at real conversion rates) are spent, one line per launch rule. The lines race from 0 to
 // 2,000 visits, hold, and run again. Numbers count with the lines. Data: src/components/raceData.ts (measured).
 import { useEffect, useState } from "react";
-import { RACE } from "./raceData";
+import { MEASURED, RACE } from "./raceData";
 
 const RULES = [
   { key: "oracle", label: "Perfect hindsight", color: "var(--ink-3)", dash: "5 6", w: 1.5 },
   { key: "random", label: "Pick 5, no testing", color: "var(--death)", dash: undefined, w: 2 },
-  { key: "old_kill", label: "Usual rule: drop at 0 sales in 3 visits", color: "#ff9f0a", dash: undefined, w: 2 },
-  { key: "thompson", label: "Primordial", color: "var(--accent)", dash: undefined, w: 3.5 },
+  { key: "spend_kill", label: "Spend-based kill rule", color: "#bf5af2", dash: undefined, w: 2 },
+  { key: "ab", label: "A/B test, tuned in hindsight", color: "#ff9f0a", dash: undefined, w: 2.5 },
+  { key: "thompson", label: "Primordial's launch rule", color: "var(--accent)", dash: undefined, w: 3.5 },
 ] as const;
 const RUN = 5000, HOLD = 5000;
 
@@ -37,12 +38,11 @@ export function RaceChart({ height = 300, compact = false }: { height?: number; 
   const lab = [...ends].sort((a, b) => a.yy - b.yy);
   for (let i = 1; i < lab.length; i++) if (lab[i].yy - lab[i - 1].yy < 34) lab[i].yy = lab[i - 1].yy + 34;
   const visits = Math.round(t * n * 100);
-  const ratio = at(RACE.thompson, t) / Math.max(1, at(RACE.random, t));
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-1 flex items-baseline gap-3">
-        <span className="text-4xl font-semibold tabular-nums tracking-tight">{ratio.toFixed(1)}×</span>
-        <span className="text-ink-2">the revenue of launching without testing · <span className="tabular-nums">{visits.toLocaleString()}</span> real visits spent</span>
+        <span className="text-4xl font-semibold tabular-nums tracking-tight">{MEASURED.thompson.top3[0]}%</span>
+        <span className="text-ink-2">of runs end on a truly top-3 product · tuned A/B test {MEASURED.ab.top3[0]}% · the A/B test earns a little more revenue · <span className="tabular-nums">{visits.toLocaleString()}</span> visits</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }}>
         <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="var(--hairline)" />
@@ -55,11 +55,11 @@ export function RaceChart({ height = 300, compact = false }: { height?: number; 
         {ends.map(({ r, v }) => <circle key={r.key} cx={x(upto)} cy={y(v)} r={r.key === "thompson" ? 6 : 3.5} fill={r.color} className={r.key === "thompson" ? "glow" : ""} />)}
         {lab.map(({ r, v, yy }) => (
           <text key={r.key} x={x(upto) + 14} y={yy + 5} fill={r.key === "oracle" ? "var(--ink-3)" : r.color} fontSize={(r.key === "thompson" ? 17 : 14) * (compact ? 1.35 : 1)} fontWeight={r.key === "thompson" ? 700 : 400}>
-            <tspan className="tabular-nums">${Math.round(v)}</tspan> {compact && r.key !== "thompson" ? r.label.split(":")[0] : r.label}
+            <tspan className="tabular-nums">${Math.round(v)}</tspan> {compact ? r.label.split(",")[0] : r.label}
           </text>
         ))}
       </svg>
-      <div className="mt-1 text-sm text-ink-3">Real products at their real conversion rates · 1.6M real shop sessions (REES46) · 300 trials · measured</div>
+      <div className="mt-1 text-sm text-ink-3">Simulated visits at each real product&apos;s real conversion rate · 1.6M recorded shop sessions (REES46) · 300 trials · measured</div>
     </div>
   );
 }

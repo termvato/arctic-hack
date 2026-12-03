@@ -1,5 +1,5 @@
 "use client";
-// "Beat Primordial": the judge picks which real products to launch; then the same 2,000 real visits are replayed
+// "Beat Primordial": the judge picks which real products to launch; then 2,000 visits are simulated
 // for the judge's picks and for Primordial, at each product's REAL conversion rate (REES46 store data).
 // Primordial never sees the names or the rates: it only sees the sales as they come in. The judge can win.
 import { useEffect, useMemo, useState } from "react";
@@ -89,7 +89,7 @@ export function Challenge() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-1 text-2xl font-semibold tracking-tight">Can you beat it? Pick the {PICKS} {CHALLENGE.category} you would launch.</div>
-      <div className="mb-5 text-ink-2">These are {CHALLENGE.products.length} real products from a real online store ({CHALLENGE.source}). We then replay the same 2,000 real visits for your picks and for Primordial, at each product&apos;s real conversion rate. Primordial never sees the names or the rates, only the sales as they arrive.</div>
+      <div className="mb-5 text-ink-2">These are {CHALLENGE.products.length} real products from a real online store ({CHALLENGE.source}). We then simulate the same 2,000 visits for your picks and for Primordial&apos;s launch rule, each visit buying at that product&apos;s real conversion rate. Primordial never sees the names or the rates, only the sales as they arrive.</div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {CHALLENGE.products.map((p, i) => {
           const on = picks.includes(i);
@@ -109,7 +109,7 @@ export function Challenge() {
       </div>
       <div className="mt-5 flex items-center gap-4">
         <button type="button" disabled={picks.length !== PICKS || sim !== null} onClick={() => setSim(simulate(picks))} className="rounded-full bg-ink px-6 py-2.5 font-semibold text-ground disabled:opacity-30">
-          {picks.length === PICKS ? "Run 2,000 real visits" : `Pick ${PICKS - picks.length} more`}
+          {picks.length === PICKS ? "Run 2,000 visits" : `Pick ${PICKS - picks.length} more`}
         </button>
         {sim && <button type="button" onClick={() => { setSim(null); setPicks([]); setT(0); }} className="rounded-full border border-hairline px-5 py-2.5 text-ink-2">Try again</button>}
         {done && (
@@ -137,7 +137,7 @@ export function Challenge() {
               </g>
             ))}
           </svg>
-          <div className="mt-1 text-sm text-ink-3">Average of {RUNS} replays of the same 2,000 visits. {done ? "The card with the blue ring is the product Primordial ended on." : ""}</div>
+          <div className="mt-1 text-sm text-ink-3">Average of {RUNS} simulations of 2,000 visits at real conversion rates. {done ? "The card with the blue ring is the product Primordial ended on." : ""}</div>
         </div>
       )}
     </div>

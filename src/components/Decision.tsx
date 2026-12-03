@@ -61,7 +61,7 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
         <span className="text-ink-2">{pick.k} of {pick.n} agent buyers bought</span>
       </div>
       <div className="mt-3 text-sm text-ink-2">
-        <span className="font-medium text-ink">{Math.round(sure ?? 0)}% sure</span> it earns the most per visit
+        <span className="font-medium text-ink">Ahead in {Math.round(sure ?? 0)}% of draws</span> among the piloted versions
         <span className="text-ink-3"> · about €{(perVisit ?? 0).toFixed(2)} per agent visit · real shoppers: about {Math.round(pick.real * 1000)} in 1,000</span>
       </div>
     </div>
@@ -112,9 +112,9 @@ export function MarketGrid({ twins, generation }: { twins: Twin[]; generation: n
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-1 text-ink-2">
-        <span className="text-2xl font-semibold tabular-nums text-ink">{alive}</span> guesses still match real sales{dead > 0 && <> · <span className="font-medium text-death">{dead} dropped</span></>}
+        <span className="text-2xl font-semibold tabular-nums text-ink">{alive}</span> guesses still match the pilot sales{dead > 0 && <> · <span className="font-medium text-death">{dead} dropped</span></>}
       </div>
-      <div className="mb-3 text-sm text-ink-3">Each dot is one guess about these buyers: how much price matters, who it suits. A guess whose sales forecast misses the real sales turns red and is dropped.</div>
+      <div className="mb-3 text-sm text-ink-3">Each dot is one guess about these buyers: how much price matters, who it suits. A guess whose sales forecast misses the pilot sales turns red and is dropped.</div>
       <div className="flex flex-wrap content-start gap-[4px] overflow-hidden">
         {sorted.map((t) => {
           const fresh = !t.alive && generation !== undefined && generation !== seenGen && t.died_generation === generation;

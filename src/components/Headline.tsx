@@ -24,14 +24,14 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
     <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
       <div>
         <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">
-          {last ? `Generation ${last.generation}: predicted vs real sales` : "Predicted vs real sales"}
+          {last ? `Generation ${last.generation}: predicted vs actual sales (test-mode orders)` : "Predicted vs actual sales (test-mode orders)"}
           {from && <span className="text-ink-3"> · {from.length > 34 ? from.slice(0, 33) + "…" : from}</span>}
         </div>
         {last ? (
           <div className="flex items-end gap-6 leading-none">
             <Num value={p} digits={1} label="predicted" tone="text-ink-2" />
             <span className="pb-9 text-6xl font-light text-ink-3">→</span>
-            <Num value={g} digits={0} label={`real sales · ${views} buyer visits`} tone={close ? "text-sale" : "text-ink"} />
+            <Num value={g} digits={0} label={`actual sales · ${views} agent-buyer visits`} tone={close ? "text-sale" : "text-ink"} />
           </div>
         ) : (
           <div className="text-4xl font-semibold tracking-tight text-ink-3">Send buyers, then run a generation.</div>

@@ -1,6 +1,6 @@
 # Pitch (90 s, Vato). Claims are kept to what we measured.
 
-**One sentence:** Primordial lets founders test in simulation whether their product would be bought, confirms it with small pilot launches, and gives them numbers to decide what to launch, instead of gut feeling or weeks of A/B testing.
+**One sentence:** Primordial lets founders test in simulation whether their product would be bought, confirms it with small pilot launches, and gives them numbers to decide what to launch, before they have built anything.
 
 **The problem (15 s)**
 "Every founder has to decide what to launch: which product, for whom, at what price. Today they decide by gut, or they build it and A/B test for weeks. Gut is wrong most of the time. A/B testing only starts after you've built the thing, and it needs traffic most founders don't have."
@@ -15,16 +15,16 @@
 "It's how robots learn, applied to selling. We simulate 200 different markets, that's domain randomisation, pilot for real, and every sale kills the simulated markets that predicted wrong."
 
 **Our own case (15 s)**
-"We were the first founders to use it. We had real data from our robot arm and no idea what to charge. Primordial tried 15 versions, from €5 checklists to the raw data. The raw data pack at €49 won. That's what we launched, and it's on sale on CREEM now."
+"We were the first founders to use it. We had real data from our robot arm and no idea what to sell or what to charge. Primordial tried 15 versions on agent buyers, from €5 checklists to the raw data. The raw data pack at €49 earned the most per visit. That's what we launched, and it's on sale on CREEM now."
 
 **Live (30 s): follow docs/DEMO.md**
 Judge's idea → Plant → Send buyers → read one buyer's reason aloud → Next generation.
 
-**Proof it beats gut and A/B (15 s)**
-"We tested the method on 1.6 million real shop sessions. Against the usual rule, where you drop anything that doesn't sell in its first visits, it earns twice the revenue: 63% of the best possible against 32%. And 91% of the time it ends on a truly top-3 product, against 52%. On 19 real launches, replayed with Keenable's Time Machine so there's no hindsight, it ranks them at 0.53, against 0.11 for price alone."
+**Proof (15 s)**
+"We tested the launch rule on recorded purchases from two real shops, 1.6 million sessions in one of them. After 2,000 visits it ends on a truly top-3 product about 9 times in 10 on the first shop and 8 in 10 on the second. A carefully tuned A/B test manages 7 in 10 and 3 in 10. The A/B test earns a bit more revenue along the way; ours finds the right product, and you don't have to build anything first. And on 19 real launches, replayed blind with Keenable's Time Machine, our first guess ranks them at 0.53 against 0.11 for price alone."
 
 **Business (10 s)**
-"Founders pay before they build: free for one idea in simulation, €49 a month to run pilots on your own CREEM store, €2 per extra pilot run, billed through CREEM. Tools that only survey simulated people are sold to enterprises and never run a pilot."
+"Founders pay before they build. The plan is €49 a month for pilots on your own CREEM store. That price is our starting point, not something we have tested yet. Our first customer is us: our robot data is on sale on CREEM at the price the tool picked."
 
 **Close (5 s)**
 "Founders shouldn't launch on gut. Simulate, pilot, then decide with numbers."
@@ -32,17 +32,22 @@ Judge's idea → Plant → Send buyers → read one buyer's reason aloud → Nex
 Each part maps to a judging criterion: see docs/RUBRIC.md.
 
 ## Do not claim
-- That we predict better than an LLM: the backtest has us at 0.53 against 0.49, a tie at n = 19.
+- "2.2x", "1.6x", "twice the revenue" or "beats A/B testing on revenue". Withdrawn 3 Dec 16:10: the 2.2x came mostly from our rule seeing prices when the random baseline did not, and a tuned A/B test earns more revenue than we do at 2,000 visits (65% against 59% of the best possible; 57% against 41% on the second shop).
+- A "usual rule". The "drop at 0 sales in 3 visits" rule was our own old rule.
+- That we invented the launch rule. It is Thompson sampling, a standard method.
+- "Real visits" or "real sales" for the demo. The demo has agent buyers and CREEM test-mode orders. The recorded-data test simulates visits at real conversion rates.
+- That €49 is a validated price for the robot data. Agents bought equally often from €9 to €49.
+- That the dataset is listed on CREEM's agent marketplace, until it is.
+- "We take a share through CREEM". Nothing like that is built.
+- That we predict better than an LLM on the first guess: 0.53 against 0.49, a tie at n = 19.
 - That agent buyers are humans. Say "agent buyers on four different models".
-- "Error down 69%" on the wedding tree: that tree was seeded while paid sales were capped at 12 per round, so the number is partly an artefact.
-- That the real-data test checks our AI's first guesses. It tests the launch and kill rule; the real shop products have no descriptions to score. The prior was fitted on the same month of data.
-- The 91% or 63% without saying "at 400 visits a round". At 40 visits a round it's 62% and 51%; still the best rule.
 - Real-money sales: none yet.
-- That the error always falls: it doesn't at 15 views per generation. Show the seeded tree only if its curve falls.
 
 ## Likely judge questions
-- *"Why not launch all 24?"* "Visits are the scarce thing. The model launches the fewest it needs to be 90% sure the best is among them. On real data that beat a fixed 5: 63% against 36% of the best possible revenue."
-- *"How is this different from A/B testing?"* "A/B testing needs the product built and lots of traffic, and it compares 2 versions. We screen 24 in simulation first, pilot only the best bets, and move visits to the likely winners as sales come in. On real purchase data that earned 63% of the best possible revenue, against 27% for an even split with no learning."
-- *"Isn't this just asking Claude?"* "The first guess, yes, and it ties. The difference is the loop: it launches, measures and kills its own wrong hypotheses. Claude's opinion never changes."
-- *"Your buyers are AI."* "Yes. That's why we calibrated on 1.6M real sessions, and why the products are on sale for real people (and, with CREEM's agent marketplace, real agents)."
-- *"Why should anyone pay for this?"* "Makers pay to find what sells before they spend weeks building it. We take a share through CREEM, which is the merchant of record."
+- *"Has a human paid?"* "No. The buyers in the loop are agents, in CREEM test mode. The launch rule is tested on recorded human purchases. Our dataset is live at €49 with no sales yet."
+- *"How is this different from A/B testing?"* "An A/B test needs the product built and enough traffic, and it needs tuning. Tuned well, it earns slightly more revenue than our rule. Ours ends on the right product more often, 9 in 10 against 7 in 10, and it starts before anything is built."
+- *"Isn't this just asking ChatGPT?"* "On the first guess we tie it, 0.53 against 0.49. What we add is the loop that pilots and corrects itself."
+- *"Your policy sees prices. What about a price-aware baseline?"* "Launching the 5 most expensive and never learning gets 44 to 46% of the best possible revenue; we get 51 to 59%. Against a tuned A/B test we are behind on revenue and ahead on picking the right product." (44 to 46% is from the review agent's scratch run, not yet in our script.)
+- *"Who visits a paying founder's pilot?"* "Today, an agent panel in test mode. Then the winner goes live on the founder's own CREEM store. Sending real traffic to pilots is not built."
+- *"Why not launch all 24?"* "Visits are the scarce thing. The model launches the fewest versions it needs to be 90% sure the best one is among them."
+- *"Where is Verda?"* "Three of our four buyer models, DeepSeek, Kimi and GLM, run on Verda's inference API, and so does the simulated crowd."

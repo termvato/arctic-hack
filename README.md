@@ -4,7 +4,7 @@
 build first and A/B test for weeks. Primordial does it the other way round:
 
 1. **Simulate.** It writes 24 versions of your idea, and a market model built from the live web predicts which would sell.
-2. **Pilot.** The best bets go on sale for real through [CREEM](https://creem.io). Buyers decide, and every sale corrects the model.
+2. **Pilot.** The best bets become [CREEM](https://creem.io) products with a checkout (test mode in this build). Buyers decide, and every sale corrects the model.
 3. **Decide.** You get numbers on which version to launch and at what price.
 
 Built in one day at NS27 Arctic Express (Keenable × CREEM track) by team Ambition.
@@ -30,35 +30,43 @@ often** than real shoppers. So Primordial uses simulation only to choose what to
 
 ## What we measured
 
-![Revenue over 2,000 real visits](docs/img/revenue-race.png)
 
 ![Agent-buyer tests](docs/img/agent-tests.png)
 
-- **The loop runs for real.** A new idea becomes 5 CREEM products in about 10 s. A round of agent buyers takes about
-  40 s; every purchase is a real CREEM test-mode order confirmed by webhook.
+- **The loop runs end to end.** A new idea becomes CREEM products in about 10 s. A round of agent buyers takes about
+  40 s; every purchase is a CREEM test-mode order confirmed by webhook.
 - **The model's error falls as sales arrive.** On the demo tree: 0.174 → 0.016 → 0.055 over three generations
   (error = |predicted sales − real sales| / visits).
 - **Blind backtest on 19 real launches.** Keenable's Time Machine shows the web only as it was before each launch, so
   there is no hindsight (0 leaked pages). We rank the launches at ρ 0.53, against 0.11 for price alone. A plain LLM gets
   0.49, so on the first guess we tie. We don't claim more.
-- **Calibrated on 1.6 million real shop sessions** ([REES46 Open CDP](https://rees46.com/en/open-cdp)). Real people
-  buy 2.9% of the time. The old rule "3 visits, no sale, kill it" would have killed 79% of products that sell well,
-  so we replaced it. The dashboard rescales agent buy rates to this real level.
-- **Our launch rule beats the usual ones on real purchase data.** On 1.6M real shop sessions (24 real products at a
-  time, buying at their real rates, 300 trials), letting the model decide what to launch earned 63% of the best possible
-  revenue against 27% with no learning and 32% for "kill at 0 sales in 3 visits", and its final pick was a true top-3
-  product 91% of the time (400 visits a round; 51% and 62% at 40). This tests the launch rule, not the AI's first guess.
-  ![Launch rules on real data](docs/img/policy-rees46.png)
+- **Calibrated on 1.6 million recorded shop sessions** ([REES46 Open CDP](https://rees46.com/en/open-cdp)). Real people
+  buy 2.9% of the time. Our first kill rule ("3 visits, no sale, kill it") would have killed 79% of products that sell
+  well, so we replaced it. The dashboard rescales agent buy rates to this real level.
+- **The launch rule, tested on recorded purchases from two real shops** (REES46: 24 real products per trial, 2,000
+  simulated visits buying at each product's real conversion rate, 300 trials; `scripts/policy-test-rees46.py`):
+
+  | Rule | Revenue, % of best possible (cosmetics Oct / Nov / second shop) | Final pick truly top 3 |
+  |---|---|---|
+  | Pick 5, no testing | 27 / 28 / 21 | 46 / 52 / 30% |
+  | Spend-based kill rule (dropshipping guides) | 32 / 31 / 30 | 54 / 52 / 33% |
+  | A/B test, split tuned in hindsight | 65 / 68 / 57 | 66 / 75 / 29% |
+  | **Primordial's launch rule** | 59 / 59 / 41 | **89 / 91 / 78%** |
+
+  A tuned A/B test earns more revenue. Our rule ends on the right product more often, and November and the second
+  shop were never used for tuning. The rule is Thompson sampling, a standard method, in a simplified form of what the
+  app runs. This tests the launch rule, not the AI's first guess.
 - **Agents buy what they can't generate.** Text guides: 13–26%. Measured data: 50–60%. Real robot hardware data: 86%.
-- **We priced our own products with it.** The buyer panel's revenue per visit peaked at €7 for a checklist and was
-  flat up to €15 for a meal plan.
+- **Buyer models.** Agent buyers run on four models: Claude, and DeepSeek, Kimi and GLM served by
+  [Verda](https://verda.com)'s inference API, so no single model decides what "sells".
 
 ## First use case: pricing our own robot data
 
 We had real data from our SO-101 robot arm and no idea what to charge for it, so we planted it in Primordial.
 Over 3 generations it tried 15 versions (raw data pack, validation checklists, an "agent-ready" JSONL edition, a twin
-fitter...) at €5 to €49 on agent buyers across 4 models. The raw trajectory pack at €49 earned the most per visit, and
-a separate price sweep had 86% of robotics agents buying at €49. It is now on sale on CREEM's live store:
+fitter...) at €5 to €49 on agent buyers across 4 models. The raw trajectory pack at €49 earned the most per agent
+visit. A separate sweep had agents buying about equally often from €9 to €49, so the price itself is not validated.
+It is now on sale on CREEM's live store:
 
 **[SO-101 Servo Trajectory Pack: 140 measured runs + twin params](https://www.creem.io/product/prod_2nuHkdz5tRdztAtEPWomkA), €49**
 (168,000 samples, QA report included: 140 of 140 files pass).
@@ -68,7 +76,7 @@ Why data: in our tests agents bought guides they could have written themselves 1
 
 ## Pricing
 
-Free: one idea in simulation. €49 a month: pilots on your own CREEM store. €2 per extra pilot run. Billed through CREEM.
+Planned: €49 a month for pilots on your own CREEM store. Not built or tested yet.
 
 ## What is real and what is not
 
