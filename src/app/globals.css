@@ -174,7 +174,7 @@ body {
 @media (prefers-reduced-motion: reduce) { .arrow-nudge { animation: none; } }
 
 /* Live flowchart (Flow.tsx): the running step glows, and its incoming arrow flows. */
-@keyframes flow-on { 0%, 100% { box-shadow: 0 0 0 1px var(--accent), 0 0 0 0 rgba(41, 151, 255, 0.45); } 50% { box-shadow: 0 0 0 1px var(--accent), 0 0 26px 4px rgba(41, 151, 255, 0.4); } }
+@keyframes flow-on { 0%, 100% { box-shadow: 0 0 0 1px rgb(var(--flow-rgb, 41, 151, 255)), 0 0 0 0 rgba(var(--flow-rgb, 41, 151, 255), 0.45); } 50% { box-shadow: 0 0 0 1px rgb(var(--flow-rgb, 41, 151, 255)), 0 0 26px 4px rgba(var(--flow-rgb, 41, 151, 255), 0.45); } }
 .flow-on { animation: flow-on 1.5s ease-in-out infinite; }
 @keyframes flow-dash { to { stroke-dashoffset: -28; } }
 .flow-dash { animation: flow-dash 0.7s linear infinite; }

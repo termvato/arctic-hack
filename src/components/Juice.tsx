@@ -89,15 +89,19 @@ export function Ticker({ decisions, sales, variants, reports, running }: { decis
   const shown = useCountUp(revenue / 100);
 
   // Streak: sales that arrived while the screen is watched, within 8 s of each other. Real arrivals only.
-  const seen = useRef(mine.length);
+  // Switching to another idea changes the count without any new order: that resets the baseline and is never a streak.
+  const treeKey = variants[0]?.tree_id ?? "";
+  const seen = useRef({ tree: treeKey, n: mine.length });
   const [streak, setStreak] = useState(0);
   useEffect(() => {
-    const add = mine.length - seen.current;
-    seen.current = mine.length;
+    const same = seen.current.tree === treeKey;
+    const add = same ? mine.length - seen.current.n : 0;
+    seen.current = { tree: treeKey, n: mine.length };
+    if (!same) { const z = setTimeout(() => setStreak(0), 0); return () => clearTimeout(z); }
     if (add <= 0) return;
     const a = setTimeout(() => setStreak((x) => x + add), 0), b = setTimeout(() => setStreak(0), 8000);
     return () => { clearTimeout(a); clearTimeout(b); };
-  }, [mine.length]);
+  }, [mine.length, treeKey]);
 
   const events = useMemo(() => {
     const ev: Ev[] = [];
@@ -124,7 +128,7 @@ export function Ticker({ decisions, sales, variants, reports, running }: { decis
         <Punch value={revenue} className="text-xl font-semibold tabular-nums">€{(shown ?? 0).toFixed(2)}</Punch>
         <span className="text-xs text-ink-3">test-mode revenue · {mine.length} orders</span>
       </div>
-      {streak >= 2 && <span key={streak} className="combo shrink-0 rounded-full bg-sale px-3 py-0.5 text-sm font-bold text-[#04210c] shadow-[0_0_18px_var(--sale)]">×{streak} sales just landed</span>}
+      {streak >= 2 && <span key={streak} className="combo shrink-0 rounded-full bg-sale px-3 py-0.5 text-sm font-bold text-[#04210c] shadow-[0_0_18px_var(--sale)]">{streak} test-mode orders in a row</span>}
       <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]">
         {events.length ? (
           <div className="marquee" style={{ ["--marquee-s" as string]: `${Math.max(30, events.length * 7)}s` }}>

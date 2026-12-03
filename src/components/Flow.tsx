@@ -28,6 +28,16 @@ export type FlowData = {
 };
 
 type Key = "idea" | "mutate" | "twin" | "crowd" | "pilot" | "buyers" | "measure" | "correct" | "select" | "launch";
+type Phase = "simulate" | "pilot" | "learn" | "decide";
+const PHASE: Record<Key, Phase> = { idea: "simulate", mutate: "simulate", twin: "simulate", crowd: "simulate", pilot: "pilot", buyers: "pilot", measure: "learn", correct: "learn", select: "learn", launch: "decide" };
+// One colour per phase, bright enough for a projector on the dark ground. rgb is used for tints and glows.
+const COLOR: Record<Phase, { hex: string; rgb: string; label: string }> = {
+  simulate: { hex: "#a78bfa", rgb: "167, 139, 250", label: "Simulate" },
+  pilot: { hex: "#ffa630", rgb: "255, 166, 48", label: "Pilot" },
+  learn: { hex: "#2dd4bf", rgb: "45, 212, 191", label: "Learn" },
+  decide: { hex: "#ffd60a", rgb: "255, 214, 10", label: "Decide" },
+};
+const col = (k: Key) => COLOR[PHASE[k]];
 type Step = { key: Key; n: string; title: string; value: string; line: string; active: boolean; done: boolean };
 
 /** Which steps are running right now, from real state only. Planting does steps 1 to 4 in one server call, so they light together. */
@@ -76,6 +86,20 @@ function ends(e: Edge): [number, number, number, number] {
   const s = Math.sign(by - ay);
   return [ax, ay + (s * NH) / 2, bx, by - (s * NH) / 2 - s * 8];
 }
+/** Node colours: a soft tint of the phase colour, stronger while that step is running. --flow-rgb drives the glow. */
+function tint(k: Key, active: boolean): React.CSSProperties {
+  const c = col(k);
+  return { borderColor: active ? c.hex : `rgba(${c.rgb}, 0.45)`, background: `linear-gradient(160deg, rgba(${c.rgb}, ${active ? 0.26 : 0.1}), rgba(${c.rgb}, ${active ? 0.1 : 0.03})), var(--card-2, #17171a)`, ["--flow-rgb" as string]: c.rgb };
+}
+function Legend() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      {(Object.keys(COLOR) as Phase[]).map((ph) => (
+        <span key={ph} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLOR[ph].hex }} /><span style={{ color: COLOR[ph].hex }}>{COLOR[ph].label}</span></span>
+      ))}
+    </div>
+  );
+}
 const LOOP = "M 360 90 L 1080 90 L 1080 490 L 360 490 Z";
 
 export function Flow({ d }: { d: FlowData }) {
@@ -92,38 +116,46 @@ export function Flow({ d }: { d: FlowData }) {
           <span data-flow-status className={anyActive ? "text-ink" : "text-ink-2"}>{flowStatus(d)}</span>
         </div>
       </div>
+      <div className="mb-3"><Legend /></div>
       <div className="relative w-full" style={{ aspectRatio: "1200 / 600" }}>
         <svg viewBox="0 0 1200 600" className="absolute inset-0 h-full w-full" aria-hidden>
           <defs>
-            <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5a5a62" /></marker>
-            <marker id="flow-arrow-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)" /></marker>
+            {(Object.keys(COLOR) as Phase[]).map((ph) => (
+              <marker key={ph} id={`flow-arrow-${ph}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill={COLOR[ph].hex} /></marker>
+            ))}
           </defs>
           {EDGES.map((e) => {
             const [x1, y1, x2, y2] = ends(e);
             const on = by.get(e.to)!.active && (e.to !== "launch" || d.done);
             const path = `M ${x1} ${y1} L ${x2} ${y2}`;
             const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            const c = col(e.to); // an arrow takes the colour of the phase it leads into
             return (
               <g key={`${e.from}-${e.to}`}>
-                <path d={path} fill="none" stroke={on ? "var(--accent)" : "#3a3a40"} strokeWidth={on ? 2.5 : 1.5} strokeDasharray={on ? "7 7" : e.dashed ? "4 6" : undefined} className={on ? "flow-dash" : ""} markerEnd={`url(#${on ? "flow-arrow-on" : "flow-arrow"})`} />
-                {e.label && <text x={x1 === x2 ? mx + 10 : mx} y={x1 === x2 ? my + 4 : my - 8} fill={on ? "var(--accent)" : "var(--ink-3)"} fontSize="12.5" textAnchor={x1 === x2 ? "start" : "middle"}>{e.label}</text>}
-                {on && !still && [0, 0.45].map((b) => <circle key={b} r="5" fill="var(--accent)" className="glow"><animateMotion dur="0.9s" begin={`${b}s`} repeatCount="indefinite" path={path} /></circle>)}
+                <path d={path} fill="none" stroke={c.hex} opacity={on ? 1 : 0.45} strokeWidth={on ? 2.5 : 1.5} strokeDasharray={on ? "7 7" : e.dashed ? "4 6" : undefined} className={on ? "flow-dash" : ""} markerEnd={`url(#flow-arrow-${PHASE[e.to]})`} />
+                {e.label && <text x={x1 === x2 ? mx + 10 : mx} y={x1 === x2 ? my + 4 : my - 8} fill={c.hex} opacity={on ? 1 : 0.7} fontSize="12.5" textAnchor={x1 === x2 ? "start" : "middle"}>{e.label}</text>}
+                {on && !still && [0, 0.45].map((b) => <circle key={b} r="5" fill={c.hex} style={{ filter: `drop-shadow(0 0 6px ${c.hex})` }}><animateMotion dur="0.9s" begin={`${b}s`} repeatCount="indefinite" path={path} /></circle>)}
               </g>
             );
           })}
           {/* Idle: one slow dot around the loop. It marks the route, not activity. */}
-          {!anyActive && !still && <circle r="4" fill="var(--ink-3)" opacity="0.8"><animateMotion dur="16s" repeatCount="indefinite" path={LOOP} /></circle>}
+          {!anyActive && !still && (
+            <circle r="4.5" opacity="0.9">
+              <animateMotion dur="16s" repeatCount="indefinite" path={LOOP} />
+              <animate attributeName="fill" dur="16s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.32;0.5;1" values={`${COLOR.simulate.hex};${COLOR.pilot.hex};${COLOR.learn.hex};${COLOR.learn.hex}`} />
+            </circle>
+          )}
         </svg>
         {steps.map((s) => {
           const [cx, cy] = POS[s.key];
-          const exit = s.key === "launch", opt = s.key === "crowd";
+          const opt = s.key === "crowd", c = col(s.key);
           return (
-            <div key={s.key} style={{ left: `${((cx - NW / 2) / 1200) * 100}%`, top: `${((cy - NH / 2) / 600) * 100}%`, width: `${(NW / 1200) * 100}%`, height: `${(NH / 600) * 100}%` }}
-              className={`absolute flex flex-col overflow-hidden rounded-2xl border bg-card-2 px-3.5 py-2.5 transition-colors duration-500 ${s.active ? (exit ? "win-pulse border-sale" : "flow-on border-accent") : exit ? "border-sale/50" : opt ? "border-dashed border-hairline" : "border-hairline"}`}>
+            <div key={s.key} style={{ left: `${((cx - NW / 2) / 1200) * 100}%`, top: `${((cy - NH / 2) / 600) * 100}%`, width: `${(NW / 1200) * 100}%`, height: `${(NH / 600) * 100}%`, ...tint(s.key, s.active) }}
+              className={`absolute flex flex-col overflow-hidden rounded-2xl border px-3.5 py-2.5 transition-colors duration-500 ${s.active ? "flow-on" : ""} ${opt && !s.active ? "border-dashed" : ""}`}>
               <div className="flex items-center gap-2">
-                <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold ${s.active ? (exit ? "bg-sale text-black" : "bg-accent text-black") : "bg-[#ffffff14] text-ink-2"}`}>{s.n}</span>
+                <span className="grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold" style={s.active ? { background: c.hex, color: "#000" } : { background: `rgba(${c.rgb}, 0.2)`, color: c.hex }}>{s.n}</span>
                 <span className="truncate text-[15px] font-semibold">{s.title}</span>
-                {s.active && !exit ? <span className="breathe ml-auto h-2 w-2 shrink-0 rounded-full bg-sale" /> : s.done ? <span className="ml-auto text-sm text-sale">✓</span> : null}
+                {s.active ? <span className="breathe ml-auto h-2 w-2 shrink-0 rounded-full" style={{ background: c.hex }} /> : s.done ? <span className="ml-auto text-sm" style={{ color: c.hex }}>✓</span> : null}
               </div>
               <div key={s.value} className={`mt-1 truncate text-[17px] font-semibold tabular-nums ${s.active ? "text-ink" : "text-ink-2"} ${still ? "" : "row-in"}`}>{s.value}</div>
               <div className="mt-0.5 line-clamp-3 text-xs leading-snug text-ink-3">{s.line}</div>
@@ -155,16 +187,16 @@ export function FlowStrip({ d, onOpen }: { d: FlowData; onOpen: () => void }) {
     <button type="button" onClick={onOpen} title="How it works: open the live flowchart" className="relative z-10 flex w-full items-center gap-1.5 overflow-hidden px-10 py-1.5 text-left text-[13px]">
       {steps.map((s, i) => (
         <span key={s.key} className="flex shrink-0 items-center gap-1.5">
-          {i > 0 && <span className={s.active ? "text-accent" : "text-ink-3"}>›</span>}
-          <span className={`flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 transition-colors duration-500 ${s.active ? "flow-on border-accent text-ink" : "border-hairline text-ink-3"}`}>
-            {s.active && <span className="breathe h-1.5 w-1.5 shrink-0 rounded-full bg-sale" />}
+          {i > 0 && <span style={{ color: col(s.key).hex, opacity: s.active ? 1 : 0.6 }}>›</span>}
+          <span className={`flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 transition-colors duration-500 ${s.active ? "flow-on text-ink" : ""}`} style={{ ...tint(s.key, s.active), color: s.active ? undefined : col(s.key).hex }}>
+            {s.active && <span className="breathe h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: col(s.key).hex }} />}
             <span className="shrink-0 whitespace-nowrap">{s.title}</span>
             {s.active && s.key !== "idea" && <span className="truncate tabular-nums text-ink-2">· {s.value}</span>}
           </span>
         </span>
       ))}
       <span className="text-ink-3">↻</span>
-      <span className={`ml-1 shrink-0 rounded-full border px-2.5 py-0.5 ${exit.active ? "win-pulse border-sale text-sale" : "border-hairline text-ink-3"}`}>{exit.active ? "Launch this ✓" : `lap ${d.generation ?? "–"}`}</span>
+      <span className={`ml-1 shrink-0 rounded-full border px-2.5 py-0.5 ${exit.active ? "flow-on" : ""}`} style={{ ...tint("launch", exit.active), color: COLOR.decide.hex }}>{exit.active ? "Launch this ✓" : `lap ${d.generation ?? "–"}`}</span>
       <span className="ml-auto shrink-0 text-ink-3">How it works ↗</span>
     </button>
   );
