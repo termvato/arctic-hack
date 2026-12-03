@@ -1,4 +1,4 @@
-<p align="center"><img src="public/logo.svg" alt="Primordial" width="420"></p>
+![Primordial, an e-commerce world model: don't guess what to launch, evolve it](docs/img/cover.png)
 
 # Primordial
 
