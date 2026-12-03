@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { BuyerType, Twin, Variant } from "@/contracts";
+import { axisEffects } from "@/variants/design";
 import { changedParams, headline, leverLine, MIN_VISITS, twinByParam, versionLabel, whatMattered } from "./whatMattered";
 
 let i = 0;
 const v = (o: Partial<Variant> & Record<string, unknown>): Variant =>
   ({ id: `v${i++}`, tree_id: "t", need_id: "n", parent_id: null, generation: 0, product_type: "guide", title: "T", pitch: "A guide.", price_cents: 900, audience: "freelancers", content_md: "", mutation: null, sim: null, status: "live", creem_product_id: null, checkout_url: null, ...o }) as Variant;
+const L = (audience: string, format: string, pitch: string, price: number) =>
+  ({ audience: { id: `audience:${audience}`, label: audience }, format: { id: `format:${format}`, label: format }, pitch: { id: `pitch:${pitch}`, label: pitch }, price: { id: `price:${price}`, label: `€${price / 100}` } });
 const maps = (rows: [Variant, number, number][]) => ({ views: new Map(rows.map(([x, n]) => [x.id, n])), sales: new Map(rows.map(([x, , k]) => [x.id, k])) });
 
 describe("whatMattered", () => {
@@ -28,12 +31,12 @@ describe("whatMattered", () => {
   });
 
   it("groups wording by angle when the data has one, else by the pitch verbatim", () => {
-    const a = v({ pitch: "Save time.", angle: "speed" }), b = v({ pitch: "Get paid.", angle: "money" });
+    const a = v({ pitch: "Save time.", levels: L("freelancers", "guide", "speed", 900) }), b = v({ pitch: "Get paid.", levels: L("freelancers", "guide", "money", 900) });
     const { views, sales } = maps([[a, 10, 5], [b, 10, 1]]);
     const w = whatMattered([a, b], sales, views).rows.find((r) => r.param === "wording")!;
     expect(w.wordingBy).toBe("angle");
     expect(w.cells.map((x) => x.label)).toEqual(["speed", "money"]);
-    const w2 = whatMattered([v({ ...a, angle: undefined }), v({ ...b, angle: undefined, id: b.id })], sales, new Map([[a.id, 10], [b.id, 10]])).rows.find((r) => r.param === "wording")!;
+    const w2 = whatMattered([v({ ...a, levels: undefined }), v({ ...b, levels: undefined, id: b.id })], sales, new Map([[a.id, 10], [b.id, 10]])).rows.find((r) => r.param === "wording")!;
     expect(w2.wordingBy).toBe("pitch");
   });
 
@@ -46,10 +49,18 @@ describe("whatMattered", () => {
   });
 
   it("uses recorded level ids when every visited version has one", () => {
-    const a = v({ audience: "Freelancers", levels: { audience: "a1" } }), b = v({ audience: "freelance designers", levels: { audience: "a1" } }), c = v({ audience: "students", levels: { audience: "a2" } });
+    const a = v({ audience: "Freelancers", levels: L("freelancers", "guide", "speed", 900) }), b = v({ audience: "freelance designers", levels: L("freelancers", "template", "speed", 900) }), c = v({ audience: "students", levels: L("students", "guide", "money", 1900) });
     const { views, sales } = maps([[a, 5, 1], [b, 5, 1], [c, 5, 0]]);
-    const aud = whatMattered([a, b, c], sales, views).rows.find((r) => r.param === "audience")!;
-    expect(aud.cells.map((x) => x.visits)).toEqual([10, 5]);
+    const m = whatMattered([a, b, c], sales, views);
+    const aud = m.rows.find((r) => r.param === "audience")!;
+    expect(aud.cells.map((x) => [x.label, x.visits])).toEqual([["freelancers", 10], ["students", 5]]);
+    // Same per-level numbers as the engine's axisEffects.
+    const fx = axisEffects([a, b, c], { sales: [{ variant_id: a.id }, { variant_id: b.id }], exposures: [a, b, c].map((x) => ({ variant_id: x.id, views: 5 })) });
+    for (const [param, axis] of [["audience", "audience"], ["format", "format"], ["price", "price"]] as const) {
+      const mine = m.rows.find((r) => r.param === param)!.cells.map((x) => [x.label, x.visits, x.buys]).sort();
+      const theirs = fx.axes.find((x) => x.axis === axis)!.levels.map((l) => [l.label, l.visits, l.buys]).sort();
+      expect(mine).toEqual(theirs);
+    }
   });
 
   it("counts one-axis parent -> child comparisons per axis", () => {
@@ -69,7 +80,7 @@ describe("whatMattered", () => {
     expect(changedParams(v({ mutation: "offer -> free shipping" }), p)).toEqual(["format"]);
     expect(changedParams(v({ mutation: "pitch rewritten" }), p)).toEqual(["wording"]);
     expect(changedParams(v({ mutation: null, pitch: "New words." }), p)).toEqual(["wording"]);
-    expect(changedParams(v({ changed_axes: ["product_type", "pitch"] }), p)).toEqual(["format", "wording"]);
+    expect(changedParams(v({ changed_axes: ["format", "pitch"] }), p)).toEqual(["format", "wording"]);
     expect(versionLabel(p)).toBe("freelancers · guide · €9");
   });
 

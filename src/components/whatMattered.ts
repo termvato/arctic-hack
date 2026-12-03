@@ -15,11 +15,9 @@ export const MIN_VISITS = 5;
 /** At most this many price bands; prices are grouped into bands of roughly equal size. */
 const PRICE_BANDS = 4;
 
-/** Optional fields a version may carry when the engine records explicit levels (absent on stored trees). */
-type Levels = Partial<Record<"audience" | "format" | "pitch" | "price" | "angle", string | null>>;
-type WithLevels = Variant & { levels?: Levels | null; changed_axes?: string[] | null; angle?: string | null };
-
-const LEVEL_KEY: Record<Param, keyof Levels> = { audience: "audience", format: "format", wording: "pitch", price: "price" };
+/** The engine's design axis for each parameter (Variant.levels / changed_axes; absent on stored trees). The grouping by
+ *  level id matches axisEffects in src/variants/design.ts, which cannot be imported here (it pulls in node:crypto). */
+const LEVEL_KEY = { audience: "audience", format: "format", wording: "pitch", price: "price" } as const satisfies Record<Param, string>;
 const ENGINE_AXIS: Record<string, Param> = { audience: "audience", product_type: "format", format: "format", offer: "format", pitch: "wording", wording: "wording", angle: "wording", price: "price" };
 
 const norm = (s: string) => s.trim().toLowerCase();
@@ -27,13 +25,12 @@ export const truncate = (s: string, n: number) => (s.length > n ? s.slice(0, n -
 
 /** The pitch's angle, when the engine stored one. */
 export function angleOf(v: Variant): string | null {
-  const w = v as WithLevels;
-  return w.levels?.angle ?? w.angle ?? null;
+  return v.levels?.pitch.label ?? null;
 }
 
 /** Which parameters a child changed vs its parent: the recorded axes, else the mutation text, else a field diff. */
 export function changedParams(child: Variant, parent?: Variant): Param[] {
-  const rec = (child as WithLevels).changed_axes;
+  const rec = child.changed_axes;
   if (rec?.length) return [...new Set(rec.map((a) => ENGINE_AXIS[a]).filter((a): a is Param => !!a))];
   const m = child.mutation?.trim().toLowerCase() ?? "";
   const head = /^[a-z_]+/.exec(m)?.[0];
@@ -90,18 +87,17 @@ function rowFor(param: Param, obs: Obs[]): Row {
   }
   // Recorded level ids, when every visited version has one, group values exactly as the engine bred them.
   const lv = LEVEL_KEY[param];
-  const levelOf = (v: Variant) => (v as WithLevels).levels?.[lv] ?? null;
+  const levelOf = (v: Variant) => v.levels?.[lv] ?? null;
   const byLevel = obs.length > 0 && obs.every((o) => levelOf(o.v));
   const m = new Map<string, Cell>();
   for (const o of obs) {
     const k = keyOf(o.v);
-    const key = byLevel ? `level:${levelOf(o.v)}` : k.key;
-    const { label, full } = byLevel && param === "price" ? { label: fmtEur(o.v.price_cents), full: fmtEur(o.v.price_cents) } : k;
+    const key = byLevel ? `level:${levelOf(o.v)!.id}` : k.key;
+    const { label, full } = byLevel && param !== "wording" ? { label: levelOf(o.v)!.label, full: levelOf(o.v)!.label } : k;
     const c = m.get(key) ?? { key, label, full, visits: 0, buys: 0, rate: null, few: true, versions: 0 };
     c.visits += o.n;
     c.buys += o.k;
     c.versions++;
-    if (byLevel && param === "price" && !c.label.includes(label)) c.label = c.full = `${c.label}, ${label}`;
     m.set(key, c);
   }
   const cells = [...m.values()].map((c) => ({ ...c, rate: c.visits ? c.buys / c.visits : null, few: c.visits < MIN_VISITS }));
