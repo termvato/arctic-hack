@@ -26,7 +26,7 @@ function Node({ n, row, sales, views, i, changed }: { n: LNode; row: number; sal
       <rect width={W} height={H} rx={16} fill={kind === "winner" ? "rgba(41,151,255,0.14)" : "var(--card-2)"} stroke={stroke} strokeWidth={kind === "winner" ? 2 : 1.25} style={kind === "winner" ? { filter: "drop-shadow(0 0 10px rgba(41,151,255,0.45))" } : undefined} />
       <text x={14} y={26} fill="var(--ink)" fontSize={16} fontWeight={600}>{truncate(v.audience, 21)}</text>
       {sales > 0 && <text x={W - 14} y={66} textAnchor="end" fill="var(--sale)" fontSize={14} fontWeight={600}>{sales} sold</text>}
-      <text x={14} y={46} fill="var(--ink-2)" fontSize={14}>{formatOf(v)} · {fmtEur(v.price_cents)}</text>
+      <text x={14} y={46} fill="var(--ink-2)" fontSize={14}>{truncate(formatOf(v), 14)} · {fmtEur(v.price_cents)}</text>
       <text x={14} y={66} fill={kind === "winner" || kind === "live" ? "var(--ink)" : kind === "dead" ? "var(--death)" : "var(--ink-2)"} fontSize={13} fontWeight={500}>{status}</text>
       {changed.map((p, j) => (
         <g key={p} transform={`translate(${14 + changed.slice(0, j).reduce((a, q) => a + tagW(q) + 6, 0)}, 74)`}>
