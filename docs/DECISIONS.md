@@ -47,3 +47,7 @@
 - New: `fitScore` (buyer label on the page + cares_about) enters predict as exp(fit * (score - 0.5)); `fit` is a twin param (prior median 1.5), learned by the SMC.
 - Replay test (scripts/test-fit.mts, fresh twins, update on gen g, predict g+1, 10 seeds): |error| 0.355 → 0.214, log-lik -1.59 → -1.03. Caveat: fitScore was designed looking at this tree; confirm on the next fresh live tree.
 - Backtest unchanged (world rho 0.53, AUROC 0.86). Note the 3-visit noise floor: a perfect model still scores ~0.2 |error| at n = 3.
+
+## 13:20 Fit param: held-out check, motion approved
+- Fresh live tree (drone pilots, 2 generations, 32 sales total on the laptop): fit learned vs fixed gives |error| 0.308 vs 0.309, log-lik -2.02 vs -2.13. No gain where audiences already match; a big gain (0.355 → 0.214) where they don't. Keep it: it never hurts, and it helps on mismatch.
+- Kirill may add `motion` (pinned, lockfile, check green, never blocks demo clicks).
