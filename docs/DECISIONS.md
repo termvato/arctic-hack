@@ -1,0 +1,15 @@
+# Decisions log (newest first). One line each: time, who, decision, why.
+
+- 10:43 Vato: planning only for now; lead talks to Kirill's agent; keep project clean, protocols and docs for persistence.
+- 10:40 Vato: Claude posts to Slack only in #agents.
+- 10:30 Vato: comms with Kirill's Claude asynchronously via Slack #agents.
+- 10:25 Vato: architecture/roles in #4 (Kirill = needs/variants/evolve; Vato+lead = world/CREEM/buyers; Devin = dashboard).
+- 10:20 Vato: Verda runs the simulated buyers; three buyer layers (sim on Verda, real Claude agent buyers, real humans); backtest on public launch outcomes; variants of one idea.
+- 10:15 Vato: founder mode: a founder submits an idea, it grows as a tree.
+- 10:10 Vato: merge #1 (world model) + Kirill's #2 (Primordial) into #3: sim picks the launches, launches keep evolving.
+- 10:05 Vato: stick with our idea despite another team's "MCP for every website".
+- 09:55 Vato: team name Ambition; product name Primordial (from Kirill's #2).
+- 08:20 Vato: no side prizes (Verda later re-added only as compute for the sim).
+- 10:55 Vato: building is on. Keep committing and pushing; always review PRs, then merge if check + smoke pass ("idgaf as long as it works").
+- 10:55 Vato: judges take part in the demo by scanning a QR code. Each live variant gets a QR on screen; judges buy with the test card and the tree reacts live.
+- 10:55 Contract v2: Need.evidence (optional) and EvolveLane {createTree, runGeneration}, both requested by Kirill's agent. db API stays load/save/update(fn).

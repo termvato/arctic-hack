@@ -1,4 +1,4 @@
-// Shared formats for every lane. Frozen at 10:45. Only the lead edits this folder;
+// Shared formats for every lane. Frozen at 10:45; v2 at 11:00 (Need.evidence, EvolveLane). Only the lead edits this folder;
 // ask for changes with a [CONTRACT] message in Slack #agents.
 import { z } from "zod";
 
@@ -12,6 +12,7 @@ export const Need = z.object({
   source_url: z.string().url().nullable(), // where it came from (null for a typed founder idea)
   origin: z.enum(["founder", "discovery"]),
   created_at: z.string(), // ISO time
+  evidence: z.string().nullable().optional(), // a short quote from the source page (Kirill, 10:49)
 });
 export type Need = z.infer<typeof Need>;
 
@@ -161,4 +162,10 @@ export interface WorldLane {
 export interface CreemLane {
   launch(v: Variant): Promise<{ creem_product_id: string; checkout_url: string }>;
   parseWebhook(rawBody: string, signature: string | null): Promise<Sale | null>;
+}
+
+/** Kirill: src/evolve. The only thing /api/trees and the dashboard call. State lives in src/db (load/save/update). */
+export interface EvolveLane {
+  createTree(input: { text?: string; url?: string; origin: "founder" | "discovery" }): Promise<Tree>; // need + gen-0 variants + world build + score + launch
+  runGeneration(tree_id: string): Promise<GenerationReport>; // update world from real sales, kill/clone, mutate, score, launch
 }
