@@ -32,7 +32,7 @@ export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, ki
   };
 
   return (
-    <form onSubmit={submit} className="flex min-w-0 flex-1 items-center gap-2">
+    <form onSubmit={submit} className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 lg:basis-auto lg:flex-nowrap">
       <label htmlFor="idea" className="shrink-0 text-sm font-semibold uppercase tracking-wider text-zinc-400">
         Your idea
       </label>
@@ -41,14 +41,14 @@ export function FounderInput({ onToast, onStarted }: { onToast: (msg: string, ki
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="I'd pay for a simple way to track freelance invoices"
-        className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-base text-zinc-100 outline-none focus:border-emerald-500"
+        className="min-w-0 flex-1 basis-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-base lg:basis-auto text-zinc-100 outline-none focus:border-emerald-500"
       />
       <input
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         type="url"
         placeholder="Product URL (optional)"
-        className="w-56 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-500"
+        className="min-w-0 flex-1 rounded-lg lg:w-56 lg:flex-none border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-500"
       />
       <button
         type="submit"

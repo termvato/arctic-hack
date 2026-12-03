@@ -45,8 +45,8 @@ export function Dashboard() {
   }, [state, treeId]);
 
   return (
-    <div className="grid h-screen grid-cols-[minmax(0,1fr)_340px] grid-rows-[auto_minmax(0,1fr)_230px] gap-3 bg-zinc-950 p-3 text-zinc-100">
-      <header className="col-span-2 flex items-center gap-4">
+    <div className="grid min-h-screen grid-cols-1 gap-3 lg:h-screen lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_minmax(0,1fr)_230px] bg-zinc-950 p-3 text-zinc-100">
+      <header className="flex flex-wrap items-center gap-4 lg:col-span-2 lg:flex-nowrap">
         <h1 className="text-2xl font-black tracking-tight">
           <span className="text-emerald-400">Primordial</span>
         </h1>
@@ -63,7 +63,7 @@ export function Dashboard() {
         </div>
       </header>
 
-      <main className="flex min-h-0 flex-col gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-4">
+      <main className="flex h-[70vh] min-h-0 flex-col gap-2 lg:h-auto rounded-2xl border border-zinc-800 bg-zinc-900/30 p-4">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2 className="text-xl font-bold">{tree ? tree.title : "The tree of ideas"}</h2>
           <span className="text-sm text-zinc-400">
@@ -97,7 +97,7 @@ export function Dashboard() {
         </div>
       </main>
 
-      <aside className="flex min-h-0 flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <aside className="flex max-h-[80vh] min-h-0 flex-col gap-3 lg:max-h-none rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
         <div className="flex items-baseline justify-between">
           <h2 className="truncate text-lg font-bold text-amber-300">Live now: scan to buy</h2>
           <span className="text-xs text-zinc-400">CREEM test card</span>
@@ -107,7 +107,7 @@ export function Dashboard() {
         </div>
       </aside>
 
-      <section className="col-span-2 grid min-h-0 grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <section className="grid min-h-0 grid-cols-1 gap-6 lg:col-span-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
         <ErrorChart reports={view.reports} twinsTotal={view.twins.length} />
         <TwinStrip twins={view.twins} />
       </section>
