@@ -122,6 +122,9 @@ Synthetic recovery test, 12 hidden markets, held-out error in percentage points:
 ### 4.7 The noise floor
 - With 3 visits per variant, the observed rate can only be 0, 33, 67 or 100%. A perfect model still scores about 0.2 |error| (**modelled**: binomial expectation).
 - So our "error drops each generation" chart is mostly noise at the demo's visit counts. Live trees showed 0.29 → 0.28, and 0.11 → 0.27.
+- **Change (14:40):** the reported error is now pooled calibration, |predicted sales − real sales| / views per generation.
+  - Recomputed: meal prep 0.133 → 0.064.
+  - Drone 0.114 → 0.243. In generation 0, agents bought 0 of 15; in generation 1 they bought 4 of 15. The agents themselves swing a lot between rounds.
 
 
 ### 4.8 Real recorded purchases (REES46 cosmetics shop, Oct 2019; 1.6M product views, 41k products, attribution licence)
@@ -178,6 +181,15 @@ Script `scripts/rees46.py`. Views and buys counted per session.
 4. **We don't use MiroFish or OASIS.** We built our own swarm. MiroFish's stack is OASIS (CAMEL-AI social simulation), Zep memory and GraphRAG; it is AGPL (inference, not checked). Reusing OASIS for the social swarm is possible, but it is Python and our stack is TypeScript.
 5. **The kill rule (A7) is too aggressive** at 3 views.
 6. **Demo risk:** the live checkout takes 40–70 s, CREEM test mode depends on a third party, and a webhook can be lost while the dev server compiles.
+
+## 6b. Side bet: real sales (in progress)
+- Vato's CREEM store passed live verification. `scripts/storefront.mts`:
+  - turns the 3 best agent-tested products into finished PDFs;
+  - uploads them as CREEM product files (CREEM's File Downloads feature delivers them after payment);
+  - creates one-time products at €3–6.
+- Proven in test mode. The live publish waits for the live key and the team's yes.
+- **CREEM Agentic Marketplace** (docs.creem.io/features/agentic-marketplace.md): AI agents search listings and buy, and file delivery is supported. It is invite-only; we will ask CREEM at the event. If we get in, these are real agent buyers with real money, which is the strongest possible version of our loop.
+- Product site for verification: https://termvato.github.io/arctic-hack/
 
 ## 7. Questions for the reviewer
 
