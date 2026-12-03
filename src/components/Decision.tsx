@@ -70,7 +70,7 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
 
 /** One dot per buyer visit, oldest first: green bought, grey passed. Live: while a round runs, waiting dots flicker
  * (an agent is reading the page); when decisions arrive they land one by one. */
-export function BuyerGrid({ decisions, running, expected }: { decisions: AgentDecision[]; running: boolean; expected: number }) {
+export function BuyerGrid({ decisions, running, expected, inFlight = 0 }: { decisions: AgentDecision[]; running: boolean; expected: number; inFlight?: number }) {
   const ds = useMemo(() => decisions.filter((d) => !d.reason.startsWith("error:")).sort((a, b) => a.at.localeCompare(b.at)), [decisions]);
   // New decisions land a few at a time (faster when many are waiting), never all at once.
   const [shown, setShown] = useState(ds.length);
@@ -82,7 +82,7 @@ export function BuyerGrid({ decisions, running, expected }: { decisions: AgentDe
   const n = Math.min(shown, ds.length);
   const visible = ds.slice(0, n);
   const bought = visible.filter((d) => d.buy).length;
-  const waiting = running ? expected : ds.length - n;
+  const waiting = running ? Math.max(0, expected - inFlight) : ds.length - n;
   const last = visible.at(-1);
   return (
     <div className="flex min-h-0 flex-1 flex-col">

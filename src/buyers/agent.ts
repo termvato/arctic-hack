@@ -105,9 +105,20 @@ function appendLog(rows: AgentDecision[]) {
   fs.writeFileSync(LOG, JSON.stringify([...all, ...rows].slice(-2000), null, 1));
 }
 
+/** Decisions of the round in flight, shown on the dashboard the moment each agent decides (paid stays null until
+ *  the checkout finishes). Cleared when the round's rows reach the log. In memory only. */
+const inFlight = new Map<string, AgentDecision[]>();
+
+/** How many of this tree's decisions are from the round in flight; `clear` drops them (after a failed round). */
+export function inFlightCount(tree_id: string, clear = false): number {
+  const n = inFlight.get(tree_id)?.length ?? 0;
+  if (clear) inFlight.delete(tree_id);
+  return n;
+}
+
 export function readAgentLog(tree_id?: string): AgentDecision[] {
   try {
-    const all: AgentDecision[] = JSON.parse(fs.readFileSync(LOG, "utf8"));
+    const all: AgentDecision[] = [...JSON.parse(fs.readFileSync(LOG, "utf8")), ...[...inFlight.values()].flat()];
     return tree_id ? all.filter((d) => d.tree_id === tree_id) : all;
   } catch {
     return [];
@@ -131,6 +142,7 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
   let e = Math.floor(r() * engines.length);
   const visits = live.flatMap((v) => Array.from({ length: opts.visitsPerVariant ?? 4 }, () => ({ v, persona: samplePersona(types, r), engine: engines[e++ % engines.length] })));
 
+  inFlight.set(tree.id, []);
   // Decide all visits in parallel (the llm client caps concurrency).
   // A failed model call is not a visit: retry once on Claude, then drop it. Counting it as a "pass" (as before
   // 3 Dec 14:00) lowered buy rates and showed "error: SyntaxError..." as a buyer quote.
@@ -138,7 +150,9 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
     visits.map(async ({ v, persona, engine }) => {
       for (const eng of engine === "claude" ? ["claude" as Engine] : [engine, "claude" as Engine]) {
         try {
-          return { v, persona, engine: eng, ...(await decide(v, persona, eng)) };
+          const d = await decide(v, persona, eng);
+          inFlight.get(tree.id)?.push({ at: new Date().toISOString(), tree_id: tree.id, variant_id: v.id, persona: persona.label, engine: eng, budget_cents: persona.budget_cents, buy: d.buy, reason: d.reason, paid: null });
+          return { v, persona, engine: eng, ...d };
         } catch {}
       }
       return null;
@@ -151,12 +165,12 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
     for (const { v } of decided) st.exposures.push({ variant_id: v.id, source: "agent", views: 1 });
   });
 
-  // Buys go through the real CREEM test checkout, 3 browsers at a time. The webhook records the sale.
+  // Buys go through the real CREEM test checkout, 5 browsers at a time. The webhook records the sale.
   const buys = decided.filter((d) => d.buy).slice(0, opts.maxCheckouts ?? Infinity); // no default cap: a capped round censors real sales (12 of 40, 3 Dec)
   const paid = new Map<number, boolean>();
-  for (let i = 0; i < buys.length; i += 3) {
+  for (let i = 0; i < buys.length; i += 5) {
     await Promise.all(
-      buys.slice(i, i + 3).map(async (d, j) => {
+      buys.slice(i, i + 5).map(async (d, j) => {
         try {
           const url = await agentCheckout(d.v.creem_product_id!, `agent-${d.v.id}-${Date.now()}-${i + j}`);
           const res = await payTestCheckout({ url, email: `agent+${Date.now()}${i + j}@example.com`, name: d.persona.type.label.slice(0, 40) });
@@ -181,5 +195,6 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
     paid: d.buy ? (paid.get(i) ?? false) : null,
   }));
   appendLog(rows);
+  inFlight.delete(tree.id);
   return { decisions: rows, views: rows.length, buys: buys.length, paid: [...paid.values()].filter(Boolean).length };
 }

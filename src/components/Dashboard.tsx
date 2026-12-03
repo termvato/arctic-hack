@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppState } from "./useAppState";
 import { useBuyers } from "./useBuyers";
 import { Lineage } from "./Lineage";
@@ -26,6 +26,7 @@ import { buyRates, latestAgentVisits, type SimRun } from "./market";
 import { realRate } from "@/world/real";
 import { BuyerGrid, LaunchThis, MarketGrid, pickWinner } from "./Decision";
 import { RaceChart } from "./RaceChart";
+import { Challenge } from "./Challenge";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -146,7 +147,50 @@ export function Dashboard() {
     }
   };
 
-  const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model" | "results">(null);
+  // Autopilot (Vato, 3 Dec): no button pressing. Buyers shop, the generation evolves, and it repeats until the model
+  // is sure enough which version to launch (or 4 rounds), then stops on the "Launch this" card.
+  const AUTO = { sure: 0.9, minRounds: 2, maxRounds: 4 };
+  const [auto, setAuto] = useState<{ tree: string; round: number; step: string } | null>(null);
+  const [autoDone, setAutoDone] = useState<string | null>(null);
+  const live_ = useRef({ run, winner, stop: false });
+  useEffect(() => { live_.current.run = run; live_.current.winner = winner; });
+  const autopilot = async (id: string) => {
+    if (auto) return;
+    live_.current.stop = false;
+    setAutoDone(null);
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    try {
+      for (let round = 1; round <= AUTO.maxRounds && !live_.current.stop; round++) {
+        setAuto({ tree: id, round, step: "agent buyers are shopping" });
+        await post("/api/buyers", { tree_id: id });
+        await sleep(1500);
+        for (let i = 0; i < 240 && !live_.current.stop; i++) {
+          const j = (await (await fetch(`/api/buyers?tree_id=${encodeURIComponent(id)}`, { cache: "no-store" })).json()) as { running?: boolean };
+          if (!j.running) break;
+          await sleep(1000);
+        }
+        await sleep(2500); // let the last webhooks land and the screen catch up
+        const w = live_.current.winner;
+        if (live_.current.stop || (round >= AUTO.minRounds && w && w.sure >= AUTO.sure) || round === AUTO.maxRounds) break;
+        setAuto({ tree: id, round, step: "evolving: losers out, winners breed" });
+        await live_.current.run("gen");
+        await sleep(2000);
+      }
+      if (!live_.current.stop) setAutoDone(id);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), "error");
+    } finally {
+      setAuto(null);
+    }
+  };
+  // A freshly planted idea runs on autopilot by itself.
+  const wasPlanting = useRef(false);
+  useEffect(() => {
+    if (wasPlanting.current && !planting && treeId && state?.mode === "live") { const t = setTimeout(() => autopilot(treeId), 1200); wasPlanting.current = planting; return () => clearTimeout(t); }
+    wasPlanting.current = planting;
+  });
+
+  const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model" | "results" | "challenge">(null);
   const bt = backtestHeadline(backtest);
   const lastBuy = [...buyers.decisions].reverse().find((d) => d.buy) ?? buyers.decisions.at(-1);
   const live = view.variants.filter((v) => v.status === "live");
@@ -161,6 +205,7 @@ export function Dashboard() {
           </div>
           <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
+            <button type="button" onClick={() => setSheet("challenge")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Can you beat it?</button>
             <button type="button" onClick={() => setSheet("results")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Results</button>
             {error && <span className="text-death">offline</span>}
             {state && (
@@ -183,11 +228,19 @@ export function Dashboard() {
                   <div className="text-sm text-ink-2">Idea · generation {tree.generation} · {view.totalSales} sold</div>
                   <div className="line-clamp-2 text-2xl font-semibold tracking-tight">{need?.text ?? tree.title}</div>
                 </div>
-                <div className="flex gap-2">
-                  <Button primary={nextIsBuyers} busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="Claude, DeepSeek, Kimi and GLM agent buyers visit the live products and pay with the CREEM test card">
+                <div className="flex items-center gap-2">
+                  {auto ? (
+                    <>
+                      <span className="flex items-center gap-2 text-sm text-ink-2"><span className="breathe h-2 w-2 rounded-full bg-sale" />Autopilot · round {auto.round} of up to {AUTO.maxRounds} · {auto.step}</span>
+                      <Button onClick={() => { live_.current.stop = true; }} title="Stop after the current step">Stop</Button>
+                    </>
+                  ) : (
+                    <Button primary onClick={() => treeId && autopilot(treeId)} title="Runs buyers and generations by itself until the model is 90% sure what to launch (at most 4 rounds)">{autoDone === treeId ? "Run again" : "Run on autopilot"}</Button>
+                  )}
+                  <Button primary={false} busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="Claude, DeepSeek, Kimi and GLM agent buyers visit the live products and pay with the CREEM test card">
                     {buyers.running ? "Buyers shopping…" : "Send buyers"}
                   </Button>
-                  <Button primary={!nextIsBuyers} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="Reality judges this generation: wrong twins die, losers die, winners breed">
+                  <Button primary={false} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="Reality judges this generation: wrong twins die, losers die, winners breed">
                     {busy.has("gen") ? "Evolving…" : "Next generation"}
                   </Button>
                 </div>
@@ -195,11 +248,11 @@ export function Dashboard() {
             )}
           </div>
 
-          <Tile className="col-span-12 md:col-span-4" title="Launch this" i={0}>
+          <Tile className={`col-span-12 md:col-span-4 ${autoDone === treeId ? "ring-2 ring-sale" : ""}`} title={autoDone === treeId ? "Launch this · autopilot finished" : auto ? "Leading so far" : "Launch this"} i={0}>
             <LaunchThis pick={winner} />
           </Tile>
           <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
-            <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} running={buyers.running} expected={live.length * 3} />
+            <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
           </Tile>
           <Tile className="col-span-12 md:col-span-4" title="How the model learns · 200 guesses about this market" hint="How it learns" onOpen={() => setSheet("model")} i={0}>
             <MarketGrid key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
@@ -311,6 +364,9 @@ export function Dashboard() {
           <div className="mx-auto max-w-4xl">
             <BacktestPanel data={backtest} />
           </div>
+        </Sheet>
+        <Sheet open={sheet === "challenge"} title="Can you beat Primordial? Real products, real conversion rates" onClose={() => setSheet(null)}>
+          <Challenge />
         </Sheet>
         <Sheet open={sheet === "results"} title="Results: what we measured today" onClose={() => setSheet(null)}>
           <div className="mx-auto max-w-5xl">
