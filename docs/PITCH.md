@@ -8,7 +8,7 @@ Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word
 
 **0:13 to 0:21** "Predict: type your idea. A panel of synthetic humans, calibrated on recorded purchases, predicts how each version would sell, before you build anything."
 
-**0:21 to 0:29** "Improve: price is just one parameter. It searches the whole launch: who it is for, what form it takes, how it is worded, and what it costs. It keeps the versions that sell."
+**0:21 to 0:29** "Improve: it searches the whole launch: who it is for, what form it takes, how it is worded, and what it costs. Today we have proven it on price, the most direct lever on revenue and the one with recorded data to check against. The same architecture handles the other parameters unchanged; proving them only takes more runs, more compute."
 
 **0:29 to 0:38** "Correct: it puts the best ones behind real checkouts and corrects its own model from every result, live."
 
@@ -28,7 +28,7 @@ Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word
 
 Predict. The forward model is a particle filter: 200 candidate demand curves, each a hypothesis for how each type of buyer responds to a launch. The prior comes from live web research through Keenable and a panel of synthetic humans calibrated on 1.6 million recorded shop sessions.
 
-Improve. Price is just one parameter. A launch is a point in a design space: audience, format, wording and price. An evolutionary search mutates all four into 24 versions per generation, and Thompson sampling on revenue decides which few get traffic, so visits go where the best version probably is.
+Improve. A launch is a point in a design space: audience, format, wording and price. An evolutionary search mutates all four into 24 versions per generation, and Thompson sampling on revenue decides which few get traffic. Today we have proven it on price, the most direct lever on revenue and the one with recorded data to check against. Nothing in the architecture is specific to price: the other parameters run through the same loop, and proving them only takes more runs, more compute.
 
 Correct. Those versions go behind real CREEM checkouts. Every order is a measurement. A sequential Monte Carlo update reweights the 200 curves, wrong hypotheses die, and the next generation is bred from the survivors. It is a closed loop, not a forecast.
 
@@ -40,7 +40,7 @@ Give me something to sell."
 
 ## Backup: only if asked
 
-- **Price is one parameter of four.** Each version varies audience, format, wording and price (`src/variants`). The recorded-shop proof and our robot-data case happen to be about price because that is where recorded data exists; the search itself covers all four.
+- **Price today, the rest by compute.** The engine already builds every version as a combination of audience, format, wording and price (24 balanced combinations per generation, `src/variants/design.ts`, docs/VARIANTS.md) and the loop treats them the same. What is PROVEN is price: the recorded-shop test and our robot-data case are both about price, because that is where recorded data exists. Do not claim measured effects for audience, format or wording yet. "Price is the biggest lever" is a common claim in pricing research but not something we measured: say "the most direct lever on revenue".
 
 - **Synthetic humans:** a panel of LLM personas with human backstories, most of them not in the market, asked in their own words. Checked against recorded purchases on 5 products at 5 prices each (3,745 answers, docs/SYNTHETIC_HUMANS.md): the buy LEVEL transfers (held-out product predicted within x0.63 to x1.98 of recorded, median x0.95; e.g. Xiaomi phone 1.7% synthetic against 1.7% recorded). The PRICE RESPONSE transfers only weakly (rank correlation 0.30), so they count as a small prior worth about 3 visits and never as sales. Say "calibrated on level"; do not say they predict price response.
 
