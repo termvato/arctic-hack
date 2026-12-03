@@ -8,7 +8,7 @@ Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word
 
 **0:13 to 0:21** "Predict: type your idea. A panel of synthetic humans, calibrated on recorded purchases, predicts how each version would sell, before you build anything."
 
-**0:21 to 0:29** "Improve: it rewrites the launch, the price, the wording, the buyer, and keeps the versions that sell."
+**0:21 to 0:29** "Improve: price is just one parameter. It searches the whole launch: who it is for, what form it takes, how it is worded, and what it costs. It keeps the versions that sell."
 
 **0:29 to 0:38** "Correct: it puts the best ones behind real checkouts and corrects its own model from every result, live."
 
@@ -22,7 +22,25 @@ Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word
 
 ---
 
+## Technical version (same claims, for a technical room; about 90 s)
+
+"No founder should launch on gut. Primordial is a world model for e-commerce, built the way you would build a controller: a forward model, a hardware-in-the-loop test, and online system identification.
+
+Predict. The forward model is a particle filter: 200 candidate demand curves, each a hypothesis for how each type of buyer responds to a launch. The prior comes from live web research through Keenable and a panel of synthetic humans calibrated on 1.6 million recorded shop sessions.
+
+Improve. Price is just one parameter. A launch is a point in a design space: audience, format, wording and price. An evolutionary search mutates all four into 24 versions per generation, and Thompson sampling on revenue decides which few get traffic, so visits go where the best version probably is.
+
+Correct. Those versions go behind real CREEM checkouts. Every order is a measurement. A sequential Monte Carlo update reweights the 200 curves, wrong hypotheses die, and the next generation is bred from the survivors. It is a closed loop, not a forecast.
+
+Results. On recorded purchases, that allocation rule earned 1,222 dollars against 1,026 for a tuned A/B test, from the same 2,000 visits; held out on the next month, 1,438 against 1,165. And on our own robot-arm data, we planned to charge 9 euros; buyers paid as often at 79. Seven times the revenue per visit.
+
+Give me something to sell."
+
+---
+
 ## Backup: only if asked
+
+- **Price is one parameter of four.** Each version varies audience, format, wording and price (`src/variants`). The recorded-shop proof and our robot-data case happen to be about price because that is where recorded data exists; the search itself covers all four.
 
 - **Synthetic humans:** a panel of LLM personas with human backstories (most are not in the market), asked in their own words and scaled to the buy level of recorded shop sessions (REES46, 2.86%). They produce the "Human market: modelled" number. They never count as sales. A check of their price response against recorded purchases is in progress (docs/SYNTHETIC_HUMANS.md when it lands); until then say "calibrated on level", not "validated".
 
