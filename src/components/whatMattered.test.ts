@@ -38,6 +38,10 @@ describe("whatMattered", () => {
     expect(w.cells.map((x) => x.label)).toEqual(["speed", "money"]);
     const w2 = whatMattered([v({ ...a, levels: undefined }), v({ ...b, levels: undefined, id: b.id })], sales, new Map([[a.id, 10], [b.id, 10]])).rows.find((r) => r.param === "wording")!;
     expect(w2.wordingBy).toBe("pitch");
+    const old = v({ pitch: "Old line." });
+    const w3 = whatMattered([a, b, old], new Map([...sales, [old.id, 9]]), new Map([[a.id, 10], [b.id, 10], [old.id, 10]])).rows.find((r) => r.param === "wording")!;
+    expect(w3.wordingBy).toBe("pitch");
+    expect(w3.cells.map((x) => x.label)).toContain("Old line.");
   });
 
   it("bands many prices into at most four groups", () => {
@@ -54,6 +58,7 @@ describe("whatMattered", () => {
     const m = whatMattered([a, b, c], sales, views);
     const aud = m.rows.find((r) => r.param === "audience")!;
     expect(aud.cells.map((x) => [x.label, x.visits])).toEqual([["freelancers", 10], ["students", 5]]);
+    expect(versionLabel(v({ product_type: "other", levels: L("freelancers", "bundle", "speed", 900) }))).toContain("bundle");
     // Same per-level numbers as the engine's axisEffects.
     const fx = axisEffects([a, b, c], { sales: [{ variant_id: a.id }, { variant_id: b.id }], exposures: [a, b, c].map((x) => ({ variant_id: x.id, views: 5 })) });
     for (const [param, axis] of [["audience", "audience"], ["format", "format"], ["price", "price"]] as const) {

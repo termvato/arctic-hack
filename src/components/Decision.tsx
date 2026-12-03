@@ -9,7 +9,7 @@ import { useHumanMarket } from "./Humans";
 import { aliveTwins, fitTerms, predictAt } from "./twinCurve";
 import { useCountUp } from "./useCountUp";
 import { fmtEur } from "./Label";
-import { twinByParam, versionTitle } from "./whatMattered";
+import { formatOf, twinByParam, versionTitle } from "./whatMattered";
 
 // Small seeded generator: the same data always shows the same confidence.
 function rng(seed: number) {
@@ -64,11 +64,11 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
   const clear = pick.sure >= CLEAR_WINNER;
   const per1000 = Math.round(human.rate * 1000);
   return (
-    <div className="flex min-h-0 flex-col" title={`${versionTitle(pick.v)}\nAgent market (measured): ${pick.k} of ${pick.n} visits bought, €${(perVisit ?? 0).toFixed(2)} per visit.\nHuman market (modelled: ${human.prior_visits > 0 ? `synthetic humans as a prior worth ${human.prior_visits} visits, then ` : ""}the pilot ranking rescaled to recorded human shop sessions, REES46): about ${per1000} in 1,000 visitors${human.pilot_visits === 0 && human.hi > human.lo ? ` (${Math.round(human.lo * 1000)}–${Math.round(human.hi * 1000)})` : ""}, €${Math.round(per1000 * (pick.v.price_cents / 100)).toLocaleString()} per 1,000 visitors.${pick.top.length > 1 ? `\nRunners-up: ${pick.top.slice(1).map((r) => `${r.v.audience} · ${r.v.product_type} · ${fmtEur(r.v.price_cents)} (${Math.round(r.share * 100)}%)`).join("; ")}` : ""}`}>
+    <div className="flex min-h-0 flex-col" title={`${versionTitle(pick.v)}\nAgent market (measured): ${pick.k} of ${pick.n} visits bought, €${(perVisit ?? 0).toFixed(2)} per visit.\nHuman market (modelled: ${human.prior_visits > 0 ? `synthetic humans as a prior worth ${human.prior_visits} visits, then ` : ""}the pilot ranking rescaled to recorded human shop sessions, REES46): about ${per1000} in 1,000 visitors${human.pilot_visits === 0 && human.hi > human.lo ? ` (${Math.round(human.lo * 1000)}–${Math.round(human.hi * 1000)})` : ""}, €${Math.round(per1000 * (pick.v.price_cents / 100)).toLocaleString()} per 1,000 visitors.${pick.top.length > 1 ? `\nRunners-up: ${pick.top.slice(1).map((r) => `${r.v.audience} · ${formatOf(r.v)} · ${fmtEur(r.v.price_cents)} (${Math.round(r.share * 100)}%)`).join("; ")}` : ""}`}>
       <div className="flex items-start justify-between gap-4">
         <dl className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[17px] leading-snug">
           <dt className="text-ink-3">For</dt><dd className="font-semibold">{pick.v.audience}</dd>
-          <dt className="text-ink-3">Format</dt><dd className="font-semibold">{pick.v.product_type}</dd>
+          <dt className="text-ink-3">Format</dt><dd className="font-semibold">{formatOf(pick.v)}</dd>
           <dt className="text-ink-3">Wording</dt><dd className="font-semibold">“{pick.v.pitch}”</dd>
           <dt className="text-ink-3">Price</dt><dd className="font-semibold tabular-nums">{fmtEur(pick.v.price_cents)}</dd>
         </dl>
@@ -151,7 +151,7 @@ export function BuyerGrid({ decisions, variants, running, expected, inFlight = 0
             </div>
             <div className="flex flex-1 flex-wrap content-start gap-[3px] pt-[2px]">
               {b.rows.map(({ d, i, price, v }) => (
-                <span key={i} title={`${d.persona} · ${d.engine ?? "claude"}\n${v.audience} · ${v.product_type} · ${fmtEur(v.price_cents)}\nWording: ${v.pitch}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-[9px] w-[9px] rounded-full ${i >= n - 12 && waiting > 0 ? "dot-land" : ""} ${d.buy ? (i % 4 === 0 ? "twinkle" : "") : "bg-[#34343a]"}`} style={d.buy ? { ...shade(price), animationDelay: `${(i * 613) % 5500}ms` } : undefined} />
+                <span key={i} title={`${d.persona} · ${d.engine ?? "claude"}\n${v.audience} · ${formatOf(v)} · ${fmtEur(v.price_cents)}\nWording: ${v.pitch}\n${d.buy ? "bought" : "passed"}: ${d.reason}`} className={`h-[9px] w-[9px] rounded-full ${i >= n - 12 && waiting > 0 ? "dot-land" : ""} ${d.buy ? (i % 4 === 0 ? "twinkle" : "") : "bg-[#34343a]"}`} style={d.buy ? { ...shade(price), animationDelay: `${(i * 613) % 5500}ms` } : undefined} />
               ))}
               {running && b.gen === current && Array.from({ length: waiting }, (_, i) => <span key={`w${i}`} className="dot-think h-[9px] w-[9px] rounded-full" style={{ animationDelay: `${(i * 137) % 900}ms` }} />)}
             </div>

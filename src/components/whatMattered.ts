@@ -23,6 +23,9 @@ const ENGINE_AXIS: Record<string, Param> = { audience: "audience", product_type:
 const norm = (s: string) => s.trim().toLowerCase();
 export const truncate = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
+/** The format as bred: an offer is stored as product_type "other", its real format is the level label. */
+export const formatOf = (v: Pick<Variant, "product_type" | "levels">) => v.levels?.format.label ?? v.product_type;
+
 /** The pitch's angle, when the engine stored one. */
 export function angleOf(v: Variant): string | null {
   return v.levels?.pitch.label ?? null;
@@ -38,7 +41,7 @@ export function changedParams(child: Variant, parent?: Variant): Param[] {
   if (!parent) return [];
   const out: Param[] = [];
   if (norm(child.audience) !== norm(parent.audience)) out.push("audience");
-  if (child.product_type !== parent.product_type) out.push("format");
+  if (formatOf(child) !== formatOf(parent)) out.push("format");
   if (child.price_cents !== parent.price_cents) out.push("price");
   // A changed audience or format usually rewrites the pitch too; count wording only when nothing else changed.
   if (!out.length && child.pitch.trim() !== parent.pitch.trim()) out.push("wording");
@@ -75,12 +78,12 @@ function rowFor(param: Param, obs: Obs[]): Row {
   let wordingBy: Row["wordingBy"] = null;
   let keyOf: (v: Variant) => { key: string; label: string; full: string };
   if (param === "audience") keyOf = (v) => ({ key: norm(v.audience), label: v.audience, full: v.audience });
-  else if (param === "format") keyOf = (v) => ({ key: v.product_type, label: v.product_type, full: v.product_type });
+  else if (param === "format") keyOf = (v) => ({ key: formatOf(v), label: formatOf(v), full: formatOf(v) });
   else if (param === "price") {
     const band = priceBands(obs);
     keyOf = (v) => ({ ...band(v), full: band(v).label });
   } else {
-    wordingBy = obs.some((o) => angleOf(o.v)) ? "angle" : "pitch";
+    wordingBy = obs.every((o) => angleOf(o.v)) ? "angle" : "pitch";
     keyOf = wordingBy === "angle"
       ? (v) => { const a = angleOf(v) ?? "no angle"; return { key: norm(a), label: a, full: a }; }
       : (v) => ({ key: v.pitch.trim(), label: truncate(v.pitch.trim(), 60), full: v.pitch.trim() });
@@ -151,12 +154,12 @@ export function headline(r: Row): string {
 }
 
 /** The compact version label used on chips and rows: audience · format · price. */
-export function versionLabel(v: Pick<Variant, "audience" | "product_type" | "price_cents">): string {
-  return `${v.audience} · ${v.product_type} · ${fmtEur(v.price_cents)}`;
+export function versionLabel(v: Pick<Variant, "audience" | "product_type" | "price_cents" | "levels">): string {
+  return `${v.audience} · ${formatOf(v)} · ${fmtEur(v.price_cents)}`;
 }
 /** Hover text: the label, the wording verbatim, and the title. */
 export function versionTitle(v: Variant): string {
-  return `${v.title}\nFor: ${v.audience}\nFormat: ${v.product_type}\nWording: ${v.pitch}${angleOf(v) ? ` (angle: ${angleOf(v)})` : ""}\nPrice: ${fmtEur(v.price_cents)}${v.mutation ? `\nchanged: ${v.mutation}` : ""}`;
+  return `${v.title}\nFor: ${v.audience}\nFormat: ${formatOf(v)}\nWording: ${v.pitch}${angleOf(v) ? ` (angle: ${angleOf(v)})` : ""}\nPrice: ${fmtEur(v.price_cents)}${v.mutation ? `\nchanged: ${v.mutation}` : ""}`;
 }
 
 export type TwinBar = { key: string; label: string; visits: number; buys: number; observed: number; predicted: number | null };
@@ -171,7 +174,7 @@ export function twinByParam(param: "audience" | "format", variants: Variant[], s
     const n = viewsBy.get(v.id) ?? 0;
     if (!n) continue;
     const k = Math.min(salesBy.get(v.id) ?? 0, n);
-    const label = param === "audience" ? v.audience : v.product_type;
+    const label = param === "audience" ? v.audience : formatOf(v);
     const key = norm(label);
     const b = m.get(key) ?? { key, label, visits: 0, buys: 0, observed: 0, predicted: null, exp: 0 };
     b.visits += n;

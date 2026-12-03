@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { Variant } from "@/contracts";
 import { fmtEur } from "./Label";
-import { headline, leverLine, MIN_VISITS, PARAM_COLOR, PARAM_LABEL, PARAMS, pct, versionTitle, whatMattered, type Param, type Row } from "./whatMattered";
+import { headline, leverLine, MIN_VISITS, PARAM_COLOR, PARAM_LABEL, PARAMS, pct, formatOf, versionTitle, whatMattered, type Param, type Row } from "./whatMattered";
 
 /** Small neutral tag naming a parameter, in that parameter's colour. */
 export function AxisTag({ param, className = "" }: { param: Param; className?: string }) {
@@ -76,7 +76,7 @@ export function WhatMattered({ variants, salesBy, viewsBy }: { variants: Variant
 export function VersionLabel({ v, className = "", priceClass = "" }: { v: Variant; className?: string; priceClass?: string }) {
   return (
     <span className={`min-w-0 break-words leading-snug ${className}`} title={versionTitle(v)}>
-      {v.audience} <span className="text-ink-3">·</span> {v.product_type} <span className="text-ink-3">·</span> <span className={`whitespace-nowrap tabular-nums ${priceClass}`}>{fmtEur(v.price_cents)}</span>
+      {v.audience} <span className="text-ink-3">·</span> {formatOf(v)} <span className="text-ink-3">·</span> <span className={`whitespace-nowrap tabular-nums ${priceClass}`}>{fmtEur(v.price_cents)}</span>
     </span>
   );
 }

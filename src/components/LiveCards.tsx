@@ -6,7 +6,7 @@ import { POP, SPRING } from "./springs";
 import type { Variant } from "@/contracts";
 import { fmtEur, fmtPct, Label } from "./Label";
 import type { Rates } from "./market";
-import { versionTitle } from "./whatMattered";
+import { formatOf, versionTitle } from "./whatMattered";
 
 /** QR as SVG with the standard 4-module quiet zone. */
 function Qr({ text, size = 62 }: { text: string; size?: number }) {
@@ -77,7 +77,7 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
               <div className="flex items-baseline justify-between gap-3">
                 <span className="flex min-w-0 items-baseline gap-1.5 text-[15px] text-ink-2" title={versionTitle(v)}>
                   <span className="min-w-0 truncate">for {v.audience}</span>
-                  <span className="shrink-0">· {v.product_type} ·</span>
+                  <span className="shrink-0">· {formatOf(v)} ·</span>
                   <span className="shrink-0 font-medium tabular-nums text-ink">{fmtEur(v.price_cents)}<Label kind="set" /></span>
                 </span>
                 <span className="whitespace-nowrap text-sm text-ink-2">

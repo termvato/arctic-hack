@@ -33,7 +33,7 @@ import { Humans } from "./Humans";
 import { ByModel } from "./ByModel";
 import { Tour } from "./Tour";
 import { WhatMattered } from "./WhatMattered";
-import { versionTitle } from "./whatMattered";
+import { formatOf, versionTitle } from "./whatMattered";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -324,7 +324,7 @@ export function Dashboard() {
                 live.map((v) => (
                   <SaleRow key={v.id} sales={view.salesBy.get(v.id) ?? 0}>
                     <span className="ping h-2 w-2 shrink-0 rounded-full bg-accent" />
-                    <span className="min-w-0 flex-1 break-words text-[15px] leading-snug" title={versionTitle(v)}>for {v.audience} <span className="text-ink-3">·</span> {v.product_type}</span>
+                    <span className="min-w-0 flex-1 break-words text-[15px] leading-snug" title={versionTitle(v)}>for {v.audience} <span className="text-ink-3">·</span> {formatOf(v)}</span>
                     <span className="text-lg font-semibold tabular-nums">{fmtEur(v.price_cents)}</span>
                     <Sold n={view.salesBy.get(v.id) ?? 0} priceCents={v.price_cents} className={`w-14 text-right text-sm tabular-nums ${view.salesBy.get(v.id) ? "font-medium text-sale" : "text-ink-3"}`} />
                   </SaleRow>
