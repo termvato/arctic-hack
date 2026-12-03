@@ -45,12 +45,13 @@
   <p class="cap">The dashboard on our first case: pricing our own robot dataset. Pilot buyers here are AI agents on four different models.</p>
 
   <h2>Does it work? Tested on recorded purchases</h2>
-  <p>We tested the launch rule on recorded purchases from two real shops (REES46 Open CDP, 1.6 million sessions in one of them): 24 real products at a time, 2,000 simulated visits buying at each product's real conversion rate, 300 trials.</p>
+  <p>We tested the launch rule on recorded purchases from two real shops (REES46 Open CDP, 1.6 million sessions in one of them): 24 real products at a time, 2,000 simulated visits buying at each product's recorded purchase rate, 3,000 trials.</p>
   <table>
-    <tr><td>Final pick is truly a top-3 product</td><td><b>Primordial's launch rule: 89%, 91% and 78%</b> on the three datasets. A/B test tuned in hindsight: 66%, 75% and 29%. No testing: 46%, 52% and 30%.</td></tr>
-    <tr><td>Revenue, % of best possible</td><td>Primordial's rule: 59, 59 and 41. Tuned A/B test: 65, 68 and 57. No testing: 27, 28 and 21.</td></tr>
+    <tr><td>Average revenue from the same 2,000 visits</td><td><b>Primordial's launch rule: $1,222, $1,438 and $10,663</b> on the three datasets (cosmetics shop Oct 2019, Nov 2019 as a hold-out, a second multi-category shop). A/B test tuned in hindsight: $1,026, $1,165 and $8,630. Launching the 5 most expensive: $666, $762 and $4,912. Launching at random: $425, $462 and $2,833. Best possible: $1,583, $1,804 and $15,447.</td></tr>
+    <tr><td>Final pick is truly a top-3 product</td><td><b>Primordial's launch rule: 85%, 89% and 85%.</b> A/B test tuned in hindsight: 67%, 74% and 34%.</td></tr>
   </table>
-  <p>So a well-tuned A/B test earns somewhat more revenue, and our rule ends on the right product more often, before anything is built. The rule is a standard method (Thompson sampling). This tests the launch rule, not the AI's first guess.</p>
+  <p>So our launch rule earns $1,222 against $1,026 for an A/B test tuned in hindsight, from the same 2,000 visits; 19% to 24% more on all three datasets. It ends on a truly top-3 product 85-89% of the time against 34-74%, before anything is built.</p>
+  <p>Caveats: the rule is Thompson sampling with posterior sharpening and a pooled prior, a standard method, not our invention. The sharpening constant was tuned on the cosmetics shop's October data only; November is a clean hold-out, and the second shop is not fully blind. Visits are simulated at recorded purchase rates (REES46). The app's rule is close to but not identical to the tested rule (it keeps 2-5 versions live, at least one visit each, in rounds of 16-20 visits). This tests the launch rule, not the AI's first guess.</p>
 
   <h2>First product: real robot data</h2>
   <p>We had real measurements from our SO-101 robot arm and no idea what to charge. Primordial bred 15 versions from €5 to €49 over three generations; the raw data pack at €49 earned the most per agent visit. Agents bought about equally often from €9 to €49, so the price itself is not validated.</p>
