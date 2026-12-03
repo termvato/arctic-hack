@@ -24,7 +24,7 @@ import { Button } from "./Button";
 import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, type SimRun } from "./market";
 import { realRate } from "@/world/real";
-import { BuyerGrid, LaunchThis, MarketGrid, pickWinner } from "./Decision";
+import { BuyerGrid, LaunchThis, TwinFan, pickWinner } from "./Decision";
 import { RaceChart } from "./RaceChart";
 import { MEASURED } from "./raceData";
 import { Challenge } from "./Challenge";
@@ -110,6 +110,7 @@ export function Dashboard() {
   const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
   const nextIsBuyers = stage === 1;
   const round = latestRound(buyers.decisions);
+  const twinBuyerTypes = useMemo(() => (state?.buyer_types ?? []).filter((b) => b.need_id === need?.id), [state, need?.id]);
   const winner = useMemo(() => pickWinner(view.variants, view.salesBy, view.viewsBy, view.allViews ? view.allSales / view.allViews : 0.3), [view]);
   // Agent buy rates are not a forecast for people: rescale the best live product to real-shopper level (src/world/real.ts).
   const real = useMemo(() => {
@@ -280,11 +281,11 @@ export function Dashboard() {
             <Confetti fire={autoDone === treeId && !!treeId} />
             <LaunchThis pick={winner} />
           </Tile>
-          <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
-            <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
+          <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
+            <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} variants={view.variants} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
           </Tile>
-          <Tile className="col-span-12 md:col-span-4" title="How the model learns · 200 guesses about this market" hint="How it learns" onOpen={() => setSheet("model")} i={0}>
-            <MarketGrid key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
+          <Tile className="col-span-12 md:col-span-4" title={`Market twin · ${view.twins.filter((t) => t.alive).length || 200} demand curves against what buyers did`} hint="How it learns" onOpen={() => setSheet("model")} i={0}>
+            <TwinFan key={treeId ?? "none"} twins={view.twins} variants={view.variants} buyerTypes={twinBuyerTypes} salesBy={view.salesBy} viewsBy={view.viewsBy} rep={winner?.v ?? null} />
           </Tile>
 
           <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>

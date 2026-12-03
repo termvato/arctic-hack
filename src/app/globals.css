@@ -179,3 +179,7 @@ body {
 @keyframes flow-dash { to { stroke-dashoffset: -28; } }
 .flow-dash { animation: flow-dash 0.7s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .flow-on, .flow-dash { animation: none !important; } }
+
+/* Market twin fan chart: curves glide to their new place when a generation corrects the twin. */
+.fan-line { transition: d 900ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .fan-line { transition: none; } }
