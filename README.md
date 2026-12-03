@@ -1,14 +1,16 @@
+<p align="center"><img src="public/logo.svg" alt="Primordial" width="420"></p>
+
 # Primordial
 
 **No founder should launch on gut.**
 
-Primordial is a world model for e-commerce: it predicts your launch, improves it, and corrects itself from real checkout results.
+Primordial is a closed-loop world model for e-commerce: it predicts how each version of your idea will sell, tests it with real checkouts, and corrects itself from every order.
 
 **Website: https://adaptable-office-877201.framer.app**
 
 [![One idea evolving over 3 rounds: 24 versions each round, the best go on sale, survivors breed, and the last round says what to launch](docs/img/pitch-evolution.png)](https://adaptable-office-877201.framer.app)
 
-Also: [Spoken pitch](docs/PITCH.md) · One-minute guided demo: run the app, open `/?demo=1` ([docs/TOUR.md](docs/TOUR.md))
+Also: [Spoken pitch](docs/PITCH.md) · 20-second guided demo: run the app, open `/?demo=1` (one minute: `/?demo=60`) ([docs/TOUR.md](docs/TOUR.md))
 
 ## Predict, improve, correct
 
@@ -21,6 +23,8 @@ for, what form it takes, how it is worded and what it costs, and keeps the versi
 **Correct.** It puts the best ones behind real checkouts and corrects its own model from every result, live.
 
 ![How it works: simulate 24 versions, pilot the best behind CREEM checkouts, decide which to launch](docs/img/pitch-how.png)
+
+![The dashboard on a live idea: predicted against actual sales, the market twin, the predicted launch outcome and what mattered](docs/img/dashboard.png)
 
 ## What is in the app today
 
