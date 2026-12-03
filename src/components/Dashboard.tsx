@@ -33,6 +33,7 @@ import { Punch, Sold, Ticker, useBump } from "./Juice";
 import { Flow, FlowStrip, type FlowData } from "./Flow";
 import { HarshTruth } from "./HarshTruth";
 import { ByModel } from "./ByModel";
+import { Tour } from "./Tour";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -240,6 +241,7 @@ export function Dashboard() {
           </div>
           <FounderInput onToast={toast} onStarted={(id) => { planted.current = id ?? null; setPicked(null); }} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
+            <Tour d={flow} onSheet={setSheet} />
             <button type="button" onClick={() => setSheet("flow")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">How it works</button>
             <button type="button" onClick={() => setSheet("challenge")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Can you beat it?</button>
             <button type="button" onClick={() => setSheet("results")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Results</button>
@@ -290,7 +292,7 @@ export function Dashboard() {
                 </div>
               )}
             </div>
-            <button type="button" onClick={() => setSheet("model")} className="group flex min-h-[300px] min-w-0 flex-col text-left" title="Open how the market twin learns">
+            <button data-tour="twin" type="button" onClick={() => setSheet("model")} className="group flex min-h-[300px] min-w-0 flex-col text-left" title="Open how the market twin learns">
               <span className="mb-2 flex items-center justify-between gap-3 text-sm">
                 <span className="truncate font-medium tracking-wide text-ink-2">Market twin · {view.twins.filter((t) => t.alive).length || 200} demand curves against what agent buyers did</span>
                 <span className="shrink-0 text-ink-3 transition-colors group-hover:text-ink-2">How it learns ↗</span>
@@ -299,16 +301,16 @@ export function Dashboard() {
             </button>
           </div>
 
-          <Tile className={`col-span-12 md:col-span-6 lg:col-span-5 ${clearWin && autoDone === treeId ? "win-pulse" : ""}`} title={`Predicted launch outcome · ${winner && !clearWin ? "no clear winner yet" : autoDone === treeId ? "autopilot finished" : auto ? "leading so far" : "launch this"}`} i={0}>
+          <Tile data-tour="launch" className={`col-span-12 md:col-span-6 lg:col-span-5 ${clearWin && autoDone === treeId ? "win-pulse" : ""}`} title={`Predicted launch outcome · ${winner && !clearWin ? "no clear winner yet" : autoDone === treeId ? "autopilot finished" : auto ? "leading so far" : "launch this"}`} i={0}>
             <LaunchThis pick={winner} />
           </Tile>
-          <Tile className="col-span-12 md:col-span-6 lg:col-span-7" title="Agent buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={1}>
+          <Tile data-tour="buyers" className="col-span-12 md:col-span-6 lg:col-span-7" title="Agent buyers · one dot per visit, by generation" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={1}>
             <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} variants={view.variants} running={buyers.running} inFlight={buyers.inFlight} expected={live.length * 3} />
           </Tile>
           <Tile className="col-span-12" title="By model · each model is its own agent buyer" i={2}><ByModel decisions={buyers.decisions} variants={view.variants} /></Tile>
 
           <HarshTruth key={treeId ?? "none"} treeId={treeId} className="col-span-12" />
-          <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
+          <Tile data-tour="evolution" className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
             <div className="relative flex min-h-0 flex-1 flex-col">
               <Planting active={planting} />
               <GenSummary result={gen} />

@@ -20,7 +20,7 @@ export function Headline({ reports, from }: { reports: GenerationReport[]; from:
   const path = (key: "predicted" | "actual") => [xy(0, 0), ...c.points.map((q) => xy(q.views, q[key]))].map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
   const endP = xy(c.views, c.predicted), endA = xy(c.views, c.actual);
   return (
-    <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
+    <div data-tour="measure" className="flex flex-wrap items-end gap-x-12 gap-y-4">
       <div>
         <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">
           Predicted vs actual sales so far (test-mode orders)

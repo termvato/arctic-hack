@@ -285,7 +285,7 @@ function Wrong({ r }: { r: R }) {
 /** The method's track record on recorded data and real launches. Not about the selected idea. */
 function Method({ backtest }: { backtest: Backtest | null }) {
   return (
-    <details className="group border-t border-hairline pt-6">
+    <details data-tour="proof" className="group border-t border-hairline pt-6">
       <summary className="flex cursor-pointer list-none items-baseline gap-3 text-2xl font-semibold tracking-tight">
         <span className="tabular-nums text-ink-3">8</span>
         How we know the method works

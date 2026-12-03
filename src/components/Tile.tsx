@@ -12,9 +12,10 @@ function sheenTiming(i: number, title: string) {
 }
 
 /** A bento card. If it has `onOpen`, the whole card opens its details. */
-export function Tile({ title, hint, onOpen, className = "", children, i = 0 }: { title: string; hint?: string; onOpen?: () => void; className?: string; children: React.ReactNode; i?: number }) {
+export function Tile({ title, hint, onOpen, className = "", children, i = 0, "data-tour": tour }: { "data-tour"?: string; title: string; hint?: string; onOpen?: () => void; className?: string; children: React.ReactNode; i?: number }) {
   return (
     <motion.section
+      data-tour={tour}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING, delay: i * 0.05 }}
