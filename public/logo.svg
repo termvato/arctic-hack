@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="Primordial">
+  <rect width="520" height="120" rx="26" fill="#0b0b0c"/>
+  <path d="M60 24a36 36 0 1 1-33.8 23.6" fill="none" stroke="#ededea" stroke-width="7" stroke-linecap="round"/>
+  <path d="M15.5 55L26.2 47.6L29.5 60.2" fill="none" stroke="#ededea" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52" cy="60" r="11" fill="#4ade80"/>
+  <circle cx="70" cy="60" r="7.5" fill="#4ade80" opacity="0.55"/>
+  <text x="124" y="80" font-family="'Instrument Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif" font-size="64" fill="#ededea" letter-spacing="-1">Primordial</text>
+</svg>
