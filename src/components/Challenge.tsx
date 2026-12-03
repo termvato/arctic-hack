@@ -99,7 +99,7 @@ export function Challenge() {
       </div>
       <div className="mb-1 text-3xl font-semibold tracking-tight">{title(item.brand)} {item.kind}</div>
       <div className="mb-5 text-lg text-ink-2">The store sold it at these five prices. Which one earns the most per visitor? Tap it.</div>
-      <div className="grid grid-cols-5 gap-3">
+      <div data-tour="challenge" className="grid grid-cols-5 gap-3">
         {levels.map((l, i) => {
           const mine = pick === i, best = done && i === res!.bestIdx;
           return (

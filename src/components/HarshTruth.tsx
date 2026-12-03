@@ -50,7 +50,7 @@ export function HarshTruth({ treeId, className = "", i = 0 }: { treeId: string |
         <div className="mb-3 rounded-lg border border-hairline px-3 py-2 text-xs text-ink-3">Recorded example (fixture mode): research for “{ev.idea}”, not for the idea on screen. In live mode this is researched for your idea.</div>
       )}
       <div className="grid grid-cols-12 gap-x-8 gap-y-5">
-        <div className="col-span-12 lg:col-span-5">
+        <div data-tour="harsh" className="col-span-12 lg:col-span-5">
           <div className="text-3xl font-semibold leading-tight tracking-tight" style={{ color: CLASS_COLOR[v.cls] }}>{word}</div>
           <div className="mt-1 text-base leading-snug text-ink-2">{rest.join(": ")}</div>
           <div className="mt-1 text-xs text-ink-3">The class comes from the market twin&apos;s score on this research, cut where the {b.n} backtested launches split into thirds. The evidence explains it; it does not set it.</div>
