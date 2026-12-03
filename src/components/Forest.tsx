@@ -20,6 +20,8 @@ const CSS = `
 .branch-new { animation: branch-glow 1.2s ease-in-out infinite; }
 .branch-label { cursor: pointer; transition: stroke 300ms ease, fill 300ms ease; }
 .forest-branch:not(.selected) .branch-label:hover { stroke: #a1a1aa; }
+.branch-target { outline: none; }
+.branch-target:focus-visible .branch-label { stroke: #7dd3fc; stroke-width: 4; }
 @keyframes branch-grow { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
 @keyframes branch-glow { 0%, 100% { filter: drop-shadow(0 0 3px #fbbf24); } 50% { filter: drop-shadow(0 0 22px #fbbf24); } }
 `;
@@ -110,7 +112,21 @@ function BranchLabel({ b, sales, fresh, onSelect }: { b: Branch; sales: number; 
   const text = b.need?.text ?? b.tree.title;
   const chars = b.expanded ? 32 : 18;
   return (
-    <g style={{ transform: `translate(${b.x + PAD}px, ${b.y + PAD}px)` }} onClick={onSelect} role="button" aria-label={`Select ${b.tree.title}`}>
+    <g
+      className="branch-target"
+      style={{ transform: `translate(${b.x + PAD}px, ${b.y + PAD}px)` }}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      tabIndex={0}
+      role="button"
+      aria-pressed={b.expanded}
+      aria-label={`Select ${b.tree.title}`}
+    >
       <title>{`${text}\n${b.tree.origin} · generation ${b.tree.generation} · ${sales} sales (measured)\nclick to select`}</title>
       <rect className="branch-label" width={b.w} height={b.h} rx={12} fill={b.expanded ? "#022c22" : "#18181b"} stroke={b.expanded ? "#34d399" : "#3f3f46"} strokeWidth={b.expanded ? 3 : 1.5} />
       <text x={10} y={16} fill={b.tree.origin === "founder" ? "#fbbf24" : "#a78bfa"} fontSize={10} fontWeight={700} letterSpacing={1}>
