@@ -2,7 +2,14 @@
 
 ## Main pitch: Keenable and CREEM version (Vato, about 100 s plus the live demo)
 
-"No founder should launch on gut. But today you guess, or you build it and burn weeks of traffic on A/B tests.
+"Every launch is a bet on three things: who it is for, what it is, and what it costs. Get one wrong and months of work go into something nobody buys. In the records of one real shop we studied, 38 percent of the products never sold once.
+
+Founders have three ways to place that bet, and all three fail.
+Gut. Fast and free, and you only learn you were wrong after you have built it.
+A/B testing. At a normal 3 percent buy rate you need about 14,000 visitors per version to tell a 20 percent better one apart. Five versions is 70,000 visitors. Before launch, most founders have none.
+Ask an AI. It says yes to everything. We measured AI buyers buying about ten times more often than real shoppers.
+
+No founder should launch on gut.
 
 Primordial is a world model for e-commerce. It stands on two things. Keenable is its eyes. CREEM is its hands.
 
@@ -31,6 +38,8 @@ Give me something to sell."
 | **CREEM** | Agent buyers pay through the hosted checkout in test mode; webhooks confirm each order and feed the model | `src/buyers/checkout.ts`, `/api/creem/webhook` |
 | **CREEM** | Our own winner is live on the CREEM store at EUR 49; agent marketplace access granted, listing pending on CREEM's side | docs/DECISIONS.md |
 | **Verda** | Three of the four buyer models (DeepSeek, Kimi, GLM) and the simulated crowd | `src/llm` |
+
+Problem numbers, if asked: "38 percent never sold" is the second recorded shop (REES46 multi-category store, Oct 2019; docs/LAUNCH_RULE.md). "14,000 visitors per version" is the standard sample-size formula for two proportions (3.0% against 3.6%, 80% power, 5% significance), our arithmetic, not a measurement. "About ten times" is our agent buyers at 22-34% of visits against 2.86% in recorded shop sessions.
 
 If asked about the numbers behind "far better than price alone": rank correlation 0.53 against 0.11 for price alone on the 19 launches (0.43 when scored leave-one-out; a plain LLM gets 0.49, a tie). If asked who the buyers at EUR 79 were: AI shopping agents in CREEM test mode; no human has paid yet.
 
