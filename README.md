@@ -1,10 +1,13 @@
 # Primordial
 
-**Decide what to launch with numbers, not gut.** Founders pick a product, an audience and a price by instinct, or they
+**Evolutionary founding: decide what to launch with numbers, not gut.** Your idea mutates into 24 versions. The market
+selects. Survivors breed the next generation.
+
+Founders pick a product, an audience and a price by instinct, or they
 build first and A/B test for weeks. Primordial does it the other way round:
 
-1. **Simulate.** It writes 24 versions of your idea, and a market model built from the live web predicts which would sell.
-2. **Pilot.** The best bets become [CREEM](https://creem.io) products with a checkout (test mode in this build). Buyers decide, and every sale corrects the model.
+1. **Simulate.** Your idea mutates into 24 versions, and a market twin built from the live web predicts which would sell.
+2. **Pilot.** The best bets become [CREEM](https://creem.io) products with a checkout (test mode in this build). Buyers select, and every sale corrects the market twin.
 3. **Decide.** You get numbers on which version to launch and at what price.
 
 Built in one day at NS27 Arctic Express (Keenable × CREEM track) by team Ambition.
@@ -15,18 +18,19 @@ Built in one day at NS27 Arctic Express (Keenable × CREEM track) by team Ambiti
 
 Gut is usually wrong, and A/B testing only starts after the product is built and needs traffic most founders don't
 have. Asking an AI gives an opinion that nothing ever corrects: we measured AI buyers buying **10 to 25 times more
-often** than real shoppers. So Primordial uses simulation only to choose what to pilot, and lets real sales correct it.
+often** than real shoppers. So Primordial uses the market twin only to choose what to pilot. Sales are the fitness function, not our opinion,
+and they correct the twin.
 
 ## How it works
 
 | Step | What happens | Built on |
 |---|---|---|
 | 1. Read the market | Finds who has this need and what they pay now | [Keenable](https://keenable.ai) web search |
-| 2. Write 24 variants | Different price, audience, format and pitch | Claude |
-| 3. Screen | 200 model "twins" of the market each predict sales; the 5 best bets launch | `src/world` (tempered SMC) |
+| 2. Mutate into 24 variants | Different price, audience, format and pitch | Claude |
+| 3. Screen | The market twin: 200 candidate demand curves, each predicting sales. The 5 best bets launch | `src/world` (tempered SMC) |
 | 4. Launch | Each variant becomes a real product with a checkout | CREEM products API |
 | 5. Buyers visit | Agent buyers on 4 different models read the page and pay through the real checkout | CREEM checkout + webhooks |
-| 6. Evolve | Twins that predicted wrong die. Products die only when the model is 90% sure they lose. Winners get children. | `src/evolve` |
+| 6. Evolve | Every sale reweights the curves; curves that predicted wrong die. Products die only when the twin is 90% sure they lose. Survivors breed the next generation. | `src/evolve` |
 
 ## What we measured
 
@@ -35,7 +39,7 @@ often** than real shoppers. So Primordial uses simulation only to choose what to
 
 - **The loop runs end to end.** A new idea becomes CREEM products in about 10 s. A round of agent buyers takes about
   40 s; every purchase is a CREEM test-mode order confirmed by webhook.
-- **The model's error falls as sales arrive.** On the demo tree: 0.174 → 0.016 → 0.055 over three generations
+- **The market twin's error falls as sales arrive.** On the demo tree: 0.174 → 0.016 → 0.055 over three generations
   (error = |predicted sales − real sales| / visits).
 - **Blind backtest on 19 real launches.** Keenable's Time Machine shows the web only as it was before each launch, so
   there is no hindsight (0 leaked pages). We rank the launches at ρ 0.53, against 0.11 for price alone. A plain LLM gets
@@ -63,7 +67,7 @@ often** than real shoppers. So Primordial uses simulation only to choose what to
 ## First use case: pricing our own robot data
 
 We had real data from our SO-101 robot arm and no idea what to charge for it, so we planted it in Primordial.
-Over 3 generations it tried 15 versions (raw data pack, validation checklists, an "agent-ready" JSONL edition, a twin
+Over 3 generations it bred 15 versions (raw data pack, validation checklists, an "agent-ready" JSONL edition, a twin
 fitter...) at €5 to €49 on agent buyers across 4 models. The raw trajectory pack at €49 earned the most per agent
 visit. A separate sweep had agents buying about equally often from €9 to €49, so the price itself is not validated.
 It is now on sale on CREEM's live store:
@@ -81,7 +85,7 @@ Planned: €49 a month for pilots on your own CREEM store. Not built or tested y
 ## What is real and what is not
 
 - CREEM products, checkouts, orders and webhooks in the engine are real, in CREEM **test mode**. The SO-101 pack above is in live mode.
-- The buyers in the loop are AI agents (Claude, DeepSeek, Kimi, GLM), not people. They never see the model's numbers.
+- The buyers in the loop are AI agents (Claude, DeepSeek, Kimi, GLM), not people. They never see the market twin's numbers.
 - Backtest outcomes are real launches from public sources, scored blind as of launch day.
 
 ## Run it
