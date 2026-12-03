@@ -19,16 +19,19 @@ export function TwinStrip({ twins }: { twins: Twin[] }) {
             ? hover.alive
               ? `${hover.id}: alive, weight ${hover.weight.toFixed(3)}`
               : `${hover.id}: died in generation ${hover.died_generation ?? "?"}`
-            : "hover a square"}
+            : "hover or tab to a square"}
         </span>
       </div>
       <div className="flex flex-wrap gap-1" onMouseLeave={() => setHover(null)}>
         {sorted.map((t) => (
           <div
             key={t.id}
+            tabIndex={0}
             onMouseEnter={() => setHover(t)}
+            onFocus={() => setHover(t)}
+            onBlur={() => setHover(null)}
             title={t.alive ? `${t.id}: alive` : `${t.id}: died in generation ${t.died_generation ?? "?"}`}
-            className={`twin-square h-4 w-4 rounded-sm ${t.alive ? "bg-sky-400 shadow-[0_0_6px_#38bdf8]" : "bg-zinc-700/60"}`}
+            className={`twin-square h-4 w-4 rounded-sm outline-none focus:ring-2 focus:ring-white ${t.alive ? "bg-sky-400 shadow-[0_0_6px_#38bdf8]" : "bg-zinc-700/60"}`}
           />
         ))}
       </div>
