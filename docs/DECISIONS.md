@@ -92,3 +92,16 @@ Note: earlier headings in this file are about 2 h ahead of the real clock.
 - **SO-101 dataset is the first use case (Vato, 13:20):** "price idk, use our own tool". Planted as tree-eb5c3e8275; the winning price and packaging go live on CREEM. Vato gave permission to publish.
   - Package improved: QA_REPORT.md (140 of 140 files pass; 168,000 samples at 5 ms), load example, and one written-up quirk (34 files with supply-voltage readings up to 19.7 V on a 12 V supply; cause not verified).
 - **Not doing:** scraping open robot data for resale (licences, time).
+
+## 14:30 EET The model decides how many to launch; tested on real purchase data
+- Vato: "why 5 best?" → `pickLive` now launches the fewest variants whose combined Thompson probability of being the revenue-best reaches 90%, at least 2, at most the free card slots (5). On today's real trees the model wanted 11–20 for 90% cover (fewer on older trees: 20 at gen 0, 11 at gen 3), so the 5-card cap binds. It falls as the model learns.
+- **Tested on real purchase data** (`scripts/policy-test-rees46.py`, REES46, 6,897 real products with >= 50 visitors; 300 trials per setting, 24 real products from one category, 10 rounds, each visit buys at the product's real conversion):
+
+| Rule | Revenue, % of best possible (40 / 100 / 400 visits a round) | Final pick truly top 3 |
+|---|---|---|
+| No learning (5 at random) | 26 / 27 / 27 | 40 / 45 / 47% |
+| Old rule (kill at 0 of 3) | 34 / 36 / 32 | 49 / 55 / 52% |
+| Posterior kill, fixed 5 (PR #20) | 31 / 31 / 36 | 42 / 44 / 56% |
+| **Model decides (now)** | **51 / 53 / 63** | **62 / 79 / 91%** |
+
+- Caveats: this tests the launch/kill rule, not the LLM world model (REES46 products have no descriptions to score). The prior (2.86% conversion, κ 80) was fitted on the same month of data. Visits are split evenly over the live shelf.

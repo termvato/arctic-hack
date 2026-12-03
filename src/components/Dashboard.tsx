@@ -285,6 +285,9 @@ export function Dashboard() {
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · 3 Dec · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/chart-agent-tests.py */}
             <img src="/agent-tests.png" alt="Price sweeps, what agents buy, and the SO-101 tree" className="mb-8 w-full rounded-xl bg-white" />
+            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Launch rules on real purchase data (REES46, 1.6M sessions) · measured</div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/policy-test-rees46.py */}
+            <img src="/policy-rees46.png" alt="Launch rules tested on real purchase data" className="mb-8 w-full rounded-xl bg-white" />
           </div>
           <div className="mx-auto max-w-3xl">
             <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
