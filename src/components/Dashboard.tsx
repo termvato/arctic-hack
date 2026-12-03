@@ -241,7 +241,7 @@ export function Dashboard() {
           </div>
           <FounderInput onToast={toast} onStarted={(id) => { planted.current = id ?? null; setPicked(null); }} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
-            <Tour d={flow} onSheet={setSheet} />
+            <Tour d={flow} onSheet={setSheet} live={{ treeId, autopilot, onPlanted: (id) => { planted.current = id ?? null; setPicked(null); }, onBusy: setPlanting }} />
             <button type="button" onClick={() => setSheet("flow")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">How it works</button>
             <button type="button" onClick={() => setSheet("challenge")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Can you beat it?</button>
             <button type="button" onClick={() => setSheet("results")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Results</button>
