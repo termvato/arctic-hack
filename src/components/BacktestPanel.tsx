@@ -2,22 +2,25 @@
 import { useEffect, useState } from "react";
 import { Label } from "./Label";
 
-type Ci = { est: number; lo: number; hi: number };
+type Ci = { est: number | null; lo: number | null; hi: number | null };
 type Method = { id: string; label: string; spearman?: Ci; auroc?: Ci; leak_count?: number };
 type Backtest = { n?: number; mode?: string; methods?: Method[] };
 
 /** Point estimate with its bootstrap interval on a hairline track from lo..hi of the scale. */
 function Est({ ci, min, max }: { ci: Ci | undefined; min: number; max: number }) {
-  if (!ci) return <span className="text-ink-3">–</span>;
+  if (ci?.est == null) return <span className="text-ink-3">–</span>;
+  const { est, lo, hi } = ci;
   const x = (v: number) => `${((Math.max(min, Math.min(max, v)) - min) / (max - min)) * 100}%`;
   return (
-    <span className="flex items-center gap-2" title={`${ci.est.toFixed(2)} (95% CI ${ci.lo.toFixed(2)} to ${ci.hi.toFixed(2)})`}>
+    <span className="flex items-center gap-2" title={lo != null && hi != null ? `${est.toFixed(2)} (95% CI ${lo.toFixed(2)} to ${hi.toFixed(2)})` : est.toFixed(2)}>
       <span className="relative h-2.5 w-20 shrink-0">
         <span className="absolute inset-x-0 top-1/2 h-px bg-[#e5e5ea]" />
-        <span className="absolute top-1/2 h-px bg-ink-3" style={{ left: x(ci.lo), width: `calc(${x(ci.hi)} - ${x(ci.lo)})` }} />
-        <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" style={{ left: x(ci.est) }} />
+        {lo != null && hi != null && (
+          <span className="absolute top-1/2 h-px bg-ink-3" style={{ left: x(lo), width: `calc(${x(hi)} - ${x(lo)})` }} />
+        )}
+        <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" style={{ left: x(est) }} />
       </span>
-      <span className="w-10 text-right tabular-nums">{ci.est.toFixed(2)}</span>
+      <span className="w-10 text-right tabular-nums">{est.toFixed(2)}</span>
     </span>
   );
 }
