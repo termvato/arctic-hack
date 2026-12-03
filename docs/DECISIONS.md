@@ -62,3 +62,12 @@
 - PR #15 and PR #16 merged (Kirill: audiences from buyer types; dashboard design with motion). The app was restarted in live mode.
 - World `error` changed to pooled calibration: |predicted sales - real sales| / views. Stored reports recomputed: meal prep 0.133 → 0.064; drone 0.114 → 0.243 (agents bought 0/15 in gen 0, then 4/15).
 - Side bet: storefront pipeline proven in test mode (PDF delivered through CREEM's File Downloads feature). Live publishing waits for Vato's key and his yes.
+
+## 15:05 Seeded demo tree; products agents buy; tunnel
+- Wedding-budget tree, 3 generations at 8 visits per variant: pooled error 0.174 → 0.016 → 0.055 (down 69%). 80 test sales on the laptop. This is the demo's "error falls" tree.
+- Vato: "we need products agents will buy". New agent-shopper prompt for agent buyer types (task + owner limit, "I can do it myself").
+  - Engine run on 2 agent-product ideas: agent-kind buyers bought 0 of about 10. They say they can write the text or code themselves.
+  - In-market agents (scripts/test-agent-market.mts, 4 engines × 6 roles), buy rate by listing: text kit 26%, JSON playbook 13%, measured AI-buyer dataset 60%, real conversion priors 50%, prediction API 48%.
+  - Conclusion: agents buy what they cannot generate (measured data, calibrated APIs), not LLM-written text.
+- For agent buyers, LLM buyers are the target population, so here they are not a stand-in.
+- Cloudflare quick tunnel failed 3 times (429, then timeouts on api.trycloudflare.com). Stopped retrying. Gate (src/proxy.ts + data/demo-password.txt) is ready for any tunnel.
