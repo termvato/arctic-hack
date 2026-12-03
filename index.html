@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primordial: small digital products, tested on real buyers</title>
+<meta name="description" content="Primordial makes small digital products (checklists, templates, guides) and keeps only the ones people actually buy.">
+<style>
+  :root { --ink:#1d1d1f; --mute:#6e6e73; --rule:#d2d2d7; --bg:#f5f5f7; --accent:#0071e3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 17px/1.55 -apple-system, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
+  h1 { font: 600 44px/1.1 -apple-system, "SF Pro Display", Inter, sans-serif; letter-spacing: -0.02em; margin: 0 0 16px; }
+  h2 { font-size: 22px; margin: 56px 0 12px; letter-spacing: -0.01em; }
+  p, li { color: var(--ink); }
+  .lead { font-size: 21px; color: var(--mute); margin: 0 0 32px; }
+  .dots { display:flex; gap:10px; margin: 0 0 40px; }
+  .dots span { width:12px; height:12px; border-radius:50%; background:#fff; border:1px solid var(--rule); }
+  .dots span:nth-child(3n) { background:#c7c7cc; border-color:#c7c7cc; }
+  .dots span.pop { background:#34c759; border-color:#34c759; }
+  table { width:100%; border-collapse: collapse; margin-top: 8px; }
+  td { padding: 10px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+  td:first-child { color: var(--mute); width: 38%; }
+  a { color: var(--accent); text-decoration: none; }
+  footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--mute); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="dots"><span></span><span></span><span></span><span></span><span class="pop"></span><span></span><span></span><span></span><span></span></div>
+  <h1>Primordial</h1>
+  <p class="lead">Small digital products that are tested on real buyers. We make many versions of a product, sell a few, and keep only what people actually buy.</p>
+
+  <h2>What you buy</h2>
+  <p>Practical one-off digital products for a specific job, for example a pre-flight checklist for first-time drone pilots, a weekly meal-prep plan for student athletes, or a launch checklist for first-time Airbnb hosts. Each product is a short PDF or Markdown document (a checklist, template or guide), written for one audience.</p>
+
+  <h2>Delivery</h2>
+  <p>Instant. After checkout you get a download link on the confirmation page and by email. Nothing ships physically, and there is no subscription.</p>
+
+  <h2>Pricing</h2>
+  <table>
+    <tr><td>Price</td><td>One-time payment, typically €3 to €29 per product, shown before checkout</td></tr>
+    <tr><td>Payments</td><td>Processed by CREEM, our merchant of record (cards, Apple Pay, Google Pay). VAT is included where it applies.</td></tr>
+    <tr><td>Refunds</td><td>Full refund within 14 days if the product isn't what you expected. Just reply to the receipt email.</td></tr>
+  </table>
+
+  <h2>How it works</h2>
+  <p>An AI agent drafts 24 versions of a product (different audiences, formats and prices). A model of the market predicts which ones will sell, a few go on sale, and real purchases decide which versions survive and which get improved. The engine is open source.</p>
+
+  <h2>Terms and privacy</h2>
+  <p>You get a personal licence to use what you buy; please don't resell it. We store only what checkout needs (name, email and the order). Card details are handled by CREEM and never reach us. We don't sell or share your data.</p>
+
+  <h2>Contact</h2>
+  <p>Questions, refunds or support: <a href="https://github.com/termvato/arctic-hack/issues">open an issue</a>, or reply to your receipt email.</p>
+
+  <footer>Primordial, by team Ambition (Vakhtang Inasaridze and Kirill). Built at NS27 Arctic Express, December 2026. Source: <a href="https://github.com/termvato/arctic-hack">github.com/termvato/arctic-hack</a>.</footer>
+</main>
+</body>
+</html>
