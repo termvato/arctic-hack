@@ -3,6 +3,7 @@
 // Usage: DATA_SOURCE=live npx tsx scripts/test-agents.mts <tree_id> [perPrice]
 import { load } from "../src/db";
 import { decide, samplePersona } from "../src/buyers/agent";
+import { availableEngines } from "../src/llm";
 import { predict, rng } from "../src/world";
 const [tree_id, per] = process.argv.slice(2);
 const s = load();
@@ -14,11 +15,16 @@ const W = alive.reduce((a, t) => a + t.weight, 0);
 const r = rng(42);
 const n = Number(per ?? 8);
 console.log(`variant: ${base.title} | ${base.product_type}`);
+const engines = availableEngines();
+const personas = Array.from({ length: n }, () => samplePersona(types, r)); // same personas for every engine and price
+console.log(`price | ${engines.join(" | ")} | model`);
 for (const price of [300, 900, 1900, 3900, 7900]) {
   const v = { ...base, price_cents: price };
-  const ds = await Promise.all(Array.from({ length: n }, () => decide(v, samplePersona(types, r)).catch(() => null)));
-  const ok = ds.filter(Boolean) as { buy: boolean; reason: string }[];
+  const cols = await Promise.all(engines.map(async (e) => {
+    const ds = (await Promise.all(personas.map((p) => decide(v, p, e).catch(() => null)))).filter(Boolean) as { buy: boolean }[];
+    return `${ds.filter((d) => d.buy).length}/${ds.length}`;
+  }));
   const model = alive.reduce((a, t) => a + (t.weight / W) * predict(t.params, v, types), 0);
-  console.log(`€${price / 100}: agents ${ok.filter((d) => d.buy).length}/${ok.length} buy | model p_buy ${(model * 100).toFixed(1)}% | e.g. ${ok[0]?.reason}`);
+  console.log(`€${price / 100} | ${cols.join(" | ")} | ${(model * 100).toFixed(1)}%`);
 }
 process.exit(0);
