@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primordial: Don't guess what to launch. Evolve it.</title>
+<meta name="description" content="Type a product idea. Primordial finds which version to launch and at what price, tested through real checkout pages (CREEM, test mode).">
+<meta property="og:title" content="Primordial: Don't guess what to launch. Evolve it.">
+<meta property="og:description" content="Type a product idea. Primordial finds which version to launch and at what price, tested through real checkout pages (CREEM, test mode).">
+<meta name="theme-color" content="#F3F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23C6FF3D' stroke='%230E0E0C' stroke-width='2'/%3E%3Ccircle cx='19' cy='13' r='3.5' fill='%230E0E0C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boska@400,500,700,400i,500i,700i&f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+
+<header class="topbar">
+  <a class="wordmark" href="#top">Primordial</a>
+  <span class="mono hide-sm">SPECIMEN 001 &middot; FIELD NOTES FOR THE JUDGES</span>
+  <a class="mono pill" href="https://github.com/termvato/arctic-hack">SOURCE &#8599;</a>
+</header>
+
+<main id="top">
+
+<!-- 1. Opening -->
+<section class="hero" aria-label="Opening">
+  <canvas class="soup" id="soup" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <p class="mono kicker reveal-up">SPECIMEN 001 &middot; PRIMORDIAL</p>
+    <h1 class="headline" id="headline">Don't guess what to launch. <em>Evolve it.</em></h1>
+    <p class="pitch reveal-up" style="--d:1.5s">Type a product idea. Primordial finds which version to launch and at what price, tested through real checkout pages <span class="nowrap">(CREEM, test mode).</span></p>
+  </div>
+  <div class="hero-foot mono">
+    <span>FIG. 1 &mdash; PRIMORDIAL SOUP, LIVE. <span class="hide-sm">MOVE YOUR CURSOR THROUGH IT.</span><span class="show-sm">TOUCH IT.</span></span>
+    <span class="hide-sm" id="soupStats">CELLS 000 &middot; DIVISIONS 0000</span>
+    <span class="scroll-cue">SCROLL <i></i></span>
+  </div>
+</section>
+
+<!-- 2. Problem -->
+<section class="problem" id="problem" aria-label="The problem">
+  <div class="problem-sticky">
+    <p class="mono label">OBSERVATION 01 &mdash; THE PROBLEM</p>
+    <p class="big-type" data-words>Every founder bets on one version of their idea. <em>By gut.</em></p>
+    <p class="big-type second" data-words>Nature never bets on <em class="mark">one.</em></p>
+  </div>
+</section>
+
+<!-- 3. Evolution -->
+<section class="evo" id="evolution" aria-label="How an idea evolves">
+  <div class="evo-sticky">
+    <canvas id="evoCanvas" aria-hidden="true"></canvas>
+    <div class="evo-hud mono" aria-hidden="true">
+      <span>EXPERIMENT 02 &mdash; THE EVOLUTION</span>
+      <span id="evoRound">ROUND 01</span>
+      <span id="evoCount" class="hide-sm">VERSIONS 01</span>
+    </div>
+    <ol class="evo-steps" id="evoSteps">
+      <li data-step="0"><span class="mono">01</span><h3>Imagine</h3><p>Type one idea. Claude writes 24 versions of it: each a different price, buyer and format.</p></li>
+      <li data-step="1"><span class="mono">02</span><h3>Sell</h3><p>The best 5 go on sale on CREEM, each with a real checkout page in test mode. Agent buyers arrive.</p></li>
+      <li data-step="2"><span class="mono">03</span><h3>Learn</h3><p>The versions that sell glow. The rest dissolve. Every sale prunes the market twin.</p></li>
+      <li data-step="3"><span class="mono">04</span><h3>Repeat</h3><p>Winners divide into the next round, until you know which version to launch, and at what price.</p></li>
+    </ol>
+    <div class="evo-bar" aria-hidden="true"><span id="evoBar"></span></div>
+    <p class="mono evo-note" aria-hidden="true">SCHEMATIC &middot; NOT LIVE DATA</p>
+  </div>
+</section>
+
+<!-- 4. How it is built -->
+<section class="built" id="built" aria-label="How it is built">
+  <div class="wrap">
+    <p class="mono label" data-reveal>ANATOMY &mdash; HOW IT IS BUILT</p>
+    <h2 class="section-title" data-reveal>Four organs, <em>one organism.</em></h2>
+    <div class="cards">
+      <article class="card" data-reveal data-tilt>
+        <div class="card-art" data-art="scan"></div>
+        <p class="mono card-tag">ORGAN 01 &middot; SENSE</p>
+        <h3>Keenable</h3>
+        <p>Reads the live market: what people search for, buy and complain about, before a single version is written.</p>
+      </article>
+      <article class="card" data-reveal data-tilt style="--d:.08s">
+        <div class="card-art" data-art="split"></div>
+        <p class="mono card-tag">ORGAN 02 &middot; IMAGINE</p>
+        <h3>Claude</h3>
+        <p>Writes 24 versions of your idea, each a different price, buyer and format.</p>
+      </article>
+      <article class="card" data-reveal data-tilt style="--d:.16s">
+        <div class="card-art" data-art="sell"></div>
+        <p class="mono card-tag">ORGAN 03 &middot; SELL</p>
+        <h3>CREEM</h3>
+        <p>Puts the best 5 on sale with real checkout pages. Test mode, agent buyers.</p>
+      </article>
+      <article class="card" data-reveal data-tilt style="--d:.24s">
+        <div class="card-art" data-art="twin"></div>
+        <p class="mono card-tag">ORGAN 04 &middot; REMEMBER</p>
+        <h3>Market twin</h3>
+        <p>200 simulated markets, pruned by every sale, so each round starts smarter than the last.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Proof -->
+<section class="proof" id="proof" aria-label="Proof">
+  <div class="wrap">
+    <p class="mono label" data-reveal>RESULTS &mdash; THE PROOF</p>
+    <h2 class="section-title" data-reveal>Measured, <em>not guessed.</em></h2>
+    <div class="stats">
+      <div class="stat stat-wide" data-reveal>
+        <p class="mono stat-tag">RESULT 01 &middot; REVENUE FROM THE SAME 2,000 VISITS</p>
+        <p class="stat-num duo"><span class="cur">$</span><span data-count="1222">1,222</span><span class="vs">vs</span><span class="cur dim">$</span><span class="dim" data-count="1026">1,026</span></p>
+        <p class="stat-text">Revenue from the same 2,000 visits: Primordial vs an A/B test tuned in hindsight.</p>
+        <div class="bars" aria-label="Average revenue, REES46 cosmetics shop, October 2019">
+          <div class="bar-row"><span class="mono">BEST POSSIBLE</span><div class="bar"><i class="ghost" style="--w:100%"></i></div><span class="mono">$1,583</span></div>
+          <div class="bar-row"><span class="mono">PRIMORDIAL</span><div class="bar"><i class="lime" style="--w:77.2%"></i></div><span class="mono">$1,222</span></div>
+          <div class="bar-row"><span class="mono">TUNED A/B TEST</span><div class="bar"><i style="--w:64.8%"></i></div><span class="mono">$1,026</span></div>
+          <div class="bar-row"><span class="mono">5 MOST EXPENSIVE</span><div class="bar"><i class="soft" style="--w:42.1%"></i></div><span class="mono">$666</span></div>
+          <div class="bar-row"><span class="mono">AT RANDOM</span><div class="bar"><i class="soft" style="--w:26.8%"></i></div><span class="mono">$425</span></div>
+        </div>
+        <table class="datasets">
+          <thead><tr><th class="mono">DATASET</th><th class="mono">PRIMORDIAL</th><th class="mono">TUNED A/B</th><th class="mono">BEST POSSIBLE</th></tr></thead>
+          <tbody>
+            <tr><td>Cosmetics shop, Oct 2019</td><td><b>$1,222</b></td><td>$1,026</td><td>$1,583</td></tr>
+            <tr><td>Cosmetics shop, Nov 2019 (hold-out)</td><td><b>$1,438</b></td><td>$1,165</td><td>$1,804</td></tr>
+            <tr><td>Second shop, multi-category</td><td><b>$10,663</b></td><td>$8,630</td><td>$15,447</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">REES46 cosmetics shop, 1.6M sessions; visits simulated at recorded purchase rates; +19% to +24% across three datasets. Average over 3,000 trials. The rule is Thompson sampling, a standard method.</p>
+      </div>
+      <div class="stat" data-reveal style="--d:.1s">
+        <p class="mono stat-tag">RESULT 02 &middot; THE RIGHT PICK</p>
+        <p class="stat-num"><span data-count="85">85</span><span class="unit">%</span></p>
+        <p class="stat-text">Of the time, its final pick is a true top 3 product.</p>
+        <div class="bars" aria-label="85% against 67%">
+          <div class="bar-row"><span class="mono">PRIMORDIAL</span><div class="bar"><i class="lime" style="--w:85%"></i></div><span class="mono">85%</span></div>
+          <div class="bar-row"><span class="mono">TUNED A/B TEST</span><div class="bar"><i style="--w:67%"></i></div><span class="mono">67%</span></div>
+        </div>
+        <p class="fine">Across the three datasets: 85% / 89% / 85%. A/B test tuned in hindsight: 67% / 74% / 34%.</p>
+      </div>
+      <div class="stat" data-reveal style="--d:.2s">
+        <p class="mono stat-tag">RESULT 03 &middot; FIRST SPECIMEN</p>
+        <p class="stat-num"><span class="cur mono">EUR</span><span data-count="49">49</span></p>
+        <p class="stat-text">The price it picked for our own SO-101 robot arm data, now on sale on CREEM.</p>
+        <a class="buy mono" href="https://www.creem.io/product/prod_2nuHkdz5tRdztAtEPWomkA">SEE IT ON CREEM &#8599;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Ambition -->
+<section class="ambition" id="ambition" aria-label="Ambition">
+  <canvas class="soup" id="soupDark" aria-hidden="true"></canvas>
+  <div class="wrap ambition-copy">
+    <p class="mono label" data-reveal>HYPOTHESIS &mdash; THE AMBITION</p>
+    <h2 class="ambition-title" data-reveal>Natural selection for the <em>economy.</em></h2>
+    <p class="ambition-text" data-reveal>Today it evolves small digital products. Next, every product, price and market is evolved before a single unit is built.</p>
+  </div>
+  <div class="ticker" aria-label="Checklists, templates, datasets, hardware, robots, companies">
+    <div class="ticker-track" aria-hidden="true">
+      <span>checklists</span><span>templates</span><span>datasets</span><span>hardware</span><span>robots</span><span>companies</span>
+      <span>checklists</span><span>templates</span><span>datasets</span><span>hardware</span><span>robots</span><span>companies</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- 7. Footer -->
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <p class="footer-big">Team <em>Ambition.</em></p>
+    <div>
+      <p>Built in one day at NS27 Arctic Express, Keenable x CREEM track.</p>
+      <p><a href="https://github.com/termvato/arctic-hack">github.com/termvato/arctic-hack &#8599;</a></p>
+    </div>
+  </div>
+  <div class="wrap mono footer-foot"><span>SPECIMEN 001 &middot; END OF FIELD NOTES</span><a href="#top">BACK TO THE SOUP &#8593;</a></div>
+</footer>
+
+<script src="js/soup.js"></script>
+<script src="js/evolution.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
