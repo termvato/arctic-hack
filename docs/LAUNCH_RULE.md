@@ -6,6 +6,38 @@ Answer: yes, with two standard changes to Thompson sampling. Nothing here is our
 Test: `python3 -I scripts/policy-test-rees46.py 100 20 300 <products.json>` (2,000 simulated visits at recorded
 conversion rates, 24 products per trial, 300 trials). Revenue is % of the best possible; top 3 = final pick truly in the top 3.
 
+## Final result (quote these)
+
+`python3 -I scripts/policy-test-fast.py 100 20 3000 --write` (numpy port, 3,000 trials, 2,000 visits = 20 rounds of
+100; writes `src/components/raceData.ts`). Visits are simulated at recorded purchase rates (REES46).
+
+Average revenue from the same 2,000 visits, and how often the final pick is truly top 3:
+
+| Dataset | Primordial's rule | A/B test, tuned in hindsight | 5 most expensive, never learn | At random | Best possible |
+|---|---|---|---|---|---|
+| Cosmetics shop, Oct 2019 | **$1,222** (85%) | $1,026 (67%) | $666 (72%) | $425 (48%) | $1,583 |
+| Cosmetics shop, Nov 2019 (hold-out) | **$1,438** (89%) | $1,165 (74%) | $762 (79%) | $462 (54%) | $1,804 |
+| Second shop, multi-category | **$10,663** (85%) | $8,630 (34%) | $4,912 (55%) | $2,833 (30%) | $15,447 |
+
+In words: our launch rule earns $1,222 against $1,026 for an A/B test tuned in hindsight, from the same 2,000 visits;
+19% to 24% more on all three recorded datasets (19%, 23%, 24%). It ends on a truly top-3 product 85-89% of the time against 34-74%.
+
+Supporting detail, as % of the best possible revenue / top-3 %, with the margin over the best A/B test in percent of
+the best possible (paired bootstrap standard error):
+
+| Dataset | Best A/B test, tuned in hindsight | Our rule (thompson_pooled_sharp) | Margin (standard error) |
+|---|---|---|---|
+| Cosmetics shop, Oct 2019 | 64.8 / 67 | 77.2 / 85 | +12.4 (0.7) |
+| Cosmetics shop, Nov 2019 (hold-out) | 64.6 / 74 | 79.7 / 89 | +15.1 (0.8) |
+| Second shop, multi-category | 55.9 / 34 | 69.0 / 85 | +13.2 (1.0) |
+
+Caveats that go with the claim wherever it is made:
+- It is Thompson sampling with posterior sharpening and a pooled prior, a standard method, not our invention.
+- The sharpening constant was tuned on cosmetics Oct only. Nov is a clean hold-out; the second shop is not fully blind (below).
+- Visits are simulated at recorded purchase rates (REES46), not replayed sessions.
+- The live app's rule is close to but not identical to the tested rule: it keeps 2-5 versions live, at least one visit
+  each, in rounds of 16-20 visits.
+
 ## Results (the script, 300 trials)
 
 | Rule | Cosmetics Oct | Cosmetics Nov | Second shop |
@@ -19,8 +51,8 @@ conversion rates, 24 products per trial, 300 trials). Revenue is % of the best p
 
 Cells are revenue % / top-3 %. Existing lines reproduce the earlier numbers exactly (same seeds).
 
-Check with 3,000 trials (numpy port of the same loop, same product pools, different visit noise; margin over the best A/B
-with a paired bootstrap standard error):
+Earlier check with 3,000 trials (a scratch numpy port of the same loop, same product pools, different visit noise;
+superseded by the final result above, kept for the thompson_prop and thompson_sharp rows):
 
 | | Cosmetics Oct | Cosmetics Nov | Second shop |
 |---|---|---|---|
@@ -71,7 +103,7 @@ shop 52.9 against 52.0, within noise); a price-elasticity prior (-0.25 or -0.5: 
 - Cosmetics Nov and the second shop are held out for the constants.
 - **Not fully blind:** the idea of pooling came from diagnosing the second shop, and during exploration we saw
   second-shop results for SHARP 2, 4, 8, 16 (it would have preferred 8: 69.6 against 68.0 at 1,500 trials). The
-  constant was still chosen from Oct. Pooling does nothing on cosmetics (within noise) and adds about 6 points on
+  constant was still chosen from Oct. Pooling does nothing on cosmetics (within noise) and adds about 6% of the best possible revenue on
   the second shop; sharpening alone already beats A/B there (62.8 against 54.8).
 - A/B stays tuned in hindsight per dataset (best of 10/20/30/50%), which favours A/B.
 
@@ -82,6 +114,7 @@ shop 52.9 against 52.0, within noise); a price-elasticity prior (-0.25 or -0.5: 
   rule can settle on a wrong product. Top-3 on cosmetics drops a little (88-90% to 86%).
 - The pooled rate is computed from the products the rule chose to visit, so it leans high later in a trial. Not corrected.
 - The effect of 400 draws per round was not tested.
-- The numpy port agrees with the script within noise at 300 trials but is not bit-identical; it lives in a session
-  scratchpad, not in the repo. To reproduce the 3,000-trial figures with the script, pass 3000 as the trials argument (slow).
-- The script's rule is still not the app's `pickLive` (src/world/index.ts); nothing under src/ was changed.
+- The numpy port (`scripts/policy-test-fast.py`) agrees with the script within noise but is not bit-identical (different
+  random generator). To reproduce with the pure-Python script, pass 3000 as the trials argument (slow).
+- The script's rule is still not the app's `pickLive` (src/world/index.ts): the app keeps 2-5 versions live, at least
+  one visit each, in rounds of 16-20 visits.

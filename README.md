@@ -48,18 +48,22 @@ and they correct the twin.
   buy 2.9% of the time. Our first kill rule ("3 visits, no sale, kill it") would have killed 79% of products that sell
   well, so we replaced it. The dashboard rescales agent buy rates to this real level.
 - **The launch rule, tested on recorded purchases from two real shops** (REES46: 24 real products per trial, 2,000
-  simulated visits buying at each product's real conversion rate, 300 trials; `scripts/policy-test-rees46.py`):
+  simulated visits buying at each product's real conversion rate, 3,000 trials; `scripts/policy-test-fast.py`):
 
-  | Rule | Revenue, % of best possible (cosmetics Oct / Nov / second shop) | Final pick truly top 3 |
+  | Rule | Average revenue from 2,000 visits (cosmetics Oct / Nov / second shop) | Final pick truly top 3 |
   |---|---|---|
-  | Pick 5, no testing | 27 / 28 / 21 | 46 / 52 / 30% |
-  | Spend-based kill rule (dropshipping guides) | 32 / 31 / 30 | 54 / 52 / 33% |
-  | A/B test, split tuned in hindsight | 65 / 68 / 57 | 66 / 75 / 29% |
-  | **Primordial's launch rule** | 59 / 59 / 41 | **89 / 91 / 78%** |
+  | Pick 5 at random, no testing | $425 / $462 / $2,833 | 48 / 54 / 30% |
+  | Launch the 5 most expensive, never learn | $666 / $762 / $4,912 | 72 / 79 / 55% |
+  | A/B test, split tuned in hindsight | $1,026 / $1,165 / $8,630 | 67 / 74 / 34% |
+  | **Primordial's launch rule** | **$1,222 / $1,438 / $10,663** | **85 / 89 / 85%** |
+  | Best possible (perfect hindsight) | $1,583 / $1,804 / $15,447 | |
 
-  A tuned A/B test earns more revenue. Our rule ends on the right product more often, and November and the second
-  shop were never used for tuning. The rule is Thompson sampling, a standard method, in a simplified form of what the
-  app runs. This tests the launch rule, not the AI's first guess.
+  Our launch rule earns $1,222 against $1,026 for an A/B test tuned in hindsight, from the same 2,000 visits; 19% to
+  24% more on all three datasets (19%, 23%, 24%). It ends on a truly top-3 product 85-89% of the time against 34-74%. Caveats: it is Thompson sampling with posterior sharpening and a pooled prior, a standard method, not our
+  invention. The sharpening constant was tuned on cosmetics Oct only; Nov is a clean hold-out; the second shop is not
+  fully blind. Visits are simulated at recorded purchase rates (REES46). The app's rule is close to but not identical
+  to the tested rule (it keeps 2-5 versions live, at least one visit each, rounds of 16-20 visits). This tests the
+  launch rule, not the AI's first guess. Details: [docs/LAUNCH_RULE.md](docs/LAUNCH_RULE.md).
 - **Agents buy what they can't generate.** Text guides: 13–26%. Measured data: 50–60%. Real robot hardware data: 86%.
 - **Buyer models.** Agent buyers run on four models: Claude, and DeepSeek, Kimi and GLM served by
   [Verda](https://verda.com)'s inference API, so no single model decides what "sells".
@@ -78,9 +82,10 @@ It is now on sale on CREEM's live store:
 Why data: in our tests agents bought guides they could have written themselves 13–26% of the time, measured data
 50–60%, and real robot data 86%. Agents buy what they cannot generate.
 
-## Pricing
+## Business
 
-Planned: €49 a month for pilots on your own CREEM store. Not built or tested yet.
+In the demo the judges pick the idea and the price; Primordial shows what it would launch and the revenue result.
+Our first customer is us: the robot data above is on sale on CREEM at €49, with no sales yet.
 
 ## What is real and what is not
 

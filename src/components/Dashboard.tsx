@@ -406,8 +406,8 @@ export function Dashboard() {
           <div className="mx-auto max-w-5xl">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {[
-                [`${MEASURED.thompson.top3[0]}%`, "of runs end on a truly top-3 product", `tuned A/B test: ${MEASURED.ab.top3[0]}%. Cosmetics shop, 2,000 simulated visits at real conversion rates`],
-                [`${MEASURED.thompson.top3[2]}%`, "the same on a second, different shop", `tuned A/B test: ${MEASURED.ab.top3[2]}%. But the A/B test earns more revenue there (${MEASURED.ab.rev[2]}% against ${MEASURED.thompson.rev[2]}%)`],
+                ["$1,222", "average revenue from 2,000 visits, cosmetics shop", "tuned A/B test: $1,026 from the same visits. 19% to 24% more on all three datasets, visits simulated at recorded purchase rates"],
+                [`${MEASURED.thompson_pooled_sharp.top3[0]}%`, "of runs end on a truly top-3 product", `${MEASURED.thompson_pooled_sharp.top3.join("% / ")}% on the three datasets; tuned A/B test: ${MEASURED.ab.top3.join("% / ")}%`],
                 ["ρ 0.53", "ranks 19 real launches", "blind, via Keenable Time Machine; price alone 0.11; a plain LLM gets 0.49, so the first guess is a tie"],
                 ["€49", "what our robot data sells for", "earned the most per agent visit of 15 versions; agents bought equally at €9 to €49, so the price is not validated"],
               ].map(([big, what, how]) => (
@@ -422,21 +422,21 @@ export function Dashboard() {
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
             <div className="mb-3 rounded-2xl border border-hairline p-5"><RaceChart height={360} /></div>
             <table className="mb-8 w-full text-left text-sm">
-              <thead className="text-ink-3"><tr><th className="py-2 font-medium">Rule (2,000 visits, 300 trials)</th><th className="font-medium">Revenue, % of best possible: cosmetics Oct / Nov / second shop</th><th className="font-medium">Final pick truly top 3: Oct / Nov / second shop</th></tr></thead>
+              <thead className="text-ink-3"><tr><th className="py-2 font-medium">Rule (2,000 visits, 3,000 trials)</th><th className="font-medium">Average revenue from 2,000 visits: cosmetics Oct / Nov / second shop</th><th className="font-medium">Final pick truly top 3: Oct / Nov / second shop</th></tr></thead>
               <tbody className="tabular-nums">
-                {([["Pick 5, no testing", MEASURED.random], ["Spend-based kill rule (dropshipping guides)", MEASURED.spend_kill], ["A/B test, split tuned in hindsight", MEASURED.ab], ["Primordial launch rule", MEASURED.thompson]] as const).map(([name, m]) => (
-                  <tr key={name} className="border-t border-hairline"><td className={`py-2 ${m === MEASURED.thompson ? "font-semibold text-ink" : "text-ink-2"}`}>{name}</td><td>{m.rev.join("% / ")}%</td><td>{m.top3.join("% / ")}%</td></tr>
+                {([["Pick 5 at random, no testing", [425, 462, 2833], MEASURED.random.top3], ["Launch the 5 most expensive, never learn", [666, 762, 4912], MEASURED.top_price.top3], ["A/B test, split tuned in hindsight", [1026, 1165, 8630], MEASURED.ab.top3], ["Primordial launch rule", [1222, 1438, 10663], MEASURED.thompson_pooled_sharp.top3], ["Best possible (perfect hindsight)", [1583, 1804, 15447], undefined]] as const).map(([name, usd, top3]) => (
+                  <tr key={name} className="border-t border-hairline"><td className={`py-2 ${name === "Primordial launch rule" ? "font-semibold text-ink" : "text-ink-2"}`}>{name}</td><td>{usd.map((v) => `$${v.toLocaleString("en-US")}`).join(" / ")}</td><td>{top3 ? `${top3.join("% / ")}%` : ""}</td></tr>
                 ))}
               </tbody>
             </table>
+            <p className="-mt-6 mb-8 text-sm text-ink-3">Thompson sampling with posterior sharpening and a pooled prior, a standard method; sharpening tuned on cosmetics Oct only (Nov is a hold-out, the second shop not fully blind); visits simulated at recorded purchase rates (REES46); the app&apos;s rule is close to, not identical to, the tested one.</p>
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
             <img src="/agent-tests.png" alt="Agent-buyer tests" className="mb-8 w-full rounded-2xl border border-hairline" />
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Honest limits</div>
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
-              <li>A well-tuned A/B test earns more revenue than our rule over 2,000 visits. Our rule is better at ending on the right product, and needs nothing built or tuned first.</li>
-              <li>Thompson sampling, the method behind the launch rule, is standard. What is ours is the simulation that chooses what to pilot, and the pilots that correct it.</li>
-              <li>The test uses a simplified version of the app&apos;s launch rule, and simulated visits at each product&apos;s real conversion rate, not replayed sessions.</li>
+              <li>Thompson sampling, the method behind the launch rule, is standard, and so are its sharpening and pooled prior. What is ours is the simulation that chooses what to pilot, and the pilots that correct it.</li>
+              <li>The test uses a close but not identical version of the app&apos;s launch rule (the app keeps 2 to 5 versions live, at least one visit each, in rounds of 16 to 20 visits), and simulated visits at each product&apos;s real conversion rate, not replayed sessions.</li>
               <li>The recorded-data test checks the launch rule. It does not check the AI&apos;s first guess: the shop&apos;s products have no descriptions to score.</li>
               <li>On first guesses we tie a plain LLM on the 19-launch backtest (0.53 against 0.49).</li>
               <li>Pilot buyers in this demo are AI agents. They buy 10 to 25 times more often than real shoppers, so we rescale to real-shopper level.</li>
@@ -444,7 +444,7 @@ export function Dashboard() {
             </ul>
           </div>
         </Sheet>
-        <Sheet open={sheet === "model"} title="The world model learning from reality" onClose={() => setSheet(null)}>
+        <Sheet open={sheet === "model"} title="The market twin learning from reality" onClose={() => setSheet(null)}>
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
             <div className="h-[340px]"><ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} /></div>
             {state && <TwinStrip key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />}
