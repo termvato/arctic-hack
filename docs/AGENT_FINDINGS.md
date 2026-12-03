@@ -95,3 +95,59 @@ Grouped by keyword, so counts are rough. The reasons are the same kind for every
   current price) × 4 models × the same 10 task-matched agent roles × 3 repeats = 1,800 decisions, 30 per model per
   price per listing, every model seeing identical prompts. Log the engine. Decisions only (no checkout): a few minutes.
   It answers: does any model have a price ceiling, and does the revenue-best price differ by model.
+
+## 6. Paired test result (3 Dec, run after the sections above)
+
+`scripts/paired-model-test.mts` (run) and `scripts/paired-model-analyse.py` (tables). Raw rows: `data/paired/decisions.jsonl`
+(git-ignored); full tables: `data/paired/analysis-budget.md`, `analysis-nobudget.md`. Every model got the identical prompt:
+a shopping agent acting for a person with an errand that fits the listing, one listing, one price, buy or pass.
+Decisions only, no checkout. Listings: SO-101 pack (current €49), the Airbnb checklist PDF (€3), the refurbished
+iPhone 13 (€200). 10 errands per listing, 4 models, prices from 0.25x to 16x (extended to 64x for the PDF and 128x for SO-101).
+
+Two arms:
+- **Limit stated** ("their spending limit for this errand is €X", limits 0.3x to 5x the current price): 2,513 decisions, 7 excluded.
+- **No limit stated** (errand only): 2,224 decisions, 56 excluded (46 of them Kimi returning cut-off JSON).
+About 5,100 answered model calls in total, plus retries after Verda rate limits (HTTP 429).
+
+### What is real
+
+1. **A stated spending limit is obeyed completely, by every model.** Over the limit: 0 buys in 1,464 decisions (0 of 366
+   per model, interval 0-1%). At or under it: DeepSeek 260/264 (98%), Kimi 247/260 (95%), GLM 250/264 (95%), Claude
+   196/261 (75%). So with a limit, the demand curve is the owners' limits, not the model; the revenue-best price is the
+   same for all four (PDF €3; iPhone €200-400 and SO-101 €24.50-98, intervals overlapping).
+2. **Without a limit, the models have very different price ceilings, and they are far above our prices.**
+
+   | Listing (current price) | Claude | DeepSeek | Kimi | GLM | Pooled |
+   |---|---|---|---|---|---|
+   | PDF checklist (€3): revenue-best price | €12 [12-24] | €48 [24-96] | €12 [12-12] | €24 [12-48] | €12 [12-48] |
+   | SO-101 pack (€49): revenue-best price | €784 [392-1,568] | €1,568 [784-6,272] | €1,568 [784-3,136] | €3,136 [1,568-6,272] | €1,568 [1,568-6,272] |
+   | iPhone 13 (€200): revenue-best price | €400 | €400 | €400 | €400 | €400 |
+
+   Brackets: 95% bootstrap interval of the peak, on the price grid (each step doubles). Revenue per visit turned down
+   above the peak for every model and listing (nothing still rising at the top price).
+   - PDF at €24: Kimi 2/16, Claude 7/20, GLM 10/20, DeepSeek 15/20. At €48: Claude 0/20, Kimi 0/20, GLM 3/20, DeepSeek 10/20.
+   - SO-101 at €1,568 (32x our price): Claude 3/27, DeepSeek 8/30, Kimi 9/26, GLM 10/30. At €3,136: 0/28, 3/30, 4/25, 7/30.
+   - iPhone: all four buy at €400 (65/67) and none at €800 (1/80). They know the market price of a phone; they do not
+     know the market price of a dataset or a checklist. The grid has no point between €400 and €800.
+3. **Claude is the hardest buyer.** Same listing, price and errand: Claude's buy rate is 16 points below DeepSeek, 11 below
+   Kimi and 11 below GLM without a limit (sign test p < 0.0001 each, significant after correction), and 8-10 points
+   below with a limit. DeepSeek, Kimi and GLM do not differ from each other reliably (p 0.02 to 0.74, not significant
+   after correction).
+4. **"Too cheap" reads as a scam to some models.** iPhone at €50: Claude bought 1/30 with a limit and 0/20 without, GLM
+   22/30 and 9/20, DeepSeek 30/30 and 20/20, Kimi 29/29 and 20/20. Claude: "far below any normal market price, which
+   suggests a scam". At €100 Claude still bought only 15/30 and 6/18.
+
+### What is noise or artefact
+
+- Differences among DeepSeek, Kimi and GLM at a single price (n = 20-30 per cell) are mostly inside the intervals.
+- The exact peak inside a bracket: the grid doubles each step, so "€1,568" means "between €784 and €3,136".
+- The no-limit ceilings are what a model will pay when nobody told it a limit and it sees one listing with no
+  competitor next to it. A real owner usually sets a limit (CREEM's marketplace has owner-set limits), and then
+  finding 1 applies. These are not prices humans would pay.
+- Errands and limits were written by us, once, to fit each listing; fit is assumed, not measured.
+
+### Launch decision per model
+
+- With owner limits: no difference by model; price for the limits your buyers' owners set.
+- Without limits: a seller facing mostly Claude agents should price the PDF at €12 and avoid looking suspiciously
+  cheap; facing DeepSeek agents, €24-48. For SO-101 every model's best price is 16x or more above our €49.
