@@ -29,17 +29,17 @@ export type Forest = {
 };
 
 export const SIZE: Record<ItemKind, { w: number; h: number; gap: number }> = {
-  full: { w: 76, h: 66, gap: 14 },
-  small: { w: 44, h: 42, gap: 8 },
-  chip: { w: 44, h: 40, gap: 8 },
+  full: { w: 86, h: 78, gap: 14 },
+  small: { w: 50, h: 48, gap: 8 },
+  chip: { w: 50, h: 44, gap: 8 },
   dot: { w: 16, h: 16, gap: 4 },
   dotchip: { w: 30, h: 18, gap: 4 },
 };
 export const ROOT = { w: 220, h: 46 };
-export const LABEL = { expanded: { w: 260, h: 70 }, folded: { w: 140, h: 70 } };
+export const LABEL = { expanded: { w: 300, h: 76 }, folded: { w: 150, h: 70 } };
 const LABEL_Y = 84;
 const GEN0_Y = 190;
-const ROW_H = 118;
+const ROW_H = 132;
 const BRANCH_GAP = 36;
 
 const RANK: Record<Variant["status"], number> = { winner: 0, live: 1, dead: 2, sim: 3 };

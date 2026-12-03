@@ -21,7 +21,7 @@ const CY: Record<Item["kind"], number> = { full: 18, small: 12, chip: 9, dot: 8,
 
 // Kept here (not globals.css) so the forest component is self-contained.
 const CSS = `
-.forest-branch { transform-box: view-box; animation: branch-grow 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.forest-branch { transform-box: view-box; animation: branch-grow 900ms var(--spring) both; }
 .branch-target { cursor: pointer; outline: none; }
 .branch-target:hover .branch-text { fill: ${INK}; }
 .branch-target:focus-visible .branch-hit { stroke: ${INK}; stroke-width: 1.5; }
@@ -53,6 +53,8 @@ function ItemNode({ it, salesBy }: { it: Item; salesBy: Map<string, number> }) {
   const c = DOT[it.status];
   const v = it.members[0];
   const sales = it.members.reduce((a, m) => a + (salesBy.get(m.id) ?? 0), 0);
+  // Pop only for sales that arrive while the screen is watched, not for history on page load.
+  const [mountSales] = useState(sales);
   const cx = it.w / 2;
   const cy = CY[it.kind];
   const r = R[it.kind];
@@ -64,24 +66,24 @@ function ItemNode({ it, salesBy }: { it: Item; salesBy: Map<string, number> }) {
         {it.status === "live" && <circle className="tree-ring" cx={cx} cy={cy} r={r} fill="none" stroke="var(--accent)" strokeWidth={1.5} />}
         <circle className="tree-dot" cx={cx} cy={cy} r={r} fill={c.fill} stroke={c.stroke} strokeWidth={c.sw} />
         {/* Re-keyed on every new sale so the green pop replays. */}
-        {sales > 0 && <circle key={`flash-${sales}`} className="tree-node-flash" cx={cx} cy={cy} r={r} fill="none" stroke="var(--sale)" strokeWidth={3} />}
+        {sales > mountSales && <circle key={`flash-${sales}`} className="tree-node-flash" cx={cx} cy={cy} r={r} fill="none" stroke="var(--sale)" strokeWidth={3} />}
         {it.kind === "full" && (
           <>
-            <text x={cx} y={50} textAnchor="middle" fill={INK} fontSize={15} fontWeight={600}>
+            <text x={cx} y={56} textAnchor="middle" fill={INK} fontSize={19} fontWeight={600} letterSpacing={-0.3}>
               {fmtEur(v.price_cents)}
             </text>
-            <text x={cx} y={64} textAnchor="middle" fill="#86868b" fontSize={11}>
+            <text x={cx} y={73} textAnchor="middle" fill="#86868b" fontSize={14}>
               {v.sim ? fmtPct(v.sim.p_buy) : "–"}
             </text>
           </>
         )}
         {it.kind === "small" && (
-          <text x={cx} y={36} textAnchor="middle" fill="#6e6e73" fontSize={11}>
+          <text x={cx} y={42} textAnchor="middle" fill="#6e6e73" fontSize={14}>
             {fmtEur(v.price_cents)}
           </text>
         )}
         {(it.kind === "chip" || it.kind === "dotchip") && (
-          <text x={cx} y={it.kind === "chip" ? 32 : 13} dx={it.kind === "dotchip" ? 9 : 0} textAnchor={it.kind === "chip" ? "middle" : "start"} fill="#6e6e73" fontSize={it.kind === "chip" ? 13 : 10}>
+          <text x={cx} y={it.kind === "chip" ? 32 : 13} dx={it.kind === "dotchip" ? 9 : 0} textAnchor={it.kind === "chip" ? "middle" : "start"} fill="#6e6e73" fontSize={it.kind === "chip" ? 15 : 12}>
             ×{it.members.length}
           </text>
         )}
@@ -111,11 +113,11 @@ function BranchLabel({ b, sales, fresh, onSelect }: { b: Branch; sales: number; 
     >
       <title>{`${text}\n${b.tree.origin} · generation ${b.tree.generation} · ${sales} sales (measured)\nclick to select`}</title>
       <rect className="branch-hit" width={b.w} height={b.h} rx={8} fill="transparent" />
-      <text x={b.w / 2} y={14} textAnchor="middle" fill={fresh ? "var(--accent)" : "#a1a1a6"} fontSize={10} fontWeight={600} letterSpacing={1.2}>
+      <text x={b.w / 2} y={14} textAnchor="middle" fill={fresh ? "var(--accent)" : "#a1a1a6"} fontSize={12} fontWeight={600} letterSpacing={1.2}>
         {fresh ? "NEW" : b.tree.origin.toUpperCase()}
       </text>
       {wrap(text, chars, 2).map((line, i) => (
-        <text key={i} className="branch-text" x={b.w / 2} y={35 + i * 18} textAnchor="middle" fill={b.expanded ? INK : "#6e6e73"} fontSize={b.expanded ? 16 : 13} fontWeight={b.expanded ? 600 : 400}>
+        <text key={i} className="branch-text" x={b.w / 2} y={37 + i * 21} textAnchor="middle" fill={b.expanded ? INK : "#6e6e73"} fontSize={b.expanded ? 19 : 15} fontWeight={b.expanded ? 600 : 400} letterSpacing={b.expanded ? -0.3 : 0}>
           {line}
         </text>
       ))}
@@ -215,7 +217,7 @@ export function Forest(props: {
           {Array.from({ length: f.generations }, (_, g) => (
             <g key={g}>
               <line x1={-GUTTER + 4} x2={f.width + PAD * 2} y1={f.rowY(g) + PAD - 16} y2={f.rowY(g) + PAD - 16} stroke="#e8e8ed" />
-              <text x={-GUTTER + 4} y={f.rowY(g) + PAD + 14} fill="#a1a1a6" fontSize={13}>
+              <text x={-GUTTER + 4} y={f.rowY(g) + PAD + 16} fill="#a1a1a6" fontSize={15}>
                 gen {g}
               </text>
             </g>

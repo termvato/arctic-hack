@@ -23,12 +23,11 @@ export function ErrorChart({ reports, twinsTotal }: { reports: GenerationReport[
     <div className="flex h-full min-h-0 flex-col gap-1">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-base">
         <span>
-          world model error<Label kind="measured" />
-          {last?.error != null && <span className="ml-2 text-2xl font-semibold">{last.error.toFixed(3)}</span>}
+          Model error per generation<Label kind="measured" />
         </span>
-        <span className="text-ink-2">
+        <span className="text-sm text-ink-3">
           - - twins alive<Label kind="modelled" />
-          {last && <span className="ml-2 text-xl text-ink">{last.twins_alive}</span>}
+          {last && <span className="ml-1.5 text-ink-2">{last.twins_alive}</span>}
         </span>
       </div>
       {rs.length === 0 ? (
@@ -52,8 +51,9 @@ export function ErrorChart({ reports, twinsTotal }: { reports: GenerationReport[
               gen {r.generation}
             </text>
           ))}
-          <path d={line(twPts)} fill="none" stroke="#a1a1a6" strokeWidth={1.5} strokeDasharray="5 4" />
-          <path d={line(errPts)} fill="none" stroke="#1d1d1f" strokeWidth={2} />
+          <path d={line(twPts)} fill="none" stroke="#c7c7cc" strokeWidth={1.5} strokeDasharray="5 4" />
+          {/* Re-keyed on the path so the line redraws when a generation lands. */}
+          <path key={line(errPts)} className="draw" pathLength={1} d={line(errPts)} fill="none" stroke="#1d1d1f" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
           {twPts.map(([a, b, r]) => (
             <circle key={`t${r.generation}`} cx={a} cy={b} r={3.5} fill="#ffffff" stroke="#a1a1a6">
               <title>{`gen ${r.generation}: ${r.twins_alive} twins alive (modelled)`}</title>
@@ -61,7 +61,7 @@ export function ErrorChart({ reports, twinsTotal }: { reports: GenerationReport[
           ))}
           {errPts.map(([a, b, r]) => (
             <g key={`e${r.generation}`}>
-              <circle cx={a} cy={b} r={5} fill="#1d1d1f">
+              <circle className="pop" style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${200 + r.generation * 120}ms` }} cx={a} cy={b} r={5} fill="#1d1d1f">
                 <title>{`gen ${r.generation}: error ${r.error} (measured)`}</title>
               </circle>
               <text x={a + 8} y={b - 8} fill="#1d1d1f" fontSize={13}>

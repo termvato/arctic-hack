@@ -1,12 +1,14 @@
 "use client";
 import { useMemo } from "react";
 import QRCode from "qrcode";
+import { AnimatePresence, motion } from "motion/react";
+import { POP, SPRING } from "./springs";
 import type { Variant } from "@/contracts";
 import { fmtEur, fmtPct, Label } from "./Label";
 import type { Rates } from "./market";
 
 /** QR as SVG with the standard 4-module quiet zone. */
-function Qr({ text, size = 104 }: { text: string; size?: number }) {
+function Qr({ text, size = 62 }: { text: string; size?: number }) {
   const { path, n } = useMemo(() => {
     const m = QRCode.create(text, { errorCorrectionLevel: "M" }).modules;
     let d = "";
@@ -24,21 +26,15 @@ function Qr({ text, size = 104 }: { text: string; size?: number }) {
 function RateTrack({ r, max }: { r: Rates | undefined; max: number }) {
   const pos = (p: number) => `${Math.min(100, (p / max) * 100)}%`;
   return (
-    <div className="flex flex-col gap-1">
-      <div className="relative h-4">
+    <div className="flex items-center gap-3">
+      <div className="relative h-3 flex-1">
         <div className="absolute inset-x-0 top-1/2 h-px bg-hairline" />
         {r?.sim != null && <span title={`simulated buy rate ${fmtPct(r.sim)} (modelled, ${r.simViews} sim views)`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink-3 bg-white" style={{ left: pos(r.sim) }} />}
         {r?.real != null && <span title={`real buy rate ${fmtPct(r.real)} (measured, ${r.sales}/${r.realViews})`} className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e8e93]" style={{ left: pos(r.real) }} />}
       </div>
-      <div className="flex justify-between text-sm text-ink-2">
-        <span>
-          ○ {r?.sim != null ? fmtPct(r.sim) : "–"}
-          <Label kind="modelled" />
-        </span>
-        <span>
-          ● {r?.real != null ? fmtPct(r.real) : "–"}
-          <Label kind="measured" />
-        </span>
+      <div className="flex shrink-0 gap-3 text-xs text-ink-2 tabular-nums">
+        <span title="simulated buy rate (modelled)">○ {r?.sim != null ? fmtPct(r.sim) : "–"}</span>
+        <span title="real buy rate (measured)">● {r?.real != null ? fmtPct(r.real) : "–"}</span>
       </div>
     </div>
   );
@@ -51,38 +47,48 @@ export function LiveCards({ variants, salesBy, viewsBy, rates }: { variants: Var
   if (!live.length) return <div className="py-8 text-ink-3">Nothing live.</div>;
   return (
     <div className="flex flex-col">
-      {live.map((v) => {
+      <AnimatePresence initial={true} mode="popLayout">
+      {live.map((v, i) => {
         const sales = salesBy.get(v.id) ?? 0;
         const views = viewsBy.get(v.id) ?? 0;
         return (
-          <div key={v.id} className="row-in flex gap-4 border-b border-hairline py-4 last:border-b-0">
+          <motion.div
+            key={v.id}
+            layout
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0, transition: { ...SPRING, delay: i * 0.06 } }}
+            exit={{ opacity: 0, scale: 0.97, transition: SPRING }}
+            transition={SPRING}
+            className="flex gap-4 border-b border-hairline py-2 last:border-b-0"
+          >
             {v.checkout_url ? (
               <a href={v.checkout_url} target="_blank" rel="noreferrer">
                 <Qr text={v.checkout_url} />
               </a>
             ) : (
-              <div className="grid h-[104px] w-[104px] shrink-0 place-items-center bg-white text-sm text-ink-3">no link</div>
+              <div className="grid h-[62px] w-[62px] shrink-0 place-items-center bg-white text-sm text-ink-3">no link</div>
             )}
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <div className="flex items-center gap-2 text-base font-medium leading-snug">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
-                <span className="line-clamp-2">{v.title}</span>
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-0.5">
+              <div className="flex items-center gap-2 text-[15px] font-medium leading-snug" title={v.title}>
+                <span className="h-2 w-2 shrink-0 rounded-full bg-accent" />
+                <span className="truncate">{v.title}</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-2xl font-semibold">
+                <span className="text-xl font-semibold tracking-tight">
                   {fmtEur(v.price_cents)}
-                  <Label kind="cited" href={v.checkout_url} />
+                  <Label kind="set" />
                 </span>
                 <span className="whitespace-nowrap text-sm text-ink-2">
-                  <span key={sales} className={`row-in inline-block ${sales ? "text-sale" : ""}`}>{sales} sold</span> / {views} seen
+                  <motion.span key={sales} initial={sales ? { scale: 0.6, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={POP} className={`inline-block ${sales ? "font-medium text-sale" : ""}`}>{sales} sold</motion.span> / {views} seen
                   <Label kind="measured" />
                 </span>
               </div>
               <RateTrack r={byId.get(v.id)} max={max} />
             </div>
-          </div>
+          </motion.div>
         );
       })}
+      </AnimatePresence>
     </div>
   );
 }
