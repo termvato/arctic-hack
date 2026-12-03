@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FlowData } from "./Flow";
 import { META, RACE } from "./raceData";
-import { cardWidth, placeCard, RUN_LAST, RUN_SECONDS, runStart, scrollDelta, secondsOf, STEPS, stepStatus, tourKey, type Rect } from "./Tour";
+import { autoNext, cardWidth, counter, liveRunner, placeCard, RUN_LAST, RUN_SECONDS, runStart, scrollDelta, secondsOf, STEPS, stepStatus, TOUR_EXAMPLE_IDEA, tourKey, type Rect } from "./Tour";
 
 const idle: FlowData = {
   idea: null, planting: false, simBusy: false, buyersRunning: false, inFlight: 0, genBusy: false, auto: null, done: false,
@@ -71,6 +71,73 @@ describe("tour steps", () => {
     expect(stepStatus(byId("correct"), { ...running, round: { visits: 16, buys: 0 } })).toBe("waiting");
     expect(byId("correct").waiting).toBe("waiting for the first test-mode orders…");
     expect(stepStatus(byId("predict"), { ...running, planting: true })).toBe("waiting");
+  });
+});
+
+describe("tour counter and pace", () => {
+  it("counts only the auto-run stops; the end card has no count, the extra stops just their number", () => {
+    expect(counter(0)).toBe("1 of 6");
+    expect(counter(5)).toBe("6 of 6");
+    expect(counter(RUN_LAST)).toBeNull();
+    expect(counter(7)).toBe("8");
+    expect(counter(8)).toBe("9");
+  });
+
+  it("moves on after 10 s, but holds the CORRECT stop up to 8 s more for the first orders", () => {
+    const improve = byId("improve"), correct = byId("correct");
+    expect(autoNext(improve, 9_900, false)).toBe(false);
+    expect(autoNext(improve, 10_000, false)).toBe(true);
+    expect(autoNext(correct, 10_000, true)).toBe(true);
+    expect(autoNext(correct, 10_000, false)).toBe(false);
+    expect(autoNext(correct, 14_000, true)).toBe(true);
+    expect(autoNext(correct, 17_900, false)).toBe(false);
+    expect(autoNext(correct, 18_000, false)).toBe(true);
+    expect(RUN_SECONDS + correct.hold!).toBeLessThanOrEqual(70);
+  });
+});
+
+describe("live run", () => {
+  const setup = (planted?: string) => {
+    const runs: string[] = [], plants: string[] = [];
+    let resolve: (id: string | undefined) => void = () => {};
+    const r = liveRunner((id) => runs.push(id), (text) => { plants.push(text); return new Promise((res) => { resolve = res; }); });
+    return { r, runs, plants, land: async () => { resolve(planted); await Promise.resolve(); await Promise.resolve(); } };
+  };
+
+  it("starts autopilot on the selected idea, once per tour start", () => {
+    const { r, runs, plants } = setup();
+    expect(r.start("t1", false)).toBe("autopilot");
+    r.update("t1", false);
+    expect(runs).toEqual(["t1"]);
+    expect(plants).toEqual([]);
+  });
+
+  it("does not start a second run while autopilot is running", () => {
+    const { r, runs } = setup();
+    expect(r.start("t1", true)).toBe("running");
+    expect(runs).toEqual([]);
+  });
+
+  it("with no idea, plants the example and starts autopilot once the dashboard shows it", async () => {
+    const { r, runs, plants, land } = setup("t9");
+    expect(r.start(undefined, false)).toBe("plant");
+    expect(r.start(undefined, false)).toBe("plant");
+    expect(plants).toEqual([TOUR_EXAMPLE_IDEA]);
+    await land();
+    r.update(undefined, true);
+    r.update("t9", true);
+    expect(runs).toEqual([]);
+    r.update("t9", false);
+    r.update("t9", false);
+    expect(runs).toEqual(["t9"]);
+  });
+
+  it("gives up quietly if the plant fails", async () => {
+    const { r, runs, land } = setup(undefined);
+    r.start(undefined, false);
+    await land();
+    r.update("t1", false);
+    expect(runs).toEqual([]);
   });
 });
 

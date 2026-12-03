@@ -1,6 +1,6 @@
 "use client";
-// Guided demo (docs/TOUR.md): a spotlight tour the founder drives while pitching. It only points at the app and reads
-// its state; it never presses a button. Edit the words in STEPS.
+// Guided demo (docs/TOUR.md): a spotlight tour the founder drives while pitching. It points at the app and reads its
+// state; the one thing it does is start a live run (autopilot) once per tour start. Edit the words in STEPS.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -29,6 +29,8 @@ export type TourStep = {
   seconds?: number;
   /** Not in the auto run; reachable by number keys and arrows. */
   extra?: boolean;
+  /** In the auto run, wait up to this many extra seconds for ready(). */
+  hold?: number;
 };
 
 const usd = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
@@ -40,7 +42,7 @@ export const STEPS: TourStep[] = [
   { id: "predict", chapter: "PREDICT", target: `${t("idea")}, ${t("twin")}`, headline: "Type an idea; the market twin predicts sales", tech: "200 candidate demand curves: a particle filter over buyers", waiting: "waiting for an idea to be planted…", ready: (d) => d.idea != null && !d.planting && d.twinsAlive > 0 },
   { id: "human", chapter: "PREDICT", target: t("harsh"), headline: "Human buyers: modelled, not yet measured", tech: "Web research and synthetic humans set the prior" },
   { id: "improve", chapter: "IMPROVE", target: t("evolution"), headline: "Versions mutate; losers die, winners breed", tech: "24 versions per generation; Thompson sampling picks who gets traffic", waiting: "waiting for the versions to be written…", ready: (d) => d.versions > 0 && !d.planting },
-  { id: "correct", chapter: "CORRECT", target: `${t("measure")}, ${t("buyers")}`, headline: "Agent buyers pay; test-mode orders correct predictions", tech: "Every checkout reweights the curves", waiting: "waiting for the first test-mode orders…", ready: (d) => d.round.buys > 0 },
+  { id: "correct", chapter: "CORRECT", target: `${t("measure")}, ${t("buyers")}`, headline: "Agent buyers pay; test-mode orders correct predictions", tech: "Every checkout reweights the curves", waiting: "waiting for the first test-mode orders…", hold: 8, ready: (d) => d.round.buys > 0 },
   { id: "outcome", target: t("launch"), headline: "Predicted launch outcome", tech: "Agent market measured, human market modelled", waiting: "waiting for a leading version…", ready: (d) => d.winner != null },
   { id: "close", target: null, seconds: 4, headline: "Predict. Improve. Correct." },
   { id: "proof", extra: true, target: t("proof"), sheet: "results", headline: `${usd(RACE.thompson_pooled_sharp.at(-1)!)} against ${usd(RACE.ab.at(-1)!)} from the same ${META.visits.toLocaleString("en-US")} visits`, tech: "Our launch rule vs a tuned A/B test, recorded shop data" },
@@ -52,6 +54,45 @@ export const secondsOf = (s: TourStep) => s.seconds ?? 10;
 export const RUN_LAST = STEPS.map((s) => !s.extra).lastIndexOf(true);
 export const runStart = (i: number) => STEPS.slice(0, i).filter((s) => !s.extra).reduce((a, s) => a + secondsOf(s), 0);
 export const RUN_SECONDS = runStart(RUN_LAST) + secondsOf(STEPS[RUN_LAST]);
+
+/** The step counter: "3 of 6" in the auto run, none on the end card, just the number on the extra stops. */
+export function counter(i: number): string | null {
+  if (STEPS[i]?.extra) return `${i + 1}`;
+  return i < RUN_LAST ? `${i + 1} of ${RUN_LAST}` : null;
+}
+
+/** Auto run: move on after the step's seconds, or, on a hold step that is not ready yet, when it is (at most `hold` s later). */
+export function autoNext(s: TourStep, ms: number, ready: boolean): boolean {
+  const due = secondsOf(s) * 1000;
+  return ms >= due && (ready || !s.hold || ms >= due + s.hold * 1000);
+}
+
+/** Planted when the tour starts and no idea is selected. */
+export const TOUR_EXAMPLE_IDEA = "calibration data for the SO-101 robot arm";
+export type LiveRun = "running" | "autopilot" | "plant";
+export const liveRunPlan = (treeId: string | undefined, running: boolean): LiveRun => (running ? "running" : treeId ? "autopilot" : "plant");
+
+/** The live run behind the tour: start() once per tour start; update() on every state change. */
+export function liveRunner(run: (treeId: string) => void, plant: (text: string) => Promise<string | undefined>) {
+  let pending: string | null = null; // "" while the example idea is being planted, then its id
+  return {
+    start(treeId: string | undefined, running: boolean): LiveRun {
+      const plan = liveRunPlan(treeId, running);
+      if (plan === "autopilot") run(treeId!);
+      if (plan === "plant" && pending == null) {
+        pending = "";
+        void plant(TOUR_EXAMPLE_IDEA).then((id) => { pending = id ?? null; }, () => { pending = null; });
+      }
+      return plan;
+    },
+    /** After the example plant: start autopilot once the dashboard shows the new idea. */
+    update(treeId: string | undefined, planting: boolean) {
+      if (pending && !planting && treeId === pending) { pending = null; run(treeId); }
+    },
+  };
+}
+
+export type TourLive = { treeId: string | undefined; autopilot: (treeId: string) => unknown; onPlanted: (treeId?: string) => void; onBusy: (busy: boolean) => void };
 
 export type TourAction = number | "exit" | "auto";
 /** Keys: Right, Space or Page Down next; Left or Page Up back; 1 to 9 jump (0 is step 10); Home first, End last; A auto; Esc exit. */
@@ -141,11 +182,32 @@ const PAD = 10, RX = 26;
 type Geo = { holes: Rect[]; view: Size; card: Size };
 
 /** The "Guided demo" header button plus the overlay. `?demo=1` in the URL starts it. */
-export function Tour({ d, onSheet }: { d: FlowData; onSheet: (s: TourSheet | null) => void }) {
+export function Tour({ d, onSheet, live }: { d: FlowData; onSheet: (s: TourSheet | null) => void; live: TourLive }) {
   const [i, setI] = useState<number | null>(null);
   const [auto, setAuto] = useState(false);
   const at = useRef<number | null>(null);
-  useEffect(() => { at.current = i; });
+  const now = useRef({ d, live });
+  useEffect(() => { at.current = i; now.current = { d, live }; });
+
+  // The same plant call as the idea box.
+  const runner = useRef<ReturnType<typeof liveRunner> | null>(null);
+  runner.current ??= liveRunner(
+    (id) => void now.current.live.autopilot(id),
+    async (text) => {
+      const l = now.current.live;
+      l.onBusy(true);
+      try {
+        const res = await fetch("/api/trees", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+        if (!res.ok) return undefined;
+        const { tree } = (await res.json().catch(() => ({}))) as { tree?: { id?: string } };
+        l.onPlanted(tree?.id);
+        return tree?.id;
+      } finally {
+        l.onBusy(false);
+      }
+    },
+  );
+  useEffect(() => { runner.current?.update(live.treeId, d.planting); }, [live.treeId, d.planting]);
 
   const go = (n: number | null) => {
     const prev = at.current == null ? undefined : STEPS[at.current];
@@ -153,7 +215,11 @@ export function Tour({ d, onSheet }: { d: FlowData; onSheet: (s: TourSheet | nul
     if (next?.sheet) onSheet(next.sheet);
     else if (next || prev?.sheet) onSheet(null);
     if (n == null) setAuto(false);
-    else if (at.current == null) { setAuto(true); (document.activeElement as HTMLElement | null)?.blur?.(); }
+    else if (at.current == null) {
+      setAuto(true);
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      runner.current?.start(now.current.live.treeId, !!now.current.d.auto);
+    }
     setI(n);
   };
   const goRef = useRef(go);
@@ -188,8 +254,11 @@ export function Tour({ d, onSheet }: { d: FlowData; onSheet: (s: TourSheet | nul
 
   useEffect(() => {
     if (i == null || !auto || STEPS[i].extra || i >= RUN_LAST) return;
-    const timer = setTimeout(() => goRef.current(i + 1), secondsOf(STEPS[i]) * 1000);
-    return () => clearTimeout(timer);
+    const t0 = performance.now();
+    const timer = setInterval(() => {
+      if (autoNext(STEPS[i], performance.now() - t0, stepStatus(STEPS[i], now.current.d) !== "waiting")) goRef.current(i + 1);
+    }, 200);
+    return () => clearInterval(timer);
   }, [i, auto]);
 
   return (
@@ -250,7 +319,8 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
   const wide = !full && cardW > 640;
   const small = "text-[clamp(16px,1.15vw,21px)]";
   const chapter = step.chapter && <span className="font-semibold tracking-[0.18em] text-accent">{step.chapter}</span>;
-  const badge = <span className="grid h-[1.9em] min-w-[1.9em] place-items-center rounded-full bg-accent px-2 font-semibold text-black tabular-nums">{i + 1}</span>;
+  const count = counter(i);
+  const badge = count && <span className="grid h-[1.9em] min-w-[1.9em] place-items-center rounded-full bg-accent px-2 font-semibold text-black tabular-nums">{i + 1}</span>;
   const notes = (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={step.id} initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={still ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}>
@@ -258,6 +328,11 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
         {status === "waiting" && step.waiting && (
           <div className={`mt-2 flex items-center gap-2.5 ${small} text-[#ff9f0a]`}>
             <span className={`h-2.5 w-2.5 rounded-full bg-[#ff9f0a] ${still ? "" : "animate-pulse"}`} />{step.waiting}
+          </div>
+        )}
+        {d.auto && (
+          <div className={`mt-3 flex items-center gap-2.5 ${small} text-sale`} title={d.auto.step}>
+            <span className={`h-2.5 w-2.5 rounded-full bg-sale ${still ? "" : "animate-pulse"}`} />live run · round {d.auto.round} · {d.auto.step}
           </div>
         )}
         {status === "ready" && flash > 0 && (
@@ -321,7 +396,7 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
       <motion.div
         ref={card}
         role="dialog"
-        aria-label={`Guided demo, step ${i + 1} of ${STEPS.length}: ${step.headline}`}
+        aria-label={`Guided demo${count ? `, step ${count}` : ""}: ${step.headline}`}
         onMouseDown={(e) => e.preventDefault()}
         className={`absolute left-0 top-0 rounded-3xl border border-hairline bg-[#121215]/95 text-ink shadow-[0_24px_80px_rgba(0,0,0,0.6)] ${full ? "px-16 py-14" : wide ? "px-8 py-5" : "px-8 py-7"}`}
         style={{ width: cardW, pointerEvents: "auto", opacity: geo.card.h ? undefined : 0 }}
@@ -333,7 +408,7 @@ function Overlay({ i, d, auto, onAuto, onGo }: { i: number; d: FlowData; auto: b
           <motion.div key={step.id} initial={still ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
             {!wide && (
               <div className="mb-3 flex items-center gap-3 text-[clamp(15px,1.05vw,19px)] font-medium text-ink-3">
-                {badge}<span className="tabular-nums">of {STEPS.length}</span>{chapter}
+                {badge}{count?.includes(" of ") && <span className="tabular-nums">of {RUN_LAST}</span>}{chapter}
               </div>
             )}
             <div className={`flex items-baseline gap-4 font-semibold leading-[1.08] tracking-tight ${full ? "text-[clamp(52px,5vw,96px)]" : "text-[clamp(30px,2.4vw,44px)]"}`}>
