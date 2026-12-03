@@ -4,7 +4,11 @@
 
 Primordial is a world model for e-commerce: it predicts your launch, improves it, and corrects itself from real checkout results.
 
-**Pitch site: https://adaptable-office-877201.framer.app** · [Spoken pitch](docs/PITCH.md) · One-minute guided demo: run the app, open `/?demo=1` ([docs/TOUR.md](docs/TOUR.md))
+**Website: https://adaptable-office-877201.framer.app**
+
+[![One idea evolving over 3 rounds: 24 versions each round, the best go on sale, survivors breed, and the last round says what to launch](docs/img/pitch-evolution.png)](https://adaptable-office-877201.framer.app)
+
+Also: [Spoken pitch](docs/PITCH.md) · One-minute guided demo: run the app, open `/?demo=1` ([docs/TOUR.md](docs/TOUR.md))
 
 ## Predict, improve, correct
 
@@ -15,6 +19,8 @@ would sell, before you build anything.
 for, what form it takes, how it is worded and what it costs, and keeps the versions that sell.
 
 **Correct.** It puts the best ones behind real checkouts and corrects its own model from every result, live.
+
+![How it works: simulate 24 versions, pilot the best behind CREEM checkouts, decide which to launch](docs/img/pitch-how.png)
 
 ## What is in the app today
 
@@ -47,6 +53,8 @@ Agent price finding ([docs/AGENT_FINDINGS.md](docs/AGENT_FINDINGS.md) section 6,
 stated spending limit every model obeyed it completely (0 buys over the limit in 1,464 decisions); with no limit, the
 revenue-best price for the SO-101 pack (€49 today) was €784 for Claude, €1,568 for DeepSeek and Kimi and €3,136 for GLM,
 but these are ceilings for one listing with no competitor, on a doubling price grid, and not prices humans would pay.
+
+![Agent buyer tests: price sweeps on PDFs and the SO-101 dataset, and the SO-101 run over 3 generations](docs/img/agent-tests.png)
 
 ## Honest limits
 
