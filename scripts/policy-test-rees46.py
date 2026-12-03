@@ -34,7 +34,7 @@ def run(policy, pool, rng):
     if policy.startswith("ab_"): live = list(range(24))
     for _r in range(R):
         if policy == "oracle": live = [best_idx]
-        if policy == "thompson":
+        if policy in ("thompson", "thompson_prop"):
             wins = [0] * 24
             for _ in range(400):
                 d = [price[i] * betadraw(rng, M0 * K0 + k[i], (1 - M0) * K0 + n[i] - k[i]) for i in range(24)]
@@ -43,6 +43,7 @@ def run(policy, pool, rng):
             acc, m = 0, 0
             while acc < 0.9 * 400 and m < 24: acc += wins[order[m]]; m += 1
             live = order[:max(2, min(5, m))]
+            if policy == "thompson_prop": live = rng.choices(range(24), weights=wins, k=V)  # visits in proportion to P(best), no even split
         if not live: live = [rng.choice([x for x in range(24) if x not in dead] or list(range(24)))]  # everything killed: relaunch one
         for j in range(V):
             i = live[j % len(live)]
@@ -73,7 +74,7 @@ def run(policy, pool, rng):
     top3 = sorted(range(24), key=lambda i: -rate[i] * price[i])[:3]
     return rev / (V * R), final in top3
 
-POLS = ["oracle", "random", "old_kill", "post_kill", "spend_kill", "ab_10", "ab_20", "ab_30", "ab_50", "thompson"]
+POLS = ["oracle", "random", "old_kill", "post_kill", "spend_kill", "ab_10", "ab_20", "ab_30", "ab_50", "thompson", "thompson_prop"]
 res = defaultdict(lambda: [0.0, 0, 0.0])
 rng = random.Random(1)
 for t in range(T):
