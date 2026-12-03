@@ -208,7 +208,8 @@ export function Tour({ d, onSheet, replay }: { d: FlowData; onSheet: (s: TourShe
     let alive = true;
     let timer: ReturnType<typeof setInterval> | undefined;
     play.current = () => { alive = false; clearInterval(timer); setSpeed(null); now.current.replay.onReplay(null); };
-    const known = tree === treeId ? Promise.resolve({ decisions: now.current.replay.decisions }) : null;
+    // On a fresh page load the selected idea's decisions may not have arrived yet: fetch them rather than replay an empty run.
+    const known = tree === treeId && now.current.replay.decisions?.length ? Promise.resolve({ decisions: now.current.replay.decisions }) : null;
     void (known ?? fetch(`/api/buyers?tree_id=${encodeURIComponent(tree)}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : {}))
       .catch(() => ({})))
