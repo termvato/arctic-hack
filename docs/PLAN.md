@@ -40,7 +40,7 @@ An agent that evolves tiny online businesses:
 | CREEM, checkout buyer, agent buyers, /api/buyers | src/creem src/buyers | lead |
 | Verda sim swarm, /api/sim | src/sim-buyers | lead (Vato's Verda) |
 | backtest, /api/backtest | src/backtest | lead (agent running) |
-| dashboard (forest view) | src/components src/app/page.tsx | Devin |
+| dashboard design (forest view) | src/components src/app/page.tsx src/app/globals.css | Kirill (from 12:55; Devin stood down) |
 | contracts, db, llm, merges, docs | src/contracts src/db src/llm docs | lead |
 
 ## Integration checklist (each must be visible in the app, not only in code)

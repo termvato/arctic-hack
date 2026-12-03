@@ -32,3 +32,7 @@
 - Agent buyers were circular: shown our model's budget, they bought 6/6 under budget and 0/3 over. Budget removed from the prompt (agent forms its own WTP).
 - Independent agents vs model price curve (scripts/test-agents.mts, Airbnb checklist, 10 per price): agents 90/80/40/10/0% at €3/9/19/39/79, model 18/9.5/3.9/1.1/0.2%. Same shape, level 5-10x higher. Matches the Verda swarm (~10x). LLM buyers validate the price-curve shape, not the conversion level.
 - Backtest PR #12 merged (19 real launches, Time Machine, leaks 0): world rpv rho 0.53, AUROC 0.86; prior-only rho 0.51; naive Haiku 0.49; price alone 0.11. Evidence from Time Machine does not beat the prior at n=19. Unchanged with 200 twins.
+
+## 12:55 Dashboard design moves to Kirill (Vato)
+- Kirill owns src/components, page.tsx, globals.css from now. Devin stands down from the dashboard to avoid conflicting edits; it gets no new UI tasks.
+- Base: Devin's aluminium dashboard (PR #13, d519921). Rules: docs/protocols/design.md.
