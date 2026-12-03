@@ -14,7 +14,7 @@ The exact wording on the judges' sheet was not re-checked today. Traction gets n
 ## Domain randomisation: what we already do, in robotics words
 - **Randomised simulator:** the market twin, 200 candidate demand curves, each with its own price sensitivity, audience fit and base demand, drawn from a prior built from Keenable evidence (`samplePrior`).
 - **Real rollouts:** pilot launches on CREEM.
-- **Posterior narrowing (BayesSim-style):** tempered SMC reweights and resamples the curves on pilot sales; wrong curves die.
+- **Posterior narrowing (BayesSim-style):** tempered SMC reweights and resamples the curves on the pilot orders; wrong curves die.
 - **Residual / calibration layer:** agent buy rates rescaled to real-shopper level from 1.6M real sessions (`src/world/real.ts`).
 - **Policy from the posterior:** Thompson draws over the curves decide what to pilot next (`pickLive`).
 Not done: the persona-ensemble likelihood (each curve as a weighting over LLM personas), and a learned residual per product.
