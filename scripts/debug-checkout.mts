@@ -1,0 +1,20 @@
+import { chromium } from "playwright";
+const url = process.argv[2]; const SP = process.argv[3];
+const b = await chromium.launch(); const ctx = await b.newContext(); const p = await ctx.newPage();
+p.on("console", m => { if (["error","warning"].includes(m.type())) console.log("console", m.type(), m.text().slice(0,200)); });
+p.on("response", r => { const u = r.url(); if (r.status() >= 400 || /pay|checkout|yuno|payment/i.test(u) && r.request().method() !== "GET") console.log("resp", r.status(), r.request().method(), u.slice(0,140)); });
+p.on("framenavigated", f => console.log("nav", f.url().slice(0,140)));
+await p.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+await p.fill("input[type=email]", `buyer+${Date.now()}@example.com`);
+await p.fill('input[placeholder="John Doe"]', "Agent Buyer");
+await p.click("button[type=submit]");
+const card = p.frameLocator('iframe[title="card-form"]');
+await card.locator("input[name=number]").pressSequentially("4111111111111111", { delay: 30, timeout: 30000 });
+await card.locator("input[name=expirationDate]").pressSequentially("1230", { delay: 30 });
+await card.locator("input[name=cvv]").pressSequentially("123", { delay: 30 });
+await card.locator("input[name=cvv]").press("Tab");
+await p.fill("input[name=cardHolderName]", "Agent Buyer");
+console.log("CLICK PAY");
+await p.getByRole("button", { name: /^Pay €/ }).click();
+for (let i = 0; i < 6; i++) { await p.waitForTimeout(5000); await p.screenshot({ path: `${SP}/dbg${i}.png` }); console.log("t", (i+1)*5, p.url().slice(0,120), p.frames().map(f=>f.name()||f.url().slice(0,60)).join(" | ")); }
+await b.close();
