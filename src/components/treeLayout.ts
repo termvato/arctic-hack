@@ -15,7 +15,7 @@ export function layoutTree(
   colW: number,
   rowH: number,
   compactW = colW,
-  compactH = 0, // > 0 stacks runs of compact siblings two high to save width
+  compactH = 0, // > 0 stacks runs of compact roots two high to save width (roots have no incoming edge)
 ): { nodes: Placed[]; edges: Edge[]; width: number; height: number } {
   const ids = new Set(variants.map((v) => v.id));
   const kids = new Map<string, Variant[]>();
@@ -41,16 +41,17 @@ export function layoutTree(
   const isCompact = (v: Variant) => !kids.has(v.id) && (v.status === "sim" || v.generation < lastGen);
   const stack = compactH > 0 ? 2 : 1;
   /** Places a sibling list left to right; returns the centre x of each sibling. */
-  const placeGroup = (list: Variant[]): number[] => {
+  const placeGroup = (list: Variant[], canStack: boolean): number[] => {
     const xs: number[] = [];
     let run: Variant[] = [];
+    const rows = canStack ? stack : 1;
     const flush = () => {
       run.forEach((v, i) => {
-        const x = cursor + compactW / 2 + Math.floor(i / stack) * compactW;
-        placed.set(v.id, { v, x, y: v.generation * rowH + (i % stack) * compactH, compact: true });
+        const x = cursor + compactW / 2 + Math.floor(i / rows) * compactW;
+        placed.set(v.id, { v, x, y: v.generation * rowH + (i % rows) * compactH, compact: true });
         xs.push(x);
       });
-      cursor += Math.ceil(run.length / stack) * compactW;
+      cursor += Math.ceil(run.length / rows) * compactW;
       run = [];
     };
     for (const v of list) {
@@ -65,7 +66,7 @@ export function layoutTree(
         x = cursor + colW / 2;
         cursor += colW;
       } else {
-        const cx = placeGroup(children);
+        const cx = placeGroup(children, false);
         x = (Math.min(...cx) + Math.max(...cx)) / 2;
       }
       placed.set(v.id, { v, x, y: v.generation * rowH, compact: false });
@@ -74,7 +75,7 @@ export function layoutTree(
     flush();
     return xs;
   };
-  placeGroup(ordered);
+  placeGroup(ordered, true);
 
   const nodes = [...placed.values()];
   const edges: Edge[] = [];
