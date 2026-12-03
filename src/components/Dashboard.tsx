@@ -14,6 +14,8 @@ import { MotionConfig } from "motion/react";
 import { StageRail, type Stage } from "./StageRail";
 import { Planting } from "./Planting";
 import { SPRING } from "./springs";
+import { BuyerFeed } from "./BuyerFeed";
+import { GenSummary, type GenResult } from "./GenSummary";
 import { Button } from "./Button";
 import { Label } from "./Label";
 import { buyRates, latestAgentVisits, simVisits, type SimRun } from "./market";
@@ -35,6 +37,7 @@ export function Dashboard() {
   const [sims, setSims] = useState<Record<string, SimRun>>({});
   const backtest = useBacktest();
   const [planting, setPlanting] = useState(false);
+  const [gen, setGen] = useState<GenResult | null>(null);
 
   const toast = (msg: string, kind: Toast["kind"]) => {
     const id = Date.now() + Math.random();
@@ -99,8 +102,13 @@ export function Dashboard() {
     setBusy((b) => new Set(b).add(what));
     try {
       if (what === "gen") {
-        const { report } = await post<{ report?: { generation: number; killed: string[]; cloned: string[] } }>(`/api/trees/${encodeURIComponent(treeId)}/generation`);
-        toast(report ? `Generation ${report.generation}: ${report.cloned.length} winners, ${report.killed.length} variants died.` : "Next generation done.", "ok");
+        const prev = [...view.reports].sort((a, b) => b.generation - a.generation)[0];
+        const { report } = await post<{ report?: { generation: number; killed: string[]; cloned: string[]; error: number | null; twins_alive: number } }>(`/api/trees/${encodeURIComponent(treeId)}/generation`);
+        if (report) {
+          const id = Date.now();
+          setGen({ id, generation: report.generation, winners: report.cloned.length, died: report.killed.length, errBefore: prev?.error ?? null, errAfter: report.error, twins: report.twins_alive });
+          setTimeout(() => setGen((g) => (g?.id === id ? null : g)), 6000);
+        } else toast("Next generation done.", "ok");
       } else if (what === "buyers") {
         const r = await post<{ already_running?: boolean }>("/api/buyers", { tree_id: treeId });
         toast(r.already_running ? "Buyers are already shopping." : state?.mode === "live" ? "Agent buyers sent." : "Mock mode: agent buyers only shop in live mode.", "ok");
@@ -179,6 +187,7 @@ export function Dashboard() {
         </div>
         <div className="relative min-h-0 flex-1">
           <Planting active={planting} />
+          <GenSummary result={gen} />
           <Forest trees={state?.trees ?? []} needs={state?.needs ?? []} variants={view.all} salesBy={view.salesBy} selectedId={treeId} fresh={fresh} visits={visits} onSelect={setPicked} />
         </div>
       </main>
@@ -201,6 +210,9 @@ export function Dashboard() {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
+        </div>
+        <div className="flex max-h-[45%] min-h-0 flex-col">
+          <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
         </div>
       </aside>
 
