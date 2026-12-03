@@ -28,6 +28,8 @@ measures and kills its own wrong hypotheses.
 
 ## What we measured
 
+![Agent-buyer tests](docs/img/agent-tests.png)
+
 - **The loop runs for real.** A new idea becomes 5 CREEM products in about 10 s. A round of agent buyers takes about
   40 s; every purchase is a real CREEM test-mode order confirmed by webhook.
 - **The model's error falls as sales arrive.** On the demo tree: 0.174 → 0.016 → 0.055 over three generations
