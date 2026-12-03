@@ -6,7 +6,7 @@ Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word
 
 **0:09 to 0:13** "Primordial is a world model for e-commerce. It does three things."
 
-**0:13 to 0:21** "Predict: type your idea, and it predicts how each version would sell, before you build anything."
+**0:13 to 0:21** "Predict: type your idea. A panel of synthetic humans, calibrated on recorded purchases, predicts how each version would sell, before you build anything."
 
 **0:21 to 0:29** "Improve: it rewrites the launch, the price, the wording, the buyer, and keeps the versions that sell."
 
@@ -23,6 +23,8 @@ Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word
 ---
 
 ## Backup: only if asked
+
+- **Synthetic humans:** a panel of LLM personas with human backstories (most are not in the market), asked in their own words and scaled to the buy level of recorded shop sessions (REES46, 2.86%). They produce the "Human market: modelled" number. They never count as sales. A check of their price response against recorded purchases is in progress (docs/SYNTHETIC_HUMANS.md when it lands); until then say "calibrated on level", not "validated".
 
 Each part maps to a judging criterion: docs/RUBRIC.md. Inside the app the world model is called the **market twin**: 200 candidate demand curves corrected by every order (`src/world`).
 
