@@ -40,6 +40,11 @@ measures and kills its own wrong hypotheses.
 - **Calibrated on 1.6 million real shop sessions** ([REES46 Open CDP](https://rees46.com/en/open-cdp)). Real people
   buy 2.9% of the time. The old rule "3 visits, no sale, kill it" would have killed 79% of products that sell well,
   so we replaced it. The dashboard rescales agent buy rates to this real level.
+- **Our launch rule beats the usual ones on real purchase data.** On 1.6M real shop sessions (24 real products at a
+  time, buying at their real rates, 300 trials), letting the model decide what to launch earned 63% of the best possible
+  revenue against 27% with no learning and 32% for "kill at 0 sales in 3 visits", and its final pick was a true top-3
+  product 91% of the time (400 visits a round; 51% and 62% at 40). This tests the launch rule, not the AI's first guess.
+  ![Launch rules on real data](docs/img/policy-rees46.png)
 - **Agents buy what they can't generate.** Text guides: 13–26%. Measured data: 50–60%. Real robot hardware data: 86%.
 - **We priced our own products with it.** The buyer panel's revenue per visit peaked at €7 for a checklist and was
   flat up to €15 for a meal plan.
