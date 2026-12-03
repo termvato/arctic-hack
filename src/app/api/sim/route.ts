@@ -41,3 +41,15 @@ export async function POST(req: Request) {
   fs.writeFileSync(path.join(dir, `sim_${tree_id.replace(/[^A-Za-z0-9_-]/g, "_")}.json`), JSON.stringify(out, null, 2));
   return NextResponse.json(out);
 }
+
+// GET ?tree_id= -> the last simulated-crowd run stored for the tree, or null.
+export async function GET(req: Request) {
+  const tree_id = new URL(req.url).searchParams.get("tree_id");
+  if (!tree_id) return NextResponse.json(null);
+  const file = path.join(process.cwd(), "data", `sim_${tree_id.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
+  try {
+    return NextResponse.json(JSON.parse(fs.readFileSync(file, "utf8")));
+  } catch {
+    return NextResponse.json(null);
+  }
+}
