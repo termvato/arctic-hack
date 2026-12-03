@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FlowData } from "./Flow";
 import { META, RACE } from "./raceData";
-import { autoNext, cardWidth, counter, placeCard, RUN_LAST, RUN_SECONDS, runStart, scrollDelta, secondsOf, STEPS, stepStatus, tourKey, type Rect } from "./Tour";
+import { autoNext, cardWidth, counter, LONG, placeCard, QUICK, routeFor, RUN_LAST, RUN_SECONDS, runStart, scrollDelta, secondsOf, STEPS, stepStatus, tourKey, type Rect } from "./Tour";
 
 const idle: FlowData = {
   idea: null, planting: false, simBusy: false, buyersRunning: false, inFlight: 0, genBusy: false, auto: null, done: false,
@@ -194,5 +194,39 @@ describe("card width and scrolling", () => {
     expect(scrollDelta({ x: 0, y: 300, w: 100, h: 1000 }, view)).toBe(220);
     expect(scrollDelta({ x: 0, y: 230, w: 100, h: 420 }, view, "below")).toBe(150);
     expect(scrollDelta({ x: 0, y: 300, w: 100, h: 380 }, view, "above")).toBe(-200);
+  });
+});
+
+describe("the 20-second default", () => {
+  it("is 4 stops of 5 s, 20 s in all, then no end card", () => {
+    expect(QUICK.steps.map((s) => secondsOf(s))).toEqual([5, 5, 5, 5]);
+    expect(QUICK.seconds).toBe(20);
+    expect(QUICK.last).toBe(4);
+    expect(runStart(3, QUICK)).toBe(15);
+    expect(QUICK.steps.some((s) => s.extra || s.target == null)).toBe(false);
+  });
+
+  it("counts 1 of 4 to 4 of 4", () => {
+    expect([0, 1, 2, 3].map((i) => counter(i, QUICK))).toEqual(["1 of 4", "2 of 4", "3 of 4", "4 of 4"]);
+  });
+
+  it("has captions of at most 6 words and no technical line", () => {
+    for (const s of QUICK.steps) {
+      expect(s.headline.split(/\s+/).length).toBeLessThanOrEqual(6);
+      expect(s.tech).toBeUndefined();
+    }
+    expect(QUICK.steps.map((s) => s.headline)).toEqual(["You type an idea.", "It predicts every version.", "Real checkouts correct it.", "It tells you what to launch."]);
+    expect(QUICK.steps[0].typing).toBe(true);
+  });
+
+  it("never waits: no stop has a readiness hold", () => {
+    for (const s of QUICK.steps) expect(autoNext(s, 5000, false)).toBe(true);
+  });
+
+  it("?demo=60 is the one-minute version, anything else the 20-second one", () => {
+    expect(routeFor("60")).toBe(LONG);
+    expect(routeFor("1")).toBe(QUICK);
+    expect(LONG.seconds).toBe(60);
+    expect(counter(0, LONG)).toBe("1 of 6");
   });
 });
