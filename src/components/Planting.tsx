@@ -8,7 +8,7 @@ const STEPS: [number, string][] = [
   [0, "Reading the idea"],
   [1200, "Modelling who would buy"],
   [2600, "Writing 24 products"],
-  [6200, "World model picks 5 to launch"],
+  [6200, "Market twin picks what to launch"],
   [7600, "Launching on CREEM"],
 ];
 
