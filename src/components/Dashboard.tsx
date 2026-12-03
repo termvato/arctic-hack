@@ -24,6 +24,7 @@ import { Button } from "./Button";
 import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, type SimRun } from "./market";
 import { realRate } from "@/world/real";
+import { BuyerGrid, LaunchThis, MarketGrid, pickWinner } from "./Decision";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -104,6 +105,7 @@ export function Dashboard() {
   const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
   const nextIsBuyers = stage === 1;
   const round = latestRound(buyers.decisions);
+  const winner = useMemo(() => pickWinner(view.variants, view.salesBy, view.viewsBy, view.allViews ? view.allSales / view.allViews : 0.3), [view]);
   // Agent buy rates are not a forecast for people: rescale the best live product to real-shopper level (src/world/real.ts).
   const real = useMemo(() => {
     if (!view.allViews) return null;
@@ -150,7 +152,7 @@ export function Dashboard() {
 
   return (
     <MotionConfig reducedMotion="user" transition={SPRING}>
-      <div className="flex min-h-screen flex-col bg-ground text-ink lg:h-screen">
+      <div className="flex min-h-screen flex-col bg-ground text-ink">
         <header className="chrome sticky top-0 z-40 flex items-center gap-8 px-10 py-4">
           <div className="flex shrink-0 items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_14px_var(--accent)]" />
@@ -168,7 +170,7 @@ export function Dashboard() {
           </div>
         </header>
 
-        <main className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_minmax(0,1fr)_auto] gap-4 px-10 pb-8 pt-2">
+        <main className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
           <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 pb-2">
             <button type="button" onClick={() => setSheet("model")} className="text-left" title="Open the error curve and the market twins">
               <Headline reports={heroErr.reports} from={heroErr.from} />
@@ -190,6 +192,16 @@ export function Dashboard() {
               </div>
             )}
           </div>
+
+          <Tile className="col-span-12 md:col-span-4" title="Launch this" i={0}>
+            <LaunchThis pick={winner} />
+          </Tile>
+          <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
+            <BuyerGrid decisions={buyers.decisions} running={buyers.running} expected={live.length * 3} />
+          </Tile>
+          <Tile className="col-span-12 md:col-span-4" title="Simulated markets · domain randomisation" hint="How it learns" onOpen={() => setSheet("model")} i={0}>
+            <MarketGrid twins={view.twins} />
+          </Tile>
 
           <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
             <div className="relative flex min-h-0 flex-1 flex-col">
