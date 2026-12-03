@@ -9,7 +9,7 @@ import { load, mode, update } from "@/db";
 import { creemLane } from "@/creem";
 import { needsLane } from "@/needs";
 import { variantsLane, type VariantsLaneX } from "@/variants";
-import { stubWorld } from "./stubWorld";
+import { worldLane } from "@/world";
 import { rngFrom, stableId } from "./util";
 
 export const RULES = { poolSize: 24, top: 4, uncertain: 1, maxCards: 6, killMinViews: 3, winners: 2, childrenPerWinner: 2 } as const;
@@ -170,11 +170,11 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
   };
 }
 
-// Default wiring. Swap stubWorld for Vato's `worldLane` from "@/world" once it lands on main.
+// Default wiring: the real lanes.
 export const evolveLane: EvolveLane = createEvolve({
   needs: needsLane,
   variants: variantsLane,
-  world: stubWorld,
+  world: worldLane,
   creem: creemLane,
   store: { load, update },
   mode,

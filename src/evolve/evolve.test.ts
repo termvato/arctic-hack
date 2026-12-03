@@ -4,13 +4,13 @@ import { emptyState } from "@/db";
 import { needsLane } from "@/needs";
 import { variantsLane } from "@/variants";
 import { createEvolve, RULES, selectLaunches } from "@/evolve";
-import { stubWorld } from "@/evolve/stubWorld";
+import { worldLane } from "@/world";
 
 function memoryEvolve() {
   let state = emptyState();
   const store = { load: () => structuredClone(state), update: (fn: (s: AppState) => void) => { const s = structuredClone(state); fn(s); state = AppState.parse(s); return s; } };
   const creem = { launch: async (v: Variant) => ({ creem_product_id: `prod_${v.id}`, checkout_url: `https://creem.io/test/product/prod_${v.id}` }) };
-  const evolve = createEvolve({ needs: needsLane, variants: variantsLane, world: stubWorld, creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
+  const evolve = createEvolve({ needs: needsLane, variants: variantsLane, world: worldLane, creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
   return { evolve, state: () => state };
 }
 
