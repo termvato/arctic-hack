@@ -247,7 +247,7 @@ export function Dashboard() {
 
       <section className="grid min-h-0 grid-cols-1 gap-12 border-t border-hairline px-10 py-5 lg:col-span-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} />
-        <TwinStrip twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
+        {state ? <TwinStrip key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} /> : <div />}
         <BacktestPanel data={backtest} />
       </section>
 

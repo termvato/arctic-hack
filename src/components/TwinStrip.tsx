@@ -7,6 +7,9 @@ import { Label } from "./Label";
  * generation pops red and stays red until the next generation. */
 export function TwinStrip({ twins, generation }: { twins: Twin[]; generation: number | undefined }) {
   const [hover, setHover] = useState<Twin | null>(null);
+  // Flash only deaths that happen while the screen is watched: the generation on screen at mount is history.
+  // (The dashboard mounts this per branch, once state has loaded.)
+  const [mountGen] = useState(generation);
   const sorted = [...twins].sort((a, b) => Number(b.alive) - Number(a.alive) || (b.died_generation ?? 0) - (a.died_generation ?? 0) || a.id.localeCompare(b.id));
   const alive = twins.filter((t) => t.alive).length;
   const died = generation === undefined ? 0 : twins.filter((t) => !t.alive && t.died_generation === generation).length;
@@ -25,7 +28,7 @@ export function TwinStrip({ twins, generation }: { twins: Twin[]; generation: nu
       </div>
       <div className="flex max-h-[150px] flex-wrap content-start gap-[3px] overflow-hidden" onMouseLeave={() => setHover(null)}>
         {sorted.map((t) => {
-          const fresh = !t.alive && generation !== undefined && t.died_generation === generation;
+          const fresh = !t.alive && generation !== undefined && generation !== mountGen && t.died_generation === generation;
           return (
             <div
               key={`${t.id}:${t.alive}`}

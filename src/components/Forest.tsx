@@ -53,6 +53,8 @@ function ItemNode({ it, salesBy }: { it: Item; salesBy: Map<string, number> }) {
   const c = DOT[it.status];
   const v = it.members[0];
   const sales = it.members.reduce((a, m) => a + (salesBy.get(m.id) ?? 0), 0);
+  // Pop only for sales that arrive while the screen is watched, not for history on page load.
+  const [mountSales] = useState(sales);
   const cx = it.w / 2;
   const cy = CY[it.kind];
   const r = R[it.kind];
@@ -64,7 +66,7 @@ function ItemNode({ it, salesBy }: { it: Item; salesBy: Map<string, number> }) {
         {it.status === "live" && <circle className="tree-ring" cx={cx} cy={cy} r={r} fill="none" stroke="var(--accent)" strokeWidth={1.5} />}
         <circle className="tree-dot" cx={cx} cy={cy} r={r} fill={c.fill} stroke={c.stroke} strokeWidth={c.sw} />
         {/* Re-keyed on every new sale so the green pop replays. */}
-        {sales > 0 && <circle key={`flash-${sales}`} className="tree-node-flash" cx={cx} cy={cy} r={r} fill="none" stroke="var(--sale)" strokeWidth={3} />}
+        {sales > mountSales && <circle key={`flash-${sales}`} className="tree-node-flash" cx={cx} cy={cy} r={r} fill="none" stroke="var(--sale)" strokeWidth={3} />}
         {it.kind === "full" && (
           <>
             <text x={cx} y={56} textAnchor="middle" fill={INK} fontSize={19} fontWeight={600} letterSpacing={-0.3}>

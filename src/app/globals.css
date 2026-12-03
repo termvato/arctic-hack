@@ -81,7 +81,7 @@ body {
 
 .twin-die { animation: twin-die 2400ms var(--spring) both; }
 /* A twin that just died pops red, then settles to the quiet grey of the dead. */
-@keyframes twin-die { 0% { transform: scale(2); background: var(--death); } 35% { transform: none; background: var(--death); } 100% { background: #e5e5ea; } }
+@keyframes twin-die { 0% { transform: scale(1.6); background: rgba(255, 59, 48, 0.6); } 30% { transform: none; background: rgba(255, 59, 48, 0.45); } 100% { background: #e5e5ea; } }
 .pop { animation: pop var(--spring-pop-ms) var(--spring-pop) both; }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
