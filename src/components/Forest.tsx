@@ -4,15 +4,17 @@ import type { Need, Tree, Variant } from "@/contracts";
 import { layoutForest, type Branch, type Item } from "./forestLayout";
 import { fmtEur, fmtPct } from "./Label";
 import type { Visit } from "./market";
+import { motion } from "motion/react";
+import { SPRING } from "./springs";
 
 const PAD = 28;
 const GUTTER = 84; // left column for the generation labels
-const INK = "#1d1d1f";
-const HAIR = "#d2d2d7";
+const INK = "var(--ink)";
+const HAIR = "var(--hairline)";
 // Variants are white and grey dots; colour only for events (live/winner accent, death red).
 const DOT: Record<Variant["status"], { fill: string; stroke: string; sw: number }> = {
-  sim: { fill: "#ffffff", stroke: "#b0b0b6", sw: 1.25 },
-  live: { fill: "#ffffff", stroke: "var(--accent)", sw: 3 },
+  sim: { fill: "var(--card)", stroke: "var(--ink-3)", sw: 1.25 },
+  live: { fill: "var(--card)", stroke: "var(--accent)", sw: 3 },
   winner: { fill: "var(--accent)", stroke: "var(--accent)", sw: 1.25 },
   dead: { fill: "var(--death)", stroke: "var(--death)", sw: 1 },
 };
@@ -26,7 +28,8 @@ const CSS = `
 .branch-target:hover .branch-text { fill: ${INK}; }
 .branch-target:focus-visible .branch-hit { stroke: ${INK}; stroke-width: 1.5; }
 .forest-branch.fresh .branch-rule { stroke: var(--accent); animation: branch-blink 1.2s ease-in-out infinite; }
-@keyframes branch-grow { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
+/* Starts mostly visible: the judge's branch must never wait on an animation to be seen. */
+@keyframes branch-grow { from { opacity: 0.45; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
 @keyframes branch-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 `;
 
@@ -72,18 +75,18 @@ function ItemNode({ it, salesBy }: { it: Item; salesBy: Map<string, number> }) {
             <text x={cx} y={56} textAnchor="middle" fill={INK} fontSize={19} fontWeight={600} letterSpacing={-0.3}>
               {fmtEur(v.price_cents)}
             </text>
-            <text x={cx} y={73} textAnchor="middle" fill="#86868b" fontSize={14}>
+            <text x={cx} y={73} textAnchor="middle" fill="var(--ink-2)" fontSize={14}>
               {v.sim ? fmtPct(v.sim.p_buy) : "–"}
             </text>
           </>
         )}
         {it.kind === "small" && (
-          <text x={cx} y={42} textAnchor="middle" fill="#6e6e73" fontSize={14}>
+          <text x={cx} y={42} textAnchor="middle" fill="var(--ink-2)" fontSize={14}>
             {fmtEur(v.price_cents)}
           </text>
         )}
         {(it.kind === "chip" || it.kind === "dotchip") && (
-          <text x={cx} y={it.kind === "chip" ? 32 : 13} dx={it.kind === "dotchip" ? 9 : 0} textAnchor={it.kind === "chip" ? "middle" : "start"} fill="#6e6e73" fontSize={it.kind === "chip" ? 15 : 12}>
+          <text x={cx} y={it.kind === "chip" ? 32 : 13} dx={it.kind === "dotchip" ? 9 : 0} textAnchor={it.kind === "chip" ? "middle" : "start"} fill="var(--ink-2)" fontSize={it.kind === "chip" ? 15 : 12}>
             ×{it.members.length}
           </text>
         )}
@@ -113,16 +116,39 @@ function BranchLabel({ b, sales, fresh, onSelect }: { b: Branch; sales: number; 
     >
       <title>{`${text}\n${b.tree.origin} · generation ${b.tree.generation} · ${sales} sales (measured)\nclick to select`}</title>
       <rect className="branch-hit" width={b.w} height={b.h} rx={8} fill="transparent" />
-      <text x={b.w / 2} y={14} textAnchor="middle" fill={fresh ? "var(--accent)" : "#a1a1a6"} fontSize={12} fontWeight={600} letterSpacing={1.2}>
+      <text x={b.w / 2} y={14} textAnchor="middle" fill={fresh ? "var(--accent)" : "var(--ink-3)"} fontSize={12} fontWeight={600} letterSpacing={1.2}>
         {fresh ? "NEW" : b.tree.origin.toUpperCase()}
       </text>
       {wrap(text, chars, 2).map((line, i) => (
-        <text key={i} className="branch-text" x={b.w / 2} y={37 + i * 21} textAnchor="middle" fill={b.expanded ? INK : "#6e6e73"} fontSize={b.expanded ? 19 : 15} fontWeight={b.expanded ? 600 : 400} letterSpacing={b.expanded ? -0.3 : 0}>
+        <text key={i} className="branch-text" x={b.w / 2} y={37 + i * 21} textAnchor="middle" fill={b.expanded ? INK : "var(--ink-2)"} fontSize={b.expanded ? 19 : 15} fontWeight={b.expanded ? 600 : 400} letterSpacing={b.expanded ? -0.3 : 0}>
           {line}
         </text>
       ))}
       {(b.expanded || fresh) && <line className="branch-rule" x1={b.w / 2 - 24} x2={b.w / 2 + 24} y1={b.h - 2} y2={b.h - 2} stroke={INK} strokeWidth={2} />}
     </g>
+  );
+}
+
+/** A soft tinted card behind the selected branch, from its label down to its lowest node. It glides on a spring when
+ * the selection moves, and glows a little brighter while the branch is new, so the judge's idea is obvious at once. */
+function BranchBackdrop({ b, items, fresh }: { b: Branch; items: Item[]; fresh: boolean }) {
+  const xs = [b.x, ...items.map((it) => it.x)];
+  const xe = [b.x + b.w, ...items.map((it) => it.x + it.w)];
+  const ye = [b.y + b.h, ...items.map((it) => it.y + it.h)];
+  const m = 14;
+  const x = Math.min(...xs) + PAD - m, y = b.y + PAD - m;
+  const w = Math.max(...xe) - Math.min(...xs) + 2 * m, h = Math.max(...ye) - b.y + 2 * m;
+  return (
+    <motion.rect
+      initial={false}
+      animate={{ x, y, width: w, height: h, fillOpacity: fresh ? 0.11 : 0.045, strokeOpacity: fresh ? 0.35 : 0 }}
+      transition={{ ...SPRING, fillOpacity: { duration: 1.2 }, strokeOpacity: { duration: 1.2 } }}
+      rx={18}
+      fill="var(--accent)"
+      stroke="var(--accent)"
+      strokeWidth={1.5}
+      pointerEvents="none"
+    />
   );
 }
 
@@ -150,8 +176,8 @@ function Visits({ visits, items, from }: { visits: Visit[]; items: Item[]; from:
             cx={x}
             cy={y}
             r={5}
-            fill={sim ? "#ffffff" : "#8e8e93"}
-            stroke={sim ? "#8e8e93" : "#8e8e93"}
+            fill={sim ? "var(--card)" : "var(--ink-2)"}
+            stroke={sim ? "var(--ink-2)" : "var(--ink-2)"}
             strokeWidth={1}
             style={{ ["--dx" as string]: `${from.x - x}px`, ["--dy" as string]: `${from.y - y}px`, ["--d" as string]: `${v.delayMs}ms` }}
           >
@@ -216,12 +242,13 @@ export function Forest(props: {
         <svg width={W * scale} height={H * scale} viewBox={`${-GUTTER} 0 ${W} ${H}`} className="m-auto block shrink-0">
           {Array.from({ length: f.generations }, (_, g) => (
             <g key={g}>
-              <line x1={-GUTTER + 4} x2={f.width + PAD * 2} y1={f.rowY(g) + PAD - 16} y2={f.rowY(g) + PAD - 16} stroke="#e8e8ed" />
-              <text x={-GUTTER + 4} y={f.rowY(g) + PAD + 16} fill="#a1a1a6" fontSize={15}>
+              <line x1={-GUTTER + 4} x2={f.width + PAD * 2} y1={f.rowY(g) + PAD - 16} y2={f.rowY(g) + PAD - 16} stroke="var(--hairline)" />
+              <text x={-GUTTER + 4} y={f.rowY(g) + PAD + 16} fill="var(--ink-3)" fontSize={15}>
                 gen {g}
               </text>
             </g>
           ))}
+          {focus && <BranchBackdrop b={focus} items={f.items.filter((it) => it.tree_id === focus.tree.id)} fresh={fresh.has(focus.tree.id)} />}
           {f.edges
             .filter((e) => e.status === "branch")
             .map((e) => (
@@ -237,7 +264,7 @@ export function Forest(props: {
               {f.edges
                 .filter((e) => e.tree_id === b.tree.id && e.status !== "branch")
                 .map((e) => (
-                  <path key={e.id} className="tree-edge" d={curve(e.x1, e.y1, e.x2, e.y2)} fill="none" stroke={e.status === "dead" ? "#e5e5ea" : HAIR} strokeWidth={b.expanded ? 1.25 : 1} />
+                  <path key={e.id} className="tree-edge" d={curve(e.x1, e.y1, e.x2, e.y2)} fill="none" stroke={e.status === "dead" ? "var(--hairline)" : HAIR} strokeWidth={b.expanded ? 1.25 : 1} />
                 ))}
               <BranchLabel b={b} sales={salesByTree.get(b.tree.id) ?? 0} fresh={fresh.has(b.tree.id)} onSelect={() => onSelect(b.tree.id)} />
               <g onClick={() => onSelect(b.tree.id)} style={{ cursor: b.expanded ? "default" : "pointer" }}>

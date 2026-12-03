@@ -11,7 +11,7 @@ function Est({ ci, min, max, strong }: { ci: Ci | undefined; min: number; max: n
   return (
     <span className="flex items-center gap-3" title={lo != null && hi != null ? `${est.toFixed(2)} (90% CI ${lo.toFixed(2)} to ${hi.toFixed(2)})` : est.toFixed(2)}>
       <span className="relative h-3 flex-1">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-[#e5e5ea]" />
+        <span className="absolute inset-x-0 top-1/2 h-px bg-[var(--hairline)]" />
         <span className="absolute top-0 h-3 w-px bg-hairline" style={{ left: x(0) }} />
         {lo != null && hi != null && <span className="absolute top-1/2 h-[2px] -translate-y-1/2 rounded bg-ink-3" style={{ left: x(lo), width: `calc(${x(hi)} - ${x(lo)})` }} />}
         <span className={`pop absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${strong ? "bg-accent" : "bg-ink"}`} style={{ left: x(est) }} />
@@ -75,7 +75,7 @@ export function BacktestPanel({ data }: { data: Backtest | null }) {
             </thead>
             <tbody>
               {methods.map((m) => (
-                <tr key={m.id} className="border-t border-[#e5e5ea]">
+                <tr key={m.id} className="border-t border-[var(--hairline)]">
                   <td className="max-w-[12rem] truncate pr-3" title={m.label}>
                     {m.label}
                   </td>

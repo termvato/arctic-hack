@@ -9,7 +9,10 @@ import { POP, SPRING } from "./springs";
 export function latestRound(decisions: AgentDecision[]) {
   const at = decisions.reduce((m, d) => (d.at > m ? d.at : m), "");
   const round = decisions.filter((d) => d.at === at);
-  return { visits: round.length, buys: round.filter((d) => d.buy).length };
+  const by = new Map<string, number>();
+  for (const d of round) if (d.engine) by.set(d.engine, (by.get(d.engine) ?? 0) + 1);
+  const engines = [...by].sort((a, b) => b[1] - a[1]).map(([e, n]) => `${e} ${n}`).join(" · ");
+  return { visits: round.length, buys: round.filter((d) => d.buy).length, engines };
 }
 
 /** The latest buyer round, newest first: who visited, what they did, and why in their own words.
@@ -35,12 +38,12 @@ export function BuyerFeed({ decisions, variants, running }: { decisions: AgentDe
           {rows.map(({ d, key }) => {
             const v = byId.get(d.variant_id);
             return (
-              <motion.div key={key} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING} className="flex gap-3 border-b border-[#ececf0] py-2.5 last:border-b-0">
+              <motion.div key={key} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING} className="flex gap-3 border-b border-[var(--hairline)] py-2.5 last:border-b-0">
                 <motion.span
                   initial={d.buy ? { scale: 0.4 } : false}
                   animate={{ scale: 1 }}
                   transition={POP}
-                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${d.buy ? (d.paid === false ? "border-2 border-sale bg-white" : "bg-sale") : "bg-[#c7c7cc]"}`}
+                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${d.buy ? (d.paid === false ? "border-2 border-sale bg-card" : "bg-sale") : "bg-[var(--ink-3)]"}`}
                   title={d.buy ? (d.paid === false ? "decided to buy, checkout failed" : "bought and paid (CREEM test checkout)") : "passed"}
                 />
                 <div className="min-w-0 flex-1">
@@ -50,9 +53,9 @@ export function BuyerFeed({ decisions, variants, running }: { decisions: AgentDe
                   </div>
                   <div className="line-clamp-2 text-sm leading-snug text-ink-2">“{d.reason}”</div>
                   {(v || d.engine) && (
-                    <div className="mt-0.5 truncate text-xs text-ink-3">
-                      {v?.title}
-                      {d.engine ? ` · ${d.engine}` : ""}
+                    <div className="mt-1 flex items-center gap-2 text-xs text-ink-3">
+                      {d.engine && <span className="shrink-0 rounded-full border border-hairline px-1.5 py-px text-[10px] uppercase tracking-wider">{d.engine}</span>}
+                      <span className="truncate">{v?.title}</span>
                     </div>
                   )}
                 </div>

@@ -37,7 +37,7 @@ export function Planting({ active }: { active: boolean }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={SPRING}
-          className="pointer-events-none absolute inset-x-0 top-6 z-10 mx-auto flex w-fit flex-col items-center gap-3 rounded-2xl border border-hairline bg-white/80 px-8 py-5 backdrop-blur-xl"
+          className="pointer-events-none absolute inset-x-0 top-6 z-10 mx-auto flex w-fit flex-col items-center gap-3 rounded-2xl border border-hairline bg-card/90 px-8 py-5 backdrop-blur-xl"
           role="status"
         >
           <div className="eyebrow">Planting a new branch</div>
@@ -46,7 +46,7 @@ export function Planting({ active }: { active: boolean }) {
               {step[1]}
             </motion.div>
           </AnimatePresence>
-          <div className="h-[3px] w-64 overflow-hidden rounded-full bg-[#e8e8ed]">
+          <div className="h-[3px] w-64 overflow-hidden rounded-full bg-[var(--hairline)]">
             {/* Eases towards 95% over ~9 s; the branch appearing is the real finish. */}
             <motion.div className="h-full rounded-full bg-accent" initial={{ width: "2%" }} animate={{ width: "95%" }} transition={{ duration: 9, ease: [0.1, 0.6, 0.3, 1] }} />
           </div>
