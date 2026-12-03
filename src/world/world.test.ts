@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { REAL, realRate } from "./real";
 import { BuyerType as BuyerTypeSchema, Twin as TwinSchema, type BuyerType, type Exposure, type Need, type Sale, type Twin, type Variant } from "@/contracts";
 import {
   N_TWINS,
@@ -258,4 +259,12 @@ test("conformalBand: null below 4 residuals, covers the point, narrower at large
   expect(band.lo).toBeLessThan(0.1);
   expect(band.hi).toBeGreaterThan(0.1);
   expect(conformalBand(calib, 0.1, 0.4)!.radius).toBeLessThanOrEqual(band.radius);
+});
+
+test("real-shopper scale: an average product lands on the real base rate, better ones above, never near agent rates", () => {
+  expect(realRate(13, 20, 0.65)).toBeCloseTo(REAL.conversion, 3);
+  expect(realRate(18, 20, 0.65)).toBeGreaterThan(REAL.conversion);
+  expect(realRate(2, 20, 0.65)).toBeLessThan(REAL.conversion);
+  expect(realRate(20, 20, 0.65)).toBeLessThan(0.3);
+  expect(realRate(0, 0, 0.65)).toBeCloseTo(REAL.conversion, 3);
 });

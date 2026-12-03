@@ -22,6 +22,7 @@ import { GenSummary, type GenResult } from "./GenSummary";
 import { Button } from "./Button";
 import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, simVisits, type SimRun } from "./market";
+import { realRate } from "@/world/real";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
@@ -79,6 +80,7 @@ export function Dashboard() {
       totalSales: variants.reduce((a, v) => a + (salesBy.get(v.id) ?? 0), 0),
       allSales: state?.sales.length ?? 0,
       allRevenue: (state?.sales ?? []).reduce((a, x) => a + x.amount_cents, 0),
+      allViews: (state?.exposures ?? []).reduce((a, e) => a + e.views, 0),
     };
   }, [state, treeId, sim]);
 
@@ -102,6 +104,13 @@ export function Dashboard() {
   const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
   const nextIsBuyers = stage === 1;
   const round = latestRound(buyers.decisions);
+  // Agent buy rates are not a forecast for people: rescale the best live product to real-shopper level (src/world/real.ts).
+  const real = useMemo(() => {
+    if (!view.allViews) return null;
+    const rated = view.variants.filter((v) => v.status === "live" && (view.viewsBy.get(v.id) ?? 0) > 0);
+    if (!rated.length) return null;
+    return Math.round(1000 * Math.max(...rated.map((v) => realRate(view.salesBy.get(v.id) ?? 0, view.viewsBy.get(v.id) ?? 0, view.allSales / view.allViews))));
+  }, [view]);
 
   const run = async (what: "gen" | "buyers" | "sim") => {
     if (!treeId) return;
@@ -220,7 +229,8 @@ export function Dashboard() {
           <Tile className="col-span-12 md:col-span-4" title="Agent buyers" hint="Reasons" onOpen={() => setSheet("buyers")} i={3}>
             <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
             <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
-            {lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
+            {real ? <div className="mt-1 truncate text-sm text-ink-3" title="Level from 1.6M real shop sessions (REES46); ranking from our agent buyers">real shoppers: about <span className="font-medium text-ink-2">{real} in 1,000</span> · level from 1.6M real sessions</div>
+              : lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
           </Tile>
 
           <Tile className="col-span-12 md:col-span-4" title={`Backtest · ${backtest?.n ?? 19} real launches`} hint="All methods" onOpen={() => setSheet("backtest")} i={4}>
