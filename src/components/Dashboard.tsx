@@ -31,6 +31,7 @@ import { MEASURED } from "./raceData";
 import { Challenge } from "./Challenge";
 import { Punch, Sold, Ticker, useBump } from "./Juice";
 import { Flow, FlowStrip, type FlowData } from "./Flow";
+import { HarshTruth } from "./HarshTruth";
 import { ByModel } from "./ByModel";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
@@ -306,6 +307,7 @@ export function Dashboard() {
           </Tile>
           <Tile className="col-span-12" title="By model · each model is its own agent buyer" i={2}><ByModel decisions={buyers.decisions} variants={view.variants} /></Tile>
 
+          <HarshTruth key={treeId ?? "none"} treeId={treeId} className="col-span-12" />
           <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
             <div className="relative flex min-h-0 flex-1 flex-col">
               <Planting active={planting} />

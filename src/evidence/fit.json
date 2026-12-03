@@ -1,0 +1,66 @@
+{
+ "n": 19,
+ "generated_at": "2026-12-03T14:21:57.822Z",
+ "loo": {
+  "price": -0.131,
+  "world": 0.427,
+  "evidence": -0.016,
+  "both": 0.163
+ },
+ "in_sample": {
+  "price": 0.108,
+  "world": 0.533,
+  "naive": 0.489
+ },
+ "use_evidence": false,
+ "rule": "evidence signals get weight only if twin + signals beats the twin alone by at least 0.1 leave-one-out rank correlation",
+ "means": {
+  "wants": 0.0126,
+  "complains": 0.0616,
+  "served": 0.9188,
+  "hostile": 0.007,
+  "price_position": 0.0304
+ },
+ "sds": {
+  "wants": 0.0214,
+  "complains": 0.0587,
+  "served": 0.0717,
+  "hostile": 0.0214,
+  "price_position": 0.6543
+ },
+ "weights": {
+  "wants": 0,
+  "complains": 0,
+  "served": 0,
+  "hostile": 0,
+  "price_position": 0
+ },
+ "cuts": {
+  "low": 4.722,
+  "high": 5.006
+ },
+ "price_range_cents": [
+  100,
+  4900
+ ],
+ "record": {
+  "weak": {
+   "n": 7,
+   "strong": 1,
+   "middling": 1,
+   "weak": 5
+  },
+  "unclear": {
+   "n": 6,
+   "strong": 3,
+   "middling": 3,
+   "weak": 0
+  },
+  "chance": {
+   "n": 6,
+   "strong": 3,
+   "middling": 2,
+   "weak": 1
+  }
+ }
+}
