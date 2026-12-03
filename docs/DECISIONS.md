@@ -105,3 +105,9 @@ Note: earlier headings in this file are about 2 h ahead of the real clock.
 | **Model decides (now)** | **51 / 53 / 63** | **62 / 79 / 91%** |
 
 - Caveats: this tests the launch/kill rule, not the LLM world model (REES46 products have no descriptions to score). The prior (2.86% conversion, κ 80) was fitted on the same month of data. Visits are split evenly over the live shelf.
+
+## 15:10 EET Results page; out-of-sample check on November
+- Launch-rule test repeated on REES46 cosmetics **November 2019** (7,677 products), with the prior fitted on October only: Primordial 59% of the best possible revenue and a true top-3 final pick 91% of the time; gut 28% and 52%; usual kill rule 37% and 56% (100 visits a round, 20 rounds, 300 trials). October gave 59% / 89%. The result holds on data the prior never saw.
+- Demo app: "Results" button in the header opens the measured results (4 numbers, revenue chart, October/November table, agent-buyer chart, honest limits). Main screen has the Launch-this card, the pilot-buyers dot grid and the simulated-markets grid.
+- Public site (gh-pages) rewritten to the simulate, pilot, decide story with the revenue chart and the SO-101 buy link.
+- Multi-category store data (REES46 marketplace Oct 2019, 1.7 GB) downloaded; processing in the background.

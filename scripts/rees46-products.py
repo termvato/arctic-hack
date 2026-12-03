@@ -17,5 +17,5 @@ for pid, vs in views.items():
     p = sorted(prices[pid])[len(prices[pid]) // 2]
     if p <= 0: continue
     out.append({"id": pid, "cat": cat[pid], "price": p, "n": len(vs), "k": len(buys[pid] & vs)})
-json.dump(out, open("data/rees46/products.json", "w"))
+json.dump(out, open(sys.argv[2] if len(sys.argv) > 2 else "data/rees46/products.json", "w"))
 print(len(out), "products with >= 50 views")

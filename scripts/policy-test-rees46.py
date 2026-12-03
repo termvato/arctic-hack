@@ -14,7 +14,7 @@ from collections import defaultdict
 V = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 R = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 T = int(sys.argv[3]) if len(sys.argv) > 3 else 400
-P = json.load(open("data/rees46/products.json"))
+P = json.load(open(sys.argv[4] if len(sys.argv) > 4 else "data/rees46/products.json"))
 bycat = defaultdict(list)
 for p in P: bycat[p["cat"]].append(p)
 cats = [c for c, L in bycat.items() if len(L) >= 24]
