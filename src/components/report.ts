@@ -6,6 +6,7 @@ import type { AgentDecision } from "@/buyers/agent";
 import type { AppState, BuyerType, Twin, Variant } from "@/contracts";
 import { calibration, gapText, type Calibration } from "@/world/calibration";
 import { REAL } from "@/world/real";
+import { byModel, MODELS } from "./ByModel";
 import { CLEAR_WINNER, pickWinner } from "./Decision";
 import { fmtEur } from "./Label";
 import type { SimRun } from "./market";
@@ -89,9 +90,7 @@ export function priceCurve(variants: Variant[], salesBy: Map<string, number>, re
 
 // ---- 4: who buys and who refuses ----
 
-export const ENGINE_ORDER = ["claude", "deepseek", "glm", "kimi"] as const;
-const ENGINE_NAME: Record<string, string> = { claude: "Claude", deepseek: "DeepSeek", glm: "GLM", kimi: "Kimi" };
-export const engineName = (e: string | undefined) => (e ? (ENGINE_NAME[e] ?? e) : "model not logged");
+export const engineName = (e: string | undefined) => (e ? (MODELS.find((m) => m.engine === e)?.label ?? e) : "model not logged");
 
 export type GroupRow = { key: string; label: string; kind: "human" | "agent" | null; rate: Rate };
 
@@ -113,14 +112,10 @@ export function byBuyerType(ds: AgentDecision[]): GroupRow[] {
   }).sort((a, b) => b.rate.n - a.rate.n || a.label.localeCompare(b.label));
 }
 
-/** Buy decisions per model: always the four buyer models; decisions without a logged engine are counted apart. */
-export function byModel(ds: AgentDecision[]): { rows: GroupRow[]; unlogged: number } {
-  const ok = usable(ds);
-  const rows = ENGINE_ORDER.map((e) => {
-    const mine = ok.filter((d) => d.engine === e);
-    return { key: e, label: ENGINE_NAME[e], kind: null, rate: wilson(mine.filter((d) => d.buy).length, mine.length) };
-  });
-  return { rows, unlogged: ok.filter((d) => !d.engine).length };
+/** Buy decisions per model: the four buyer models from ByModel's `byModel`, with an interval per row. */
+export function modelRows(ds: AgentDecision[], variants: Variant[]): { rows: GroupRow[]; headline: string } {
+  const m = byModel(ds, variants);
+  return { rows: m.models.map((x) => ({ key: x.engine, label: x.label, kind: null, rate: wilson(x.bought, x.visits) })), headline: m.headline };
 }
 
 // Keyword groups, checked in order; rough by design (the same grouping as docs/AGENT_FINDINGS.md section 5).
@@ -233,7 +228,7 @@ export type Report = {
   human: { per1000: number; fromPilot: boolean };
   price: PriceResult;
   buyerTypes: GroupRow[];
-  models: { rows: GroupRow[]; unlogged: number };
+  models: { rows: GroupRow[]; headline: string };
   decisions: number;
   refusals: Refusal[];
   crowd: CrowdResult | null;
@@ -278,7 +273,7 @@ export function buildReport({ state, treeId, decisions, sim }: ReportInput): Rep
     : null;
 
   const ds = decisions.filter((d) => d.tree_id === tree.id && ids.has(d.variant_id));
-  const models = byModel(ds);
+  const models = modelRows(ds, variants);
   const c = calibration(reports);
   const leadN = leadV ? viewsBy.get(leadV.id) ?? 0 : 0;
   const learn = {
@@ -322,7 +317,8 @@ export function risks(r: Report): string[] {
   if (r.verdict && !r.verdict.clear) out.push(`No clear winner: the leader is ahead in only ${pct(r.verdict.sure)} of draws.`);
   if (r.kills === 0) out.push(`No kills: no version has been killed yet over ${r.learn.gens.length} judged generation${r.learn.gens.length === 1 ? "" : "s"}, so selection has not been tested on this idea.`);
   const spread = modelSpread(r.models.rows);
-  if (spread) out.push(`Models disagree: ${spread.low.label} bought ${pct(spread.low.rate.rate)} of visits (${spread.low.rate.n}), ${spread.high.label} ${pct(spread.high.rate.rate)} (${spread.high.rate.n}); intervals do not overlap.`);
+  if (r.models.headline.startsWith("Models disagree")) out.push(`${r.models.headline}.`);
+  else if (spread) out.push(`Models disagree: ${spread.low.label} bought ${pct(spread.low.rate.rate)} of visits (${spread.low.rate.n}), ${spread.high.label} ${pct(spread.high.rate.rate)} (${spread.high.rate.n}); intervals do not overlap.`);
   if (r.price.peakNotFound && r.price.best) out.push(`Peak not found: revenue per visit is still rising at ${fmtEur(r.price.best.price_cents)}, the highest price tested.`);
   if (r.price.points.length === 1) out.push(`One price only: every piloted version costs ${fmtEur(r.price.points[0].price_cents)}, so the price is not tested.`);
   if (r.crowd?.agree === false) out.push(`The simulated crowd disagrees with agent buyers on ${r.crowd.rows.filter((x) => x.disagree).length || "the leading"} version${r.crowd.rows.filter((x) => x.disagree).length === 1 ? "" : "s"}.`);
@@ -363,7 +359,7 @@ export function reportText(r: Report): string {
   else {
     L.push("By buyer type:", ...r.buyerTypes.map((b) => `  ${b.label}${b.kind ? ` (${b.kind})` : ""}: ${rateText(b.rate)}`));
     L.push("By model:", ...r.models.rows.map((m) => `  ${m.label}: ${m.rate.n ? rateText(m.rate) : "no visits"}`));
-    if (r.models.unlogged) L.push(`  (${r.models.unlogged} decisions without a logged model not counted)`);
+    L.push(`  ${r.models.headline}`);
     if (r.refusals.length) L.push("Why they refuse:", ...r.refusals.map((x) => `  ${x.reason}, ${x.count}: ${quote(x.quote.text)} (${x.quote.persona}, ${x.quote.engine})`));
   }
   h("5. Simulated crowd vs pilot");

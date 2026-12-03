@@ -3,7 +3,7 @@ import type { AgentDecision } from "@/buyers/agent";
 import type { AppState, GenerationReport, Variant } from "@/contracts";
 import { mockState } from "@/mock/seed";
 import type { SimRun } from "./market";
-import { buildReport, byModel, crowdVsPilot, perGeneration, priceCurve, reportText, risks, topRefusals, wilson } from "./report";
+import { buildReport, crowdVsPilot, modelRows, perGeneration, priceCurve, reportText, risks, topRefusals, wilson } from "./report";
 import { calibration } from "@/world/calibration";
 
 const v = (id: string, price_cents: number, extra: Partial<Variant> = {}): Variant => ({
@@ -57,10 +57,10 @@ describe("who buys and who refuses", () => {
     d("a", true, "Saves me a day", undefined),
   ];
   it("always has four model rows and skips error rows", () => {
-    const r = byModel(ds);
-    expect(r.rows.map((x) => x.key)).toEqual(["claude", "deepseek", "glm", "kimi"]);
+    const r = modelRows(ds, [v("a", 900)]);
+    expect(r.rows.map((x) => x.key)).toEqual(["claude", "deepseek", "kimi", "glm"]);
     expect(r.rows.find((x) => x.key === "kimi")!.rate.n).toBe(1);
-    expect(r.unlogged).toBe(1);
+    expect(r.rows.find((x) => x.key === "glm")!.rate).toMatchObject({ k: 0, n: 2 });
   });
   it("groups refusals and quotes one verbatim reason each", () => {
     const r = topRefusals(ds);

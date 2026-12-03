@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { AgentDecision } from "@/buyers/agent";
 import type { AppState } from "@/contracts";
 import { BacktestPanel } from "./BacktestPanel";
+import { HarshTruth } from "./HarshTruth";
 import { fmtEur, Label } from "./Label";
 import type { SimRun } from "./market";
 import { RaceChart } from "./RaceChart";
@@ -28,11 +29,9 @@ function useStoredSim(treeId: string | undefined, fresh: SimRun | undefined) {
   return fresh ?? (stored?.tree_id === treeId ? stored : null);
 }
 
-/** Slot for human-market evidence from web research (sentiment and quotes). Renders `<HarshTruth treeId>` once
- * src/components/HarshTruth.tsx exists on main; until then it renders nothing. */
+/** Human-market evidence from web research (sentiment and quotes) for this idea. */
 export function HumanEvidenceSlot({ treeId }: { treeId: string }) {
-  void treeId;
-  return null;
+  return <HarshTruth key={treeId} treeId={treeId} className="mt-6" />;
 }
 
 export function Report({ state, treeId, decisions, sim, backtest }: { state: AppState | null; treeId: string | undefined; decisions: AgentDecision[]; sim?: SimRun; backtest: Backtest | null }) {
@@ -198,7 +197,7 @@ function WhoBuys({ r }: { r: R }) {
             <RateTable head="Buyer type" rows={r.buyerTypes.map((b) => ({ key: b.key, label: b.label, sub: b.kind ?? undefined, rate: b.rate }))} />
             <div>
               <RateTable head="Model" rows={r.models.rows} />
-              {r.models.unlogged > 0 && <div className="mt-1 text-base text-ink-3">{r.models.unlogged} early decisions without a logged model are not in this table.</div>}
+              <div className="mt-2 text-base text-ink-3">{r.models.headline}</div>
             </div>
           </div>
           {r.refusals.length > 0 && (
