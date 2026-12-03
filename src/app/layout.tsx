@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Primordial",
-  description: "Evolves tiny businesses: a market twin picks the launches, agent buyers' test-mode orders decide who survives.",
+  description: "Predicts your launch outcome, whether your buyers are humans or agents: the agent market measured with CREEM test-mode orders, the human market modelled from recorded shop data.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

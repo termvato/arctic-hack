@@ -153,14 +153,10 @@ body {
 .ping-sale { color: var(--sale); animation: ping-halo 1.7s ease-out infinite; }
 @keyframes svg-ping { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
 .svg-ping { transform-box: fill-box; transform-origin: center; animation: svg-ping 1.8s ease-out infinite; }
-/* Winner found: the tile pulses a ring and throws confetti once. */
+/* Winner found: the tile pulses a ring. */
 @keyframes win-pulse { 0%, 100% { box-shadow: 0 0 0 2px var(--sale), 0 0 0 0 rgba(48, 209, 88, 0.5); } 50% { box-shadow: 0 0 0 2px var(--sale), 0 0 34px 6px rgba(48, 209, 88, 0.35); } }
 .win-pulse { animation: win-pulse 1.9s ease-in-out infinite; }
-@keyframes confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.6); } }
-.confetti { position: absolute; left: 50%; top: 45%; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; z-index: 40; animation: confetti 1700ms cubic-bezier(0.1, 0.7, 0.3, 1) var(--d, 0ms) both; }
-/* Combo badge and ticker. */
-@keyframes combo-in { 0% { transform: scale(0.3) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.25) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(-3deg); opacity: 1; } }
-.combo { animation: combo-in 520ms var(--spring-pop) both; }
+/* Ticker. */
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee { display: flex; width: max-content; animation: marquee var(--marquee-s, 60s) linear infinite; }
 .marquee:hover { animation-play-state: paused; }
@@ -172,8 +168,8 @@ body {
 .eq > span { display: inline-block; width: 3px; height: 14px; margin-right: 2px; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: eq 900ms ease-in-out infinite; }
 .eq > span:nth-child(2) { animation-delay: 150ms; } .eq > span:nth-child(3) { animation-delay: 320ms; } .eq > span:nth-child(4) { animation-delay: 480ms; }
 @media (prefers-reduced-motion: reduce) {
-  .sheen::after, .btn-sheen::after, .aurora, .ping, .ping-sale, .svg-ping, .win-pulse, .marquee, .digits, .eq > span, .punch, .shake-out, .combo { animation: none !important; }
-  .coin, .confetti { display: none; }
+  .sheen::after, .btn-sheen::after, .aurora, .ping, .ping-sale, .svg-ping, .win-pulse, .marquee, .digits, .eq > span, .punch, .shake-out { animation: none !important; }
+  .coin { display: none; }
   .digits { -webkit-text-fill-color: currentColor; background: none; }
 }
 @keyframes arrow-nudge { 0%, 100% { transform: translateX(-4px); opacity: 0.55; } 50% { transform: translateX(6px); opacity: 1; } }

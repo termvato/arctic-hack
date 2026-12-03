@@ -67,7 +67,6 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
           <div className="truncate text-xl font-semibold leading-snug" title={pick.v.title}>{pick.v.title}</div>
           <div className="mt-1 flex items-baseline gap-3">
             <span className="text-5xl font-semibold tabular-nums tracking-tight">€{Math.round(price ?? 0)}</span>
-            <span className="truncate text-ink-2">{pick.k} of {pick.n} agent buyers bought</span>
           </div>
         </div>
         <div className="shrink-0 text-right">
@@ -75,7 +74,13 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
           <div className="text-xs text-ink-3">of draws ahead</div>
         </div>
       </div>
-      <div className="mt-2 truncate text-sm text-ink-3">about €{(perVisit ?? 0).toFixed(2)} per agent visit · real shoppers: about {Math.round(pick.real * 1000)} in 1,000</div>
+      <div className="mt-3 text-sm">
+        <div className="font-medium text-ink">Agent market · <span className="text-sale">measured</span></div>
+        <div className="truncate text-ink-2">bought {pick.k} of {pick.n} agent visits · €{(perVisit ?? 0).toFixed(2)} per agent visit</div>
+        <div className="mt-2 border-t border-hairline pt-2 font-medium text-ink">Human market · <span className="text-ink-3">modelled</span></div>
+        <div className="truncate text-ink-2" title="Agent ranking rescaled to the buy-rate level of recorded human shop sessions (REES46)">about {Math.round(pick.real * 1000)} in 1,000 visitors · €{Math.round(pick.real * 1000 * (pick.v.price_cents / 100)).toLocaleString()} per 1,000 visitors</div>
+        <div className="truncate text-xs text-ink-3">modelled from recorded shop data, not measured</div>
+      </div>
       {pick.top.length > 1 && (
         <ol className="mt-3 border-t border-hairline">
           {pick.top.slice(1).map((r, i) => (
