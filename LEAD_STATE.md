@@ -1,15 +1,20 @@
 # LEAD_STATE (Vato's lead Claude session). Read this first after any compaction or restart.
 
-## NOW (updated 11:55 EET, Thu 3 Dec)
-- **Mode: BUILDING.** Vato: commit + push often; review PRs and merge them when check + smoke pass. Keep Vato in the loop with short updates.
-- **Demo:** a judge says an idea, we type it in, and it grows as a new branch on one big tree (Devin's forest view). Real buyers are Claude agents paying through the CREEM test checkout. The simulated crowd runs on Verda.
-- **On main (e298c61):** contracts v2, world v2 (tempered SMC, beta-binomial, posterior, pickLive, conformal), CREEM lane, checkout buyer (PROVEN end to end 11:25), agent buyers + /api/buyers, Kirill's needs/variants/evolve (#7), Devin's forest dashboard (#8). 43 tests pass. Mock loop works on the running app.
-- **In flight:** live end-to-end run (`scripts/live-run.mts`). Agent building `src/sim-buyers` (Verda swarm + /api/sim) on `vato/sim-buyers`. Kirill: pickLive in evolve, N=24 top-up, mock spread, live createTree timing.
-- **Verda:** hosted models at https://inference.verda.com/v1, key in ~/.config/arctic/verda.env + .env.local; model deepseek-4-1-flash-1017.
+## NOW (updated 12:05 EET, Thu 3 Dec; written for compaction)
+- **Mode: BUILDING.** Vato: commit + push often; review PRs and merge them when check + smoke pass; integrate as we build (`docs/protocols/integration.md`); keep Vato in the loop WITH VISUALS (screenshots); check on Kirill often.
+- **Plan + timeline + integration checklist: `docs/PLAN.md`.** Design: `docs/protocols/design.md` (Apple aluminium, white/grey agent dots, colour pops only for events, bare-minimum UI).
+- **On main (9d17cdd):** contracts v2; world v2 (tempered SMC, beta-binomial, posterior, pickLive, conformal); CREEM lane; checkout buyer (proven 11:25); agent buyers + /api/buyers; Kirill's needs/variants/evolve + /api/trees (#7); Devin's forest dashboard (#8); Verda sim swarm + /api/sim (#10). 48 tests pass.
+- **Verda swarm live result (12:00):** 30 personas × 2 rounds, 48 calls in 4.0 s. Buy rate by price: €3 26%, €9 31%, €19 14%, €39 7%, €79 0%, €149 0%. The ranking looks right but the level is about 10x too high (real conversion 1–3%), so a residual calibration in src/world is needed (brief §2).
+- **In flight:**
+  - Live end-to-end run: `scripts/live-run.mts`, background task bu9zgg9n5, Airbnb-hosts idea. Result not read yet.
+  - Backtest agent on `vato/backtest` (PR expected).
+  - Kirill was asked (Slack 1796289284.949129) for status, his possible own dashboard (push it), and the design theme. Earlier asks: pickLive in evolve, N=24 top-up, mock spread, live createTree timing. No reply since 10:49.
+  - Devin: no new task since #8. NEXT: send the aluminium redesign + integration items (Next-generation button, agent dots + reasons from /api/buyers, sim panel from /api/sim, backtest panel).
+- **The dashboard screenshot failed:** `scripts/shot.mts` timed out on page load (the page polls /api/state every 2 s; /api/state itself answers in 0.03 s). Fix: use `waitUntil: "domcontentloaded"`.
 - **Running:** `next dev` PID 3336264 (:3000, mock mode), `creem listen` PID 3336223. Stop by PID only.
+- **Verda:** https://inference.verda.com/v1, model deepseek-4-1-flash-1017; key in ~/.config/arctic/verda.env + .env.local.
 - **Keys to rotate after the hack:** Anthropic (pasted in chat), Verda (pasted in chat), CREEM test, Keenable, Devin.
-- **Backtest:** 19 events in ~/VatoLabs/arctic-express-hack/research/backtest_events.md; `src/backtest/` not started (lead).
-- **Research:** docs/research/prediction-methods.md. Items 6 (eval chart) and 7 (PPI) are not built yet. MiroFish is our foil: it simulates the crowd with no calibration against reality.
+- **Research:** docs/research/prediction-methods.md; items 6 (eval chart) and 7 (PPI) not built. MiroFish = foil.
 
 ## Facts learned (measured today)
 - CREEM `POST /v1/products` returns `product_url` = `https://creem.io/test/product/<id>`; each visit redirects to a fresh checkout, so one QR per variant works, no deploy needed.
