@@ -145,7 +145,7 @@ export async function runAgentBuyers(opts: { tree_id: string; visitsPerVariant?:
   });
 
   // Buys go through the real CREEM test checkout, 3 browsers at a time. The webhook records the sale.
-  const buys = decided.filter((d) => d.buy).slice(0, opts.maxCheckouts ?? 12);
+  const buys = decided.filter((d) => d.buy).slice(0, opts.maxCheckouts ?? Infinity); // no default cap: a capped round censors real sales (12 of 40, 3 Dec)
   const paid = new Map<number, boolean>();
   for (let i = 0; i < buys.length; i += 3) {
     await Promise.all(
