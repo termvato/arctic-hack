@@ -30,6 +30,7 @@
     // pick finalists spread through the grid, and two winners among them
     var fin = [];
     for (var k = 0; k < F; k++) fin.push(Math.min(N - 1, Math.floor((k + 0.5) * N / F + (hash(k) - 0.5) * (N / F) * 0.6)));
+    for (k = 0; k < F; k++) fin[k] = Math.min(N - F + k, Math.max(fin[k], k ? fin[k - 1] + 1 : 0));
     var winners = [fin[Math.floor(F / 4)], fin[Math.floor(F * 3 / 4) - (F > 3 ? 0 : 0)]];
     if (winners[0] === winners[1]) winners[1] = fin[F - 1];
     var V = [];
@@ -67,10 +68,10 @@
     function groupPos(level, i) {
       // level 0: 1 cell, 1: 2, 2: 4, 3: 8, 4: N
       if (level >= 4) return L.pos[i];
-      var g = Math.pow(2, level), size = N / g, gi = Math.floor(i / size), a = Math.floor(gi * size), b = Math.floor((gi + 1) * size);
-      var x = 0, y = 0;
-      for (var j = a; j < b; j++) { x += L.pos[j].x; y += L.pos[j].y; }
-      var n = b - a, cx = x / n, cy = y / n;
+      var g = Math.pow(2, level), gi = Math.floor(i * g / N);
+      var x = 0, y = 0, n = 0;
+      for (var j = 0; j < N; j++) if (Math.floor(j * g / N) === gi) { x += L.pos[j].x; y += L.pos[j].y; n++; }
+      var cx = x / n, cy = y / n;
       if (level === 0) cy = L.mid;
       return { x: cx, y: lerp(L.mid, cy, level / 4) };
     }

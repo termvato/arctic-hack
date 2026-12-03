@@ -37,7 +37,7 @@ export default function Ticker(props) {
     return (
         <div aria-label={items.join(", ")} style={{ ...props.style, width: "100%", overflow: "hidden", background, color, fontFamily: '"Boska", Georgia, serif', fontWeight: 400, fontSize: size, lineHeight: 1.15, letterSpacing: "-0.02em", padding: "0.15em 0" }}>
             <style>{`@keyframes ${id}{from{transform:translate3d(0,0,0)}to{transform:translate3d(-${100 / copies}%,0,0)}}`}</style>
-            <div aria-hidden="true" style={{ display: "flex", width: "max-content", animation: still ? "none" : `${id} ${seconds}s linear infinite`, animationDirection: reverse ? "reverse" : "normal", flexWrap: still && reduce ? "wrap" : "nowrap" }}>
+            <div aria-hidden="true" style={{ display: "flex", width: still && reduce ? "100%" : "max-content", animation: still ? "none" : `${id} ${seconds}s linear infinite`, animationDirection: reverse ? "reverse" : "normal", flexWrap: still && reduce ? "wrap" : "nowrap" }}>
                 {Array.from({ length: still && reduce ? 1 : copies }, (_, i) => row(i))}
             </div>
         </div>
