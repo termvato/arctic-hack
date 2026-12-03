@@ -631,8 +631,20 @@ const H2 = (p: number) => {
  * prediction). At most 2 picks share a product_type; if the variants cannot fill k slots under that cap, the rest are
  * filled by score regardless of type. Deterministic for the same inputs.
  */
-export function pickLive(variants: Variant[], twins: Twin[], buyer_types: BuyerType[], k = 5, draws = 2000): Variant[] {
-  if (variants.length <= k) return [...variants];
+/** How many variants to launch: the fewest whose combined chance of being the revenue-best reaches `cover`
+ *  (Thompson draws `q`), at least 2 (one bet and one challenger) and at most `maxK` (card slots). An unsure model spreads
+ *  its bets wide; a confident one launches few and spends the buyer visits where they decide something. */
+export function liveCount(q: number[], maxK: number, cover = 0.9): number {
+  const sorted = [...q].sort((a, b) => b - a);
+  let acc = 0, n = 0;
+  while (n < sorted.length && acc < cover) acc += sorted[n++];
+  return Math.max(Math.min(2, maxK), Math.min(maxK, n));
+}
+
+/** Choose the shelf. `maxK` is the most cards there is room for; the model decides how many of them to fill (liveCount). */
+export function pickLive(variants: Variant[], twins: Twin[], buyer_types: BuyerType[], maxK = 5, draws = 2000, cover = 0.9): Variant[] {
+  let k = maxK;
+  if (variants.length <= 2) return [...variants];
   const { alive, w } = aliveWeights(twins);
   if (!alive.length) return variants.slice(0, k);
   const P = alive.map((t) => variants.map((v) => clampP(predict(t.params, v, buyer_types))));
@@ -660,6 +672,7 @@ export function pickLive(variants: Variant[], twins: Twin[], buyer_types: BuyerT
     wins[best]++;
   }
   const q = wins.map((x) => x / draws);
+  k = Math.min(liveCount(q, maxK, cover), variants.length);
   const bald = variants.map((_, v) => H2(m[v]) - P.reduce((a, row, j) => a + w[j] * H2(row[v]), 0));
   const maxBald = Math.max(...bald, 1e-12);
   const score = q.map((qv, v) => qv * (1 - qv) + (0.1 * bald[v]) / maxBald);

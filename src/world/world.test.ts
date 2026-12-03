@@ -9,6 +9,7 @@ import {
   lgamma,
   logBB,
   pickLive,
+  liveCount,
   posterior,
   predict,
   rng,
@@ -267,4 +268,11 @@ test("real-shopper scale: an average product lands on the real base rate, better
   expect(realRate(2, 20, 0.65)).toBeLessThan(REAL.conversion);
   expect(realRate(20, 20, 0.65)).toBeLessThan(0.3);
   expect(realRate(0, 0, 0.65)).toBeCloseTo(REAL.conversion, 3);
+});
+
+test("liveCount: an unsure model fills every slot, a confident one launches few, never fewer than 2", () => {
+  expect(liveCount([0.2, 0.2, 0.2, 0.2, 0.2], 5)).toBe(5);
+  expect(liveCount([0.92, 0.05, 0.03], 5)).toBe(2);
+  expect(liveCount([0.6, 0.25, 0.1, 0.05], 5)).toBe(3);
+  expect(liveCount([0.99, 0.01], 1)).toBe(1);
 });
