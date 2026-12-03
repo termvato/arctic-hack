@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { AgentDecision } from "@/buyers/agent";
 import type { BuyerType, Twin, Variant } from "@/contracts";
 import { realRate } from "@/world/real";
+import { useHumanMarket } from "./Humans";
 import { aliveTwins, fitTerms, predictAt } from "./twinCurve";
 import { useCountUp } from "./useCountUp";
 
@@ -57,6 +58,7 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
   const sure = useCountUp(pick ? pick.sure * 100 : null);
   const price = useCountUp(pick ? pick.v.price_cents / 100 : null);
   const perVisit = useCountUp(pick && pick.n ? (pick.v.price_cents * pick.k) / pick.n / 100 : null);
+  const human = useHumanMarket(pick?.v, pick?.real ?? null, pick?.n ?? 0) ?? { rate: pick?.real ?? 0, lo: 0, hi: 0, prior_visits: 0, pilot_visits: 1 }; // the range is shown only while the synthetic panel is the whole estimate
   if (!pick) return <div className="grid flex-1 place-items-center py-6 text-center text-ink-3">Send buyers to see which version to launch.</div>;
   const clear = pick.sure >= CLEAR_WINNER;
   return (
@@ -78,8 +80,8 @@ export function LaunchThis({ pick }: { pick: Pick | null }) {
         <div className="font-medium text-ink">Agent market · <span className="text-sale">measured</span></div>
         <div className="truncate text-ink-2">bought {pick.k} of {pick.n} agent visits · €{(perVisit ?? 0).toFixed(2)} per agent visit</div>
         <div className="mt-2 border-t border-hairline pt-2 font-medium text-ink">Human market · <span className="text-ink-3">modelled</span></div>
-        <div className="truncate text-ink-2" title="Agent ranking rescaled to the buy-rate level of recorded human shop sessions (REES46)">about {Math.round(pick.real * 1000)} in 1,000 visitors · €{Math.round(pick.real * 1000 * (pick.v.price_cents / 100)).toLocaleString()} per 1,000 visitors</div>
-        <div className="truncate text-xs text-ink-3">modelled from recorded shop data, not measured</div>
+        <div className="truncate text-ink-2" title="Synthetic humans as a capped prior, then the pilot's ranking rescaled to the buy-rate level of recorded human shop sessions (REES46). docs/SYNTHETIC_HUMANS.md">about {Math.round(human.rate * 1000)} in 1,000 visitors{human.pilot_visits === 0 && human.hi > human.lo ? ` (${Math.round(human.lo * 1000)}–${Math.round(human.hi * 1000)})` : ""} · €{Math.round(human.rate * 1000 * (pick.v.price_cents / 100)).toLocaleString()} per 1,000 visitors</div>
+        <div className="truncate text-xs text-ink-3">{human.prior_visits > 0 ? `synthetic humans, calibrated to recorded shop data · worth ${human.prior_visits} visits of evidence` : "modelled from recorded shop data, not measured"}</div>
       </div>
       {pick.top.length > 1 && (
         <ol className="mt-3 border-t border-hairline">

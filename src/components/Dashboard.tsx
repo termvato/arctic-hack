@@ -32,6 +32,7 @@ import { Challenge } from "./Challenge";
 import { Punch, Sold, Ticker, useBump } from "./Juice";
 import { Flow, FlowStrip, type FlowData } from "./Flow";
 import { HarshTruth } from "./HarshTruth";
+import { Humans } from "./Humans";
 import { ByModel } from "./ByModel";
 import { Tour } from "./Tour";
 
@@ -310,6 +311,7 @@ export function Dashboard() {
           <Tile className="col-span-12" title="By model · each model is its own agent buyer" i={2}><ByModel decisions={buyers.decisions} variants={view.variants} /></Tile>
 
           <HarshTruth key={treeId ?? "none"} treeId={treeId} className="col-span-12" />
+          <Humans treeId={treeId} leaderId={winner?.v.id} shelfKey={live.map((v) => `${v.id}:${v.price_cents}`).join(",")} className="col-span-12" />
           <Tile data-tour="evolution" className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
             <div className="relative flex min-h-0 flex-1 flex-col">
               <Planting active={planting} />

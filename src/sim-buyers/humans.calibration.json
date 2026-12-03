@@ -1,0 +1,318 @@
+{
+  "calibration": {
+    "prior_visits": 3.1,
+    "prior_reason": "cap 20 visits x level (held-out products predicted within x1.40, median) x shape (median rank correlation 0.30 between synthetic and recorded price response)",
+    "offset": -0.3249,
+    "offset_spread": 0.3724,
+    "engine": "claude-haiku-5-5",
+    "fitted_on": "5 products x 5 recorded prices (REES46 multi-category store, Oct 2019), 3745 synthetic humans",
+    "held_out_ratio": 0.946,
+    "shape_transfers": false
+  },
+  "check": {
+    "at": "2026-12-03T14:51:50.563Z",
+    "people_per_price": 150,
+    "synthetic_humans": 3745,
+    "median_shape": 0.3,
+    "products": [
+      {
+        "id": "3601485",
+        "name": "lg washing machine",
+        "levels": [
+          {
+            "price": 290.15,
+            "syn_n": 149,
+            "syn_k": 7,
+            "syn_consider": 102,
+            "human_n": 1457,
+            "human_k": 86
+          },
+          {
+            "price": 297.73,
+            "syn_n": 150,
+            "syn_k": 6,
+            "syn_consider": 106,
+            "human_n": 1704,
+            "human_k": 66
+          },
+          {
+            "price": 308.63,
+            "syn_n": 150,
+            "syn_k": 7,
+            "syn_consider": 104,
+            "human_n": 6950,
+            "human_k": 322
+          },
+          {
+            "price": 320.44,
+            "syn_n": 150,
+            "syn_k": 6,
+            "syn_consider": 108,
+            "human_n": 1395,
+            "human_k": 34
+          },
+          {
+            "price": 357.76,
+            "syn_n": 150,
+            "syn_k": 5,
+            "syn_consider": 98,
+            "human_n": 1100,
+            "human_k": 48
+          }
+        ],
+        "shape_rate": 0.6668859288553503,
+        "shape_soft": -0.6155870112510925,
+        "shape_revenue": 0.3,
+        "syn_rate": 0.04138851802403204,
+        "human_rate": 0.044105981278756146
+      },
+      {
+        "id": "1005157",
+        "name": "xiaomi smartphone",
+        "levels": [
+          {
+            "price": 269.93,
+            "syn_n": 150,
+            "syn_k": 4,
+            "syn_consider": 108,
+            "human_n": 4417,
+            "human_k": 109
+          },
+          {
+            "price": 277.97,
+            "syn_n": 150,
+            "syn_k": 2,
+            "syn_consider": 98,
+            "human_n": 630,
+            "human_k": 14
+          },
+          {
+            "price": 282.89,
+            "syn_n": 150,
+            "syn_k": 2,
+            "syn_consider": 100,
+            "human_n": 4025,
+            "human_k": 69
+          },
+          {
+            "price": 290.84,
+            "syn_n": 149,
+            "syn_k": 3,
+            "syn_consider": 99,
+            "human_n": 5900,
+            "human_k": 71
+          },
+          {
+            "price": 334.6,
+            "syn_n": 150,
+            "syn_k": 2,
+            "syn_consider": 87,
+            "human_n": 3507,
+            "human_k": 45
+          }
+        ],
+        "shape_rate": 0.22360679774997896,
+        "shape_soft": 0.3,
+        "shape_revenue": 0,
+        "syn_rate": 0.017356475300400534,
+        "human_rate": 0.016667568591373992
+      },
+      {
+        "id": "1201504",
+        "name": "samsung tablet",
+        "levels": [
+          {
+            "price": 155.73,
+            "syn_n": 150,
+            "syn_k": 11,
+            "syn_consider": 98,
+            "human_n": 484,
+            "human_k": 16
+          },
+          {
+            "price": 159,
+            "syn_n": 150,
+            "syn_k": 9,
+            "syn_consider": 114,
+            "human_n": 2199,
+            "human_k": 111
+          },
+          {
+            "price": 163.54,
+            "syn_n": 149,
+            "syn_k": 11,
+            "syn_consider": 92,
+            "human_n": 4032,
+            "human_k": 230
+          },
+          {
+            "price": 166.8,
+            "syn_n": 150,
+            "syn_k": 9,
+            "syn_consider": 97,
+            "human_n": 805,
+            "human_k": 56
+          },
+          {
+            "price": 169.27,
+            "syn_n": 150,
+            "syn_k": 8,
+            "syn_consider": 98,
+            "human_n": 540,
+            "human_k": 20
+          }
+        ],
+        "shape_rate": 0.10259783520851541,
+        "shape_soft": -0.1,
+        "shape_revenue": 0.2,
+        "syn_rate": 0.06408544726301736,
+        "human_rate": 0.05372208436724566
+      },
+      {
+        "id": "1801712",
+        "name": "lg TV",
+        "levels": [
+          {
+            "price": 366.8,
+            "syn_n": 149,
+            "syn_k": 5,
+            "syn_consider": 95,
+            "human_n": 2472,
+            "human_k": 122
+          },
+          {
+            "price": 373.21,
+            "syn_n": 150,
+            "syn_k": 6,
+            "syn_consider": 100,
+            "human_n": 1127,
+            "human_k": 43
+          },
+          {
+            "price": 378.36,
+            "syn_n": 150,
+            "syn_k": 5,
+            "syn_consider": 97,
+            "human_n": 1971,
+            "human_k": 77
+          },
+          {
+            "price": 398.72,
+            "syn_n": 150,
+            "syn_k": 6,
+            "syn_consider": 104,
+            "human_n": 302,
+            "human_k": 13
+          },
+          {
+            "price": 405.67,
+            "syn_n": 150,
+            "syn_k": 5,
+            "syn_consider": 101,
+            "human_n": 376,
+            "human_k": 7
+          }
+        ],
+        "shape_rate": 0.31622776601683794,
+        "shape_soft": -0.3,
+        "shape_revenue": -0.3,
+        "syn_rate": 0.036048064085447265,
+        "human_rate": 0.04193341869398207
+      },
+      {
+        "id": "6300680",
+        "name": "redmond kettle",
+        "levels": [
+          {
+            "price": 26.13,
+            "syn_n": 150,
+            "syn_k": 18,
+            "syn_consider": 91,
+            "human_n": 3272,
+            "human_k": 161
+          },
+          {
+            "price": 28.29,
+            "syn_n": 150,
+            "syn_k": 15,
+            "syn_consider": 89,
+            "human_n": 2622,
+            "human_k": 117
+          },
+          {
+            "price": 30.86,
+            "syn_n": 150,
+            "syn_k": 11,
+            "syn_consider": 93,
+            "human_n": 340,
+            "human_k": 11
+          },
+          {
+            "price": 31.76,
+            "syn_n": 149,
+            "syn_k": 13,
+            "syn_consider": 90,
+            "human_n": 507,
+            "human_k": 16
+          },
+          {
+            "price": 33.44,
+            "syn_n": 150,
+            "syn_k": 8,
+            "syn_consider": 85,
+            "human_n": 979,
+            "human_k": 47
+          }
+        ],
+        "shape_rate": 0.3,
+        "shape_soft": 0.3,
+        "shape_revenue": 0,
+        "syn_rate": 0.08678237650200267,
+        "human_rate": 0.04559585492227979
+      }
+    ],
+    "held_out": [
+      {
+        "id": "3601485",
+        "name": "lg washing machine",
+        "offset_without_it": -0.416410824865285,
+        "predicted_rate": 0.031448582350113226,
+        "recorded_rate": 0.044105981278756146,
+        "ratio": 0.7130230739308046
+      },
+      {
+        "id": "1005157",
+        "name": "xiaomi smartphone",
+        "offset_without_it": -0.3340020960945689,
+        "predicted_rate": 0.01577536957851238,
+        "recorded_rate": 0.016667568591373992,
+        "ratio": 0.9464709559783451
+      },
+      {
+        "id": "1201504",
+        "name": "samsung tablet",
+        "offset_without_it": -0.3363827874137415,
+        "predicted_rate": 0.05114495466819974,
+        "recorded_rate": 0.05372208436724566,
+        "ratio": 0.9520284864334639
+      },
+      {
+        "id": "1801712",
+        "name": "lg TV",
+        "offset_without_it": -0.37989600479985963,
+        "predicted_rate": 0.02633127554203052,
+        "recorded_rate": 0.04193341869398207,
+        "ratio": 0.6279305709412469
+      },
+      {
+        "id": "6300680",
+        "name": "redmond kettle",
+        "offset_without_it": -0.1498901324409338,
+        "predicted_rate": 0.09018370611971281,
+        "recorded_rate": 0.04559585492227979,
+        "ratio": 1.9778926455800652
+      }
+    ],
+    "span_ok": 0.9957276368491321
+  }
+}

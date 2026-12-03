@@ -1,0 +1,4811 @@
+{
+ "tree_id": "tree-eb5c3e8275",
+ "generation": 10,
+ "idea": "a dataset of 140 real measured servo trajectories from an SO-101 robot arm (Feetech STS3215) plus fitted simulation twin parameters, for robotics teams and their AI agents doing sim-to-real",
+ "at": "2026-12-03T14:42:13.605Z",
+ "origin": "recorded",
+ "engine": "claude-haiku-5-5",
+ "n": 119,
+ "skipped": 1,
+ "calls": 247,
+ "ms": 59208,
+ "versions": [
+  {
+   "id": "v-ddadba7b81",
+   "title": "SO-101 Servo Trajectory Pack: 140 Measured Runs + Fitted Twin Parameters",
+   "price_cents": 5600
+  },
+  {
+   "id": "v-71fdeb5cc5",
+   "title": "SO-101 Servo Trajectory Pack: 140 Measured Runs + Fitted Twin Parameters",
+   "price_cents": 4900
+  },
+  {
+   "id": "v-33f51656b1",
+   "title": "SO-101 Sim Twin Loader: Drop-in MuJoCo and Isaac Parameters",
+   "price_cents": 4900
+  },
+  {
+   "id": "v-df44cadf2c",
+   "title": "Trajectory Error Scorecard: Measure Your Sim Against 140 Real Runs",
+   "price_cents": 3900
+  },
+  {
+   "id": "v-6bef2561fd",
+   "title": "Lab Team Sim-to-Real Validation Playbook for Low-Cost Arms",
+   "price_cents": 2400
+  }
+ ],
+ "rows": [
+  {
+   "human_id": "h1",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, comfortable income, lives in Finland. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has nothing for this yet. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac7.65 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all far above what I'd spend, and they're aimed at research teams and ML engineers, not someone building an SO-101 for fun. I don't need servo trajectory data or a sim validation playbook, so I'm closing the tab, though I might remember the SO-101 twin loader if I ever get into simulation.",
+   "span": "so I'm closing the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h2",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in Germany. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has an older or weaker one and sometimes thinks about replacing it. Buys quickly once something looks right. Would stretch to about \u20ac4.97 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all research and lab tools, and even the cheapest one is ten times what I'd stretch to for a hobby arm. I don't need 140 measured runs or a sim-to-real playbook for a SO-101 on my desk, so I'm closing the tab.",
+   "span": "I'm closing the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h3",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, tight budget, lives in Germany. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Waits for a discount. Would stretch to about \u20ac6.11 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Almost all of this is written for research labs and robotics startups, not someone tinkering with an SO-101 at home. Even the cheapest one, at \u20ac24, is four times what I'd stretch to, and my current setup already does the job well enough. I'm closing the tab and won't bother coming back unless something drops to a real discount.",
+   "span": "I'm closing the tab and won't bother coming back unless something drops to a real discount.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h4",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, comfortable income, lives in Spain. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac10.14 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Ugh, these are all way above what I'd spend on this, and the cheapest is still more than double my stretch. The trajectory data looks decent, but my current setup already covers what I need, so I'm closing the tab and maybe bookmarking the page in case I ever need the 140-run dataset for a paper.",
+   "span": "these are all way above what I'd spend on this",
+   "span_ok": true
+  },
+  {
+   "human_id": "h5",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, middle income, lives in France. Startup robotics engineer; cares about accuracy, time saved, trust. Has nothing for this yet. Buys quickly once something looks right. Would stretch to about \u20ac47.43 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The 140 measured runs are exactly what I'd want for checking our sim, but the Scorecard at",
+   "span": "are exactly what I'd want for checking our sim, but the Scorecard at",
+   "span_ok": true
+  },
+  {
+   "human_id": "h6",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, nurse, comfortable income, lives in Sweden. Not looking for this: is looking for something else and landed here. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a nurse in Sweden, not a robotics person, so I have no use for servo trajectory files or MuJoCo tooling, and I came here by accident looking for something else. I don't know this shop and none of these products is from a brand I trust, so I'm not buying any of them. I'll just close the tab and go back to what I was actually searching for.",
+   "span": "I'm not buying any of them. I'll just close the tab and go back to what I was actually searching for.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h7",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, student, middle income, lives in Sweden. Not looking for this: is looking for something else and landed here. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all robotics simulation data and tooling, and I came looking for something else, so none of it is for me. The same data pack showing up at \u20ac49 and \u20ac56 is a bit odd, but it doesn't change whether I need it. I close the tab and go back to searching.",
+   "span": "none of it is for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h8",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, call-centre agent, middle income, lives in Spain. Not looking for this: is checking it for a friend, not to buy. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Honestly, most of this is over my head: MuJoCo, STS3215 servos, sim-to-real. I can see it's for robotics people, not for me, so I'd send the link to my friend, who's the one who needs it. I'd leave the page now and maybe bookmark it so I can check it with him later.",
+   "span": "maybe bookmark it so I can check it with him later",
+   "span_ok": true
+  },
+  {
+   "human_id": "h10",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, comfortable income, lives in Germany. Startup robotics engineer; cares about accuracy, time saved, trust. Has nothing for this yet. Waits for a discount. Would stretch to about \u20ac46.56 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The Trajectory Error Scorecard at \u20ac39 is the one that fits what I'd actually use, since I care about measuring sim gap, and it's under my ceiling. But I'd want to see whether it runs on my own simulator and reference commands before paying anything, and I usually wait for a discount anyway. So I'",
+   "span": "The Trajectory Error Scorecard at \u20ac39 is the one that fits what I'd actually use",
+   "span_ok": true
+  },
+  {
+   "human_id": "h11",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, tight budget, lives in Netherlands. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac6.54 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I can see the data pack (option 5) is aimed at someone like me, but at \u20ac49 it's about seven times what I'd stretch to, and I already have a setup that covers this well enough. I'll close the tab, maybe bookmark it in case my current pipeline falls over, and read a few reviews before I ever think about spending money here.",
+   "span": "at \u20ac49 it's about seven times what I'd stretch to, and I already have a setup that covers this well enough. I'll close the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h12",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, stay-at-home parent, middle income, lives in Spain. Not looking for this: clicked a link out of curiosity. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a stay-at-home parent in Spain, and I have no robot arms, no simulator, and no idea what \"STS3215 servo\" or \"MuJoCo\" even means, so this page is basically in another language to me. Nothing here is for me, and I don't need any of it, so I'm closing the tab without buying anything and I won't be coming back to it.",
+   "span": "Nothing here is for me, and I don't need any of it, so I'm closing the tab without buying anything and I won't be coming back to it.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h13",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, middle income, lives in Portugal. Robotics research student; cares about price, reproducibility, documentation. Has nothing for this yet. Waits for a discount. Would stretch to about \u20ac19.29 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The student version of the trajectory pack is at \u20ac49, and even the cheapest thing here, the \u20ac24 playbook, is aimed at lab managers and is still over what I'd spend. I'll leave, but I'll bookmark the trajectory pack and check back in case it drops in a sale.",
+   "span": "I'll bookmark the trajectory pack and check back in case it drops in a sale",
+   "span_ok": true
+  },
+  {
+   "human_id": "h14",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Sweden. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Sticks to brands and shops already trusted. Would stretch to about \u20ac22.43 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Everything here is above the \u20ac22 or so I'd spend on something like this, and my current setup already does the job well enough. The Playbook at \u20ac24 is the closest, so I'll bookmark the page in case my budget changes, and then I'll leave.",
+   "span": "Everything here is above the \u20ac22 or so I'd spend on something like this, and my current setup already does the job well enough.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h15",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in France. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac7.11 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is under \u20ac24, and I'd only stretch to about \u20ac7, so none of these are for me right now. The trajectory pack is the most relevant, but I already have a dataset that covers what I need, so I'll note the page and leave.",
+   "span": "none of these are for me right now",
+   "span_ok": true
+  },
+  {
+   "human_id": "h16",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in France. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac3.90 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all data packs and tools for research teams and sim engineers, and I just want to build and tune my arm, so none of them fits me. The cheapest one, the \u20ac39 scorecard, is still well above what I'd spend on something I don't need, so I'll close the tab and maybe come back if I ever start doing serious sim work.",
+   "span": "none of them fits me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h17",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, comfortable income, lives in Poland. Robotics research student; cares about price, reproducibility, documentation. Has nothing for this yet. Sticks to brands and shops already trusted. Would stretch to about \u20ac16.34 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all way above what I'd spend on this, and I don't have a use for a full 140-run dataset yet anyway. I'd rather generate my own measurements on our arm, since reproducibility matters more to me than a bundle someone else collected. I'm closing the tab and will check the SO-101 community repos for free trajectory data instead.",
+   "span": "These are all way above what I'd spend on this, and I don't have a use for a full 140-run dataset yet anyway.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h18",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, tight budget, lives in Ireland. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac2.85 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is for someone like me. The cheapest option is \u20ac24 for a lab team's sign-off process, and the data packs are \u20ac49 and up for research teams, and I already have a sim setup that works well enough for my SO-101. I'm closing the tab and won't be back unless I hit a real fidelity problem.",
+   "span": "Nothing here is for someone like me.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h19",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, office administrator, middle income, lives in Netherlands. Not looking for this: is killing time browsing. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm an office administrator browsing for fun, and this is all robotics simulation data for engineers, so none of it is for me. I'd close the tab without buying anything, since I have no use for servo trajectories or MuJoCo parameters and I only stick with shops I already know.",
+   "span": "I'd close the tab without buying anything",
+   "span_ok": true
+  },
+  {
+   "human_id": "h20",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, middle income, lives in Ireland. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac6.85 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all built for robotics engineers and research teams, and I'm a hobbyist who already has a setup that works fine. The cheapest one is \u20ac24, which is far above the few euro I'd spend on something like this, so I'm closing the tab.",
+   "span": "I'm closing the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h21",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, comfortable income, lives in Germany. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Waits for a discount. Would stretch to about \u20ac9.31 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The trajectory pack is what I'd want for my research, but \u20ac49 is far above the \u20ac9 I'd stretch to, and I already have a dataset that works well enough. The same pack is also listed at \u20ac56 further down, which makes the pricing look arbitrary, so I'll bookmark it in case there's a discount and otherwise close the tab.",
+   "span": "so I'll bookmark it in case there's a discount and otherwise close the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h22",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, middle income, lives in France. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac4.39 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "The 140 measured runs with fitted parameters look well documented, but the cheapest version is \u20ac49, which is above what I'd stretch to, and I already have a setup that's good enough for my thesis. The \u20ac24 playbook is written for",
+   "span": "the cheapest version is \u20ac49, which is above what I'd stretch to, and I already have a setup that's good enough for my thesis",
+   "span_ok": true
+  },
+  {
+   "human_id": "h23",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, tight budget, lives in Finland. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac25.56 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "The data pack is exactly what a research student might want, but at \u20ac49 or \u20ac56 it's double what I'd stretch to, and the same pack is listed at two different pr",
+   "span": "it's double what I'd stretch to",
+   "span_ok": true
+  },
+  {
+   "human_id": "h24",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, marketing manager, middle income, lives in Portugal. Not looking for this: is checking it for a friend, not to buy. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "This is clearly for robotics people, not me, but I'm checking it for a friend who's a robotics student, and the one that fits them is the \u20ac49 trajectory pack. I'd notice that the same listing shows up at two different prices, so I wouldn't trust either number, and I'm not paying full price for something I'm only checking. I'll send my friend the link and leave, and if I come back I'll wait for a discount.",
+   "span": "the one that fits them is the \u20ac49 trajectory pack. ... I'll send my friend the link and leave, and if I come back I'll wait for a discount.",
+   "span_ok": false
+  },
+  {
+   "human_id": "h25",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, small business owner, tight budget, lives in Portugal. Not looking for this: clicked a link out of curiosity. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a small business owner in Portugal on a tight budget, and this is all robotics data and tooling I have no use for, so my first thought is that I clicked the wrong link out of curiosity. Nothing here helps me run my shop, and the options at \u20ac39 to \u20ac56 are a lot of money for files aimed at research teams and sim engineers. I'll close the tab and leave without buying anything.",
+   "span": "I'll close the tab and leave without buying anything.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h26",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, retired, middle income, lives in Finland. Not looking for this: clicked a link out of curiosity. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all robotics engineering jargon, and I have no use for servo trajectory data or simulation tools. I don't know these shops or brands, so I'm closing the page and going back to my coffee.",
+   "span": "I have no use for servo trajectory data or simulation tools. I don't know these shops or brands, so I'm closing the page",
+   "span_ok": true
+  },
+  {
+   "human_id": "h27",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, stay-at-home parent, middle income, lives in Italy. Not looking for this: clicked a link out of curiosity. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a stay-at-home parent in Italy and I have no robot arm, no simulator, and no use for any of this, so I'd just be curious about what these things are. Nothing here is for me, and I'd normally read reviews for days before spending on something I don't need, so I'm leaving the page now.",
+   "span": "Nothing here is for me, and I'd normally read reviews for days before spending on something I don't need, so I'm leaving the page now.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h28",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Portugal. Robotics research student; cares about price, reproducibility, documentation. Has an older or weaker one and sometimes thinks about replacing it. Sticks to brands and shops already trusted. Would stretch to about \u20ac15.88 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Measured servo data with fitted parameters is exactly the kind of documentation I care about, but every option here starts at \u20ac24, well above the \u20ac15.88 I'd stretch to. The team playbook and the scorecard aren't for a solo student, so I'll save the trajectory pack's name in case my lab wants it, and close the tab.",
+   "span": "every option here starts at \u20ac24, well above the \u20ac15.88 I'd stretch to. The team playbook and the scorecard aren't for a solo student, so I'll save the trajectory pack's name in case my lab wants it, and close the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h29",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, middle income, lives in Netherlands. Robotics research student; cares about price, reproducibility, documentation. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac9.50 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Everything here is far above the roughly \u20ac9.50 I'd stretch to, and the trajectory pack is the one that actually matches my work, so I'd want to read the fit-quality report before anything else. I'll bookmark the page and check whether there's a free sample or a cheaper version, but I'm not buying today. I'm leaving now.",
+   "span": "I'll bookmark the page and check whether there's a free sample or a cheaper version, but I'm not buying today.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h30",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, shop assistant, tight budget, lives in Sweden. Not looking for this: is killing time browsing. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all robotics simulation stuff, and I'm a shop assistant with no use for any of it, so none of these are for me. I was only killing time, so I'll close the tab and go make dinner.",
+   "span": "none of these are for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h31",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, tight budget, lives in Ireland. Robotics research student; cares about price, reproducibility, documentation. Has an older or weaker one and sometimes thinks about replacing it. Waits for a discount. Would stretch to about \u20ac14.25 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Nothing here is close to the \u20ac14 I'd stretch to, and even the student version is \u20ac49 for data I don't urgently need yet. My current setup mostly works, so I'll bookmark the page in case there's a sale, and close the tab.",
+   "span": "I'll bookmark the page in case there's a sale",
+   "span_ok": true
+  },
+  {
+   "human_id": "h32",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, warehouse worker, tight budget, lives in Netherlands. Not looking for this: is checking it for a friend, not to buy. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Robot servo data and simulator tools for robotics engineers, none of which I understand or need, so this isn't for me. I'll tell my friend it's a niche thing made for people who build robot arms, and if they want it, they should check whether it's something they actually use. I'm closing the page.",
+   "span": "this isn't for me. I'll tell my friend it's a niche thing made for people who build robot arms, and if they want it, they should check whether it's something they actually use. I'm closing the page.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h33",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, tight budget, lives in Netherlands. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac8.32 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Every option here is at least \u20ac24, and I'm not paying more than \u20ac8.32 for this kind of thing. The trajectory pack at \u20ac49 is the one that fits my work, but I already have a setup that does the job, so I don't need to replace it. I'll bookmark the \u20ac49 pack in case my current data runs out, and I'm leaving the page.",
+   "span": "I'll bookmark the \u20ac49 pack in case my current data runs out",
+   "span_ok": true
+  },
+  {
+   "human_id": "h34",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, middle income, lives in Portugal. Startup robotics engineer; cares about accuracy, time saved, trust. Has an older or weaker one and sometimes thinks about replacing it. Waits for a discount. Would stretch to about \u20ac63.74 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The sim-to-real stuff is what I care about, but I already have a twin setup that mostly works, and I'd want to see the fit-quality report before paying for anyone's measured data. The Twin Loader at \u20ac49 looks useful if my pipeline is actually painful, so I'll bookmark it and check back for a discount instead of buying today.",
+   "span": "I'll bookmark it and check back for a discount instead of buying today",
+   "span_ok": true
+  },
+  {
+   "human_id": "h35",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, tight budget, lives in Spain. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has an older or weaker one and sometimes thinks about replacing it. Sticks to brands and shops already trusted. Would stretch to about \u20ac4.04 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all aimed at research labs and sim-to-real teams, and I just want a better SO-101 build for my hobby. Nothing here is going to help me pick better servos or make my current arm easier to use, and the cheapest one is still over what I'd spend. I'm closing the tab and won't be back for this.",
+   "span": "I'm closing the tab and won't be back for this.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h36",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, retired, comfortable income, lives in Germany. Not looking for this: clicked a link out of curiosity. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm 67, retired, and I have no robot arm, no lab, and no use for MuJoCo or Isaac Sim, so none of these five is for me. I'd guess these are data and tools for robotics engineers, and I can't judge whether any of them is good, so I'm not buying. I'm closing the tab and won't be coming back to it.",
+   "span": "none of these five is for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h37",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, tight budget, lives in Sweden. Startup robotics engineer; cares about accuracy, time saved, trust. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac16.27 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Every one of these is above the roughly \u20ac16 I'd stretch to, and the cheapest is \u20ac24, so I can't buy anything here today anyway. The Sim Twin Loader would save me real setup time, but I'd want to read reviews and check that the parameters match my STS3215s before paying \u20ac49. I'll bookmark the page, check back in a few days, and leave.",
+   "span": "I'll bookmark the page, check back in a few days, and leave.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h38",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, tight budget, lives in Italy. Startup robotics engineer; cares about accuracy, time saved, trust. Has an older or weaker one and sometimes thinks about replacing it. Compares prices on several sites before buying anything. Would stretch to about \u20ac37.45 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "The data packs are well above what I'd spend, and I don't need 140 raw runs when my own sim already gets me most of the way. The \u20ac24 playbook is the only one under my limit, but it's a checklist I could",
+   "span": "The data packs are well above what I'd spend, and I don't need 140 raw runs when my own sim already gets me most of the way.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h39",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, middle income, lives in Germany. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac10.75 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is for a hobbyist with a working setup. These are research and QA tools priced at \u20ac24 to \u20ac56, and I'd have to stretch to about \u20ac10.75 even for something I actually needed. I'll close the tab and leave.",
+   "span": "Nothing here is for a hobbyist with a working setup. I'll close the tab and leave.",
+   "span_ok": false
+  },
+  {
+   "human_id": "h40",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, tight budget, lives in Germany. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has an older or weaker one and sometimes thinks about replacing it. Waits for a discount. Would stretch to about \u20ac9.83 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all research and QA tools, and the cheapest is \u20ac24, more than double what I'd stretch to for something like this. I'm a hobbyist with an older SO-101, not a lab validating sim fidelity, so I'd never use any of them. I'm closing the tab.",
+   "span": "I'm closing the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h41",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, middle income, lives in Italy. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has nothing for this yet. Compares prices on several sites before buying anything. Would stretch to about \u20ac10.08 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is close to the ten euros I'd stretch to, and the cheapest is \u20ac24 for a validation checklist meant for lab managers. These are simulation and research tools, and I just want to build and use my SO-101 at home. I'll close the page and keep looking for something simpler.",
+   "span": "Nothing here is close to the ten euros I'd stretch to",
+   "span_ok": true
+  },
+  {
+   "human_id": "h42",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, middle income, lives in Germany. Robotics research student; cares about price, reproducibility, documentation. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac9.01 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The 140 measured SO-101 runs are exactly the kind of data I'd want for my thesis, and the fit-quality report would help me document things properly. But even the cheapest option is \u20ac49, five times what I'd stretch to, so I'm not buying anything today. I'll bookmark the Servo Trajectory Pack, check whether the data is published openly somewhere, and come back if it's still relevant after I've read some reviews.",
+   "span": "I'll bookmark the Servo Trajectory Pack, check whether the data is published openly somewhere, and come back if it's still relevant after I've read some reviews.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h43",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, tight budget, lives in France. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac4.99 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Clean measured trajectories with a fit-quality report is what I'd want for reproducibility, and option 5 is written for someone like me. But at \u20ac49 it's about ten times what I'd stretch to, and my current setup already does the",
+   "span": "at \u20ac49 it's about ten times what I'd stretch to, and my current setup already does the",
+   "span_ok": true
+  },
+  {
+   "human_id": "h44",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, middle income, lives in Poland. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac12.09 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all research and engineering datasets and tools, and even the cheapest one at \u20ac24 is double what I'd spend on something like this. I already have a setup that handles my SO-101 servo tuning well enough, so I don't need replacement data or a sim validation process. I'm closing the tab.",
+   "span": "I'm closing the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h45",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, comfortable income, lives in Portugal. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has nothing for this yet. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac6.62 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Hmm, these are all way above what I'd spend, even the cheapest at \u20ac24 is nearly four times my limit. The Sim Twin Loader is the only one that sounds like something a hobbyist would use, but \u20ac49 for a small Python package is too much for me, so I'm closing the tab and maybe bookmarking it in case I ever need sim parameters for my SO-101.",
+   "span": "so I'm closing the tab and maybe bookmarking it in case I ever need sim parameters",
+   "span_ok": true
+  },
+  {
+   "human_id": "h46",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, tight budget, lives in Germany. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has nothing for this yet. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac8.88 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is anywhere near the \u20ac8.88 I'd spend, and most of this is written for research teams and simulation engineers, not someone who builds an SO-101 in the evenings. The servo trajectory data is interesting, but I'd want to read reviews for a few days before paying anything like that, so I'll bookmark the page and leave.",
+   "span": "Nothing here is anywhere near the \u20ac8.88 I'd spend",
+   "span_ok": true
+  },
+  {
+   "human_id": "h47",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, teacher, middle income, lives in France. Not looking for this: clicked a link out of curiosity. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Ce sont des donn\u00e9es et des outils pour des ing\u00e9nieurs en robotique, rien pour moi ni pour mes \u00e9l\u00e8ves, et je ne vois pas l'int\u00e9r\u00eat de payer 24 \u00e0 56 \u20ac pour \u00e7a. Je n'ai pas de bras robotique \u00e0 simuler, donc je ferme l'onglet sans rien acheter. Si l'un de ces produits descendait \u00e0 10 \u20ac avec un code promo, je le regarderais peut-\u00eatre, mais ce n'est pas le cas.",
+   "span": "rien pour moi ni pour mes \u00e9l\u00e8ves, et je ne vois pas l'int\u00e9r\u00eat de payer 24 \u00e0 56 \u20ac pour \u00e7a. Je n'ai pas de bras robotique \u00e0 simuler, donc je ferme l'onglet sans rien acheter.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h48",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, retired, middle income, lives in Netherlands. Not looking for this: is killing time browsing. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all robotics jargon about servo motors and simulators, and I have no robot arm or lab to use any of it on. I'm just killing time, so I'll close this tab and go back to my coffee.",
+   "span": "I'll close this tab and go back to my coffee",
+   "span_ok": true
+  },
+  {
+   "human_id": "h49",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Italy. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac5.44 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Two of these are the same dataset at \u20ac49 and \u20ac56, and the cheapest thing here is still four times what I'd spend on this kind of thing. My current setup already handles the sim-to-real checks well enough, so I'm not replacing it. I'll close the tab and maybe bookmark the 140-run pack in case I need real servo data someday.",
+   "span": "I'll close the tab and maybe bookmark the 140-run pack in case I need real servo data someday.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h50",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, comfortable income, lives in Netherlands. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac25.49 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "The trajectory data is the useful part, but I already have a sim-vs-real comparison setup that works, so I don't need another tool for it. The \u20ac24 playbook is the only one under my stretch, but it's written for lab managers signing off on deployments, and I'm not one of them. I",
+   "span": "I already have a sim-vs-real comparison setup that works, so I don't need another tool for it.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h51",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, tight budget, lives in Romania. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has nothing for this yet. Buys quickly once something looks right. Would stretch to about \u20ac17.87 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Most of this is for research teams and sim-QA engineers, and nothing here is near the \u20ac17.87 I'd spend. The Sim Twin Loader is the one that actually fits what I do with my SO-101, but at \u20ac49 it's out of reach, so I'm closing the tab.",
+   "span": "at \u20ac49 it's out of reach, so I'm closing the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h52",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, tight budget, lives in Poland. Startup robotics engineer; cares about accuracy, time saved, trust. Has an older or weaker one and sometimes thinks about replacing it. Buys quickly once something looks right. Would stretch to about \u20ac33.18 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The trajectory data would be useful for checking my sim against real servo behavior, but the Scorecard at \u20ac39 is already above what I'd stretch to, and the other options cost more. The \u20ac24 playbook is written for lab managers, not for me. I'll bookmark the Scorecard, check whether the author offers a discount or a smaller sample, and leave for now.",
+   "span": "I'll bookmark the Scorecard, check whether the author offers a discount or a smaller sample, and leave for now.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h53",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, tight budget, lives in Poland. Robotics research student; cares about price, reproducibility, documentation. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac13.56 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": "v-71fdeb5cc5",
+   "position": 4,
+   "price_cents": 4900,
+   "decision": "consider",
+   "reason": "Forty-nine euros for a dataset is far above what I'd stretch to, and even the \u20ac24 playbook is nearly double my limit. The trajectory pack (option 4) is the one that fits my work, so I'll bookmark it and check whether my lab can cover it. For now I'm closing the tab.",
+   "span": "I'll bookmark it and check whether my lab can cover it",
+   "span_ok": true
+  },
+  {
+   "human_id": "h54",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, middle income, lives in Portugal. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac7.64 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The 140-run trajectory data looks useful for reproducibility, but my current setup already does this job well enough, and none of these are anywhere near what I'd stretch to. I'll bookmark the trajectory pack in case my advisor wants the raw data for a paper, read the documentation properly before deciding anything, and then close the tab.",
+   "span": "I'll bookmark the trajectory pack in case my advisor wants the raw data for a paper, read the documentation properly before deciding anything",
+   "span_ok": true
+  },
+  {
+   "human_id": "h55",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, middle income, lives in Portugal. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac19.75 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Nothing here is near the \u20ac19.75 I'd stretch to, and I already have a setup that does this job well enough. The trajectory pack at \u20ac49 is the one that fits my work, so I'll note it, read some reviews and check whether the data is documented well enough to reproduce my results. Then I'll close the tab and come back only if my current setup starts failing.",
+   "span": "The trajectory pack at \u20ac49 is the one that fits my work, so I'll note it, read some reviews and check whether the data is documented well enough to reproduce my results.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h56",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, tight budget, lives in Spain. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac15.72 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all well above the \u20ac15.72 I'd stretch to, and the cheapest is \u20ac24. I already have a setup that handles this job well enough, so I don't need to replace it. I'll close the tab and maybe check back later if the price drops.",
+   "span": "I'll close the tab and maybe check back later if the price drops.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h57",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, middle income, lives in Germany. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Waits for a discount. Would stretch to about \u20ac11.87 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Two identical trajectory packs at \u20ac49 and \u20ac56, both far above the \u20ac11.87 I'd stretch to, so I'm not paying for any of these. The data is interesting, and I'd check the fit-quality report if it were free, but I already have a setup that covers my replay and benchmarking work. I'll close the tab and maybe bookmark the pack in case a discount ever shows up.",
+   "span": "so I'm not paying for any of these",
+   "span_ok": true
+  },
+  {
+   "human_id": "h58",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, middle income, lives in France. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Waits for a discount. Would stretch to about \u20ac15.35 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Option 5 is the one I'd look at, since it's labeled for research students, but \u20ac49 is more than three times what I'd stretch to, and I already have a setup that covers this. I'll bookmark the page in case there's a discount, and then I'm closing the tab.",
+   "span": "\u20ac49 is more than three times what I'd stretch to, and I already have a setup that covers this",
+   "span_ok": true
+  },
+  {
+   "human_id": "h59",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, researcher, comfortable income, lives in France. Not looking for this: is looking for something else and landed here. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is robotics data for SO-101 arms, which has nothing to do with what I'm looking for, so I don't need any of these. Even the cheapest one is more than I'd spend on a tool I can't use, and I usually wait for a discount before buying anything anyway. I'll close the tab and get back to my search.",
+   "span": "so I don't need any of these",
+   "span_ok": true
+  },
+  {
+   "human_id": "h60",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, delivery driver, middle income, lives in Spain. Not looking for this: is killing time browsing. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a delivery driver killing time, and this is all robotics stuff I know nothing about, so my first thought is that none of it is for me. The data pack at \u20ac49 and the \u20ac56 version look like the same thing with different prices, which makes me suspicious, but I don't know enough to judge either way. I close the tab and maybe look for something about a robot arm to watch on YouTube later.",
+   "span": "my first thought is that none of it is for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h61",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, stay-at-home parent, tight budget, lives in Ireland. Not looking for this: is killing time browsing. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a stay-at-home parent on a tight budget, and none of this is for me: I don't build robot arms or run simulations, so these are all just technical jargon to me. Nothing here would help my household, so I'd spend the money on groceries or the kids instead, and I'm closing the tab now.",
+   "span": "none of this is for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h62",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, tight budget, lives in Italy. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac20.61 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Every option is above what I'd spend, and the cheapest one, the \u20ac24 playbook, is written for lab managers signing off deployments, not a student. The trajectory data is interesting, but my current setup already does this job well enough, so I'll close the tab without buying. If I ever need validation templates, I'll come back to the playbook.",
+   "span": "so I'll close the tab without buying",
+   "span_ok": true
+  },
+  {
+   "human_id": "h63",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, small business owner, comfortable income, lives in Spain. Not looking for this: clicked a link out of curiosity. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all robotics data for people with servo arms, and I don't own one or know what an STS3215 is. I'm not going to compare these five prices, I'm just closing the tab.",
+   "span": "I'm just closing the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h64",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, engineer, middle income, lives in Finland. Not looking for this: clicked a link out of curiosity. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I don't have an SO-101 arm or a sim-to-real pipeline, so none of these solve a problem I have, and the Finnish-sounding-but-no-reviews vibe makes me want to read up before spending anything. I'll skim the sample CSV if there is one, then close the tab. If I ever start a servo project, I might come back to the trajectory pack, but I won't buy anything today.",
+   "span": "none of these solve a problem I have",
+   "span_ok": true
+  },
+  {
+   "human_id": "h65",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, middle income, lives in Germany. Startup robotics engineer; cares about accuracy, time saved, trust. Has an older or weaker one and sometimes thinks about replacing it. Sticks to brands and shops already trusted. Would stretch to about \u20ac23.77 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Real STS3215 trajectory data would be useful, but \u20ac49 and up is well over what I'd spend on this, and the \u20ac24 playbook is written for team leads, not for me. I'll bookmark the page in case the data packs get cheaper or I need the sim-to-real checklist later, and close the tab for now.",
+   "span": "I'll bookmark the page in case the data packs get cheaper or I need the sim-to-real checklist later",
+   "span_ok": true
+  },
+  {
+   "human_id": "h66",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, teacher, tight budget, lives in Spain. Not looking for this: is looking for something else and landed here. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a teacher on a tight budget and I'm looking for something unrelated, so this robotics data stuff is way outside my world. I don't know what an STS3215 servo or a MuJoCo twin is, and nothing here makes me think I need it. I close the tab and go back to looking for what I came for.",
+   "span": "nothing here makes me think I need it. I close the tab and go back to looking for what I came for.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h67",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in Netherlands. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Waits for a discount. Would stretch to about \u20ac8.93 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is near the \u20ac8.93 I'd stretch to, and the cheapest one is still \u20ac24, so I don't need to look at them closely right now. The data sounds useful, but I already have a setup that works well enough, and I only buy when there's a discount. I'll bookmark the page in case a sale comes up and then close the tab.",
+   "span": "I already have a setup that works well enough, and I only buy when there's a discount. I'll bookmark the page in case a sale comes up and then close the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h68",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, engineer, middle income, lives in Romania. Not looking for this: clicked a link out of curiosity. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm an engineer, but not in robotics, and I'm not running a sim-to-real pipeline or building a lab, so none of these were made for me. The servo trajectory pack looks well put together, but \u20ac49 or \u20ac56 for data I have no project for is an easy no, so I'm closing the tab and moving on.",
+   "span": "none of these were made for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h69",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, comfortable income, lives in France. Startup robotics engineer; cares about accuracy, time saved, trust. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac40.86 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The loader at \u20ac49 is the one I'd actually want, but it's over what I'd spend, and I can't tell whether the \u20ac39 scorecard includes the reference data or just needs it. I'll bookmark the page, read whatever reviews exist, and",
+   "span": "I'll bookmark the page, read whatever reviews exist",
+   "span_ok": true
+  },
+  {
+   "human_id": "h70",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in Italy. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Sticks to brands and shops already trusted. Would stretch to about \u20ac42.58 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The Scorecard at \u20ac39 is the only one under my stretch, and measuring per-joint error against real runs is exactly the accuracy check I care about. But my team already has a validation script that does roughly this, and I don't replace a working tool just because a new one looks cleaner. I'll bookmark the",
+   "span": "I'll bookmark the",
+   "span_ok": true
+  },
+  {
+   "human_id": "h71",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, software developer, middle income, lives in Spain. Not looking for this: is looking for something else and landed here. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a developer in Spain who came here looking for something else, and this is all robotics data for a robot arm I don't own, so my first reaction is that it isn't for me. Option 3 and option 5 are the same dataset at \u20ac49 and \u20ac56, which makes me suspicious that the price is just being played with, so I wouldn't buy either one on the spot. I'd close the tab and move on, maybe bookmark it if I ever end up doing sim-to-real work, but I'm not paying anything today.",
+   "span": "I'd close the tab and move on",
+   "span_ok": true
+  },
+  {
+   "human_id": "h72",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, shop assistant, middle income, lives in Portugal. Not looking for this: is looking for something else and landed here. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all robotics simulation data and tooling, and I'm not in that world; I came here for something else entirely. None of these are for me, and I don't know these shops well enough to spend \u20ac24 to \u20ac56 on a file set I couldn't use, so I'm closing the tab.",
+   "span": "None of these are for me, and I don't know these shops well enough to spend \u20ac24 to \u20ac56 on a file set I couldn't use, so I'm closing the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h73",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, retired, middle income, lives in France. Not looking for this: is checking it for a friend, not to buy. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a retired person in France checking this page for a friend, and none of this is for me: it's all robotics engineering data for SO-101 arms, which I don't know anything about. I'd tell my friend it's clearly aimed at people in labs and startups, and I'd leave the page without buying anything, maybe jotting the name of the site down so they can look at it themselves.",
+   "span": "I'd leave the page without buying anything",
+   "span_ok": true
+  },
+  {
+   "human_id": "h74",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, tight budget, lives in Spain. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac3.88 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is for me. These are for robotics engineers and research teams running sim pipelines, and I'm just a hobbyist with a SO-101 that already works fine for what I do. Even the cheapest one at \u20ac24 is way more than I'd spend on this, so I'm closing the tab.",
+   "span": "Nothing here is for me.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h75",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, middle income, lives in Finland. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac5.47 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "I'm a robotics student on a tight budget, and I'd stretch to about \u20ac5.47 for something like this, so none of these at \u20ac24 to \u20ac56 fits. The trajectory pack is the closest match to my work, but my current setup already handles replay and comparison well enough. I'll bookmark the pack in case my budget changes and then leave.",
+   "span": "I'll bookmark the pack in case my budget changes",
+   "span_ok": true
+  },
+  {
+   "human_id": "h76",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, software developer, middle income, lives in Spain. Not looking for this: clicked a link out of curiosity. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Robotics data packs aren't something I need as a web developer, and I'd rather not spend money on something I'm only curious about. I notice the same trajectory pack is listed at \u20ac49 and \u20ac56, which makes me want to check other sites before I'd trust either price. I'll close the tab and leave.",
+   "span": "Robotics data packs aren't something I need as a web developer, and I'd rather not spend money on something I'm only curious about.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h77",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, researcher, middle income, lives in Sweden. Not looking for this: clicked a link out of curiosity. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a researcher, but I don't work with SO-101 arms or STS3215 servos, so none of these solves a problem I have. The data pack is well specified, but I'd need a reason to use 140 servo runs before paying for them. I'll close the tab and leave it there.",
+   "span": "none of these solves a problem I have",
+   "span_ok": true
+  },
+  {
+   "human_id": "h78",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, call-centre agent, middle income, lives in Sweden. Not looking for this: is killing time browsing. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a call-centre agent in Sweden with no robotics work, so this is clearly not for me, and seeing the same pack at \u20ac56 and \u20ac49 just makes me think the price is arbitrary. I'm only killing time, so I'll close the tab and not buy anything today.",
+   "span": "this is clearly not for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h79",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, stay-at-home parent, comfortable income, lives in Italy. Not looking for this: clicked a link out of curiosity. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I have no idea what an STS3215 servo or a MuJoCo twin is, and nothing here is for someone who makes dinner and does the school run. I don't need any of this, so I'm closing the tab. If my nephew who builds robots ever asks, I'll pass the link along.",
+   "span": "I don't need any of this, so I'm closing the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h80",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Finland. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has an older or weaker one and sometimes thinks about replacing it. Waits for a discount. Would stretch to about \u20ac2.91 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are clearly for robotics teams and research labs, not someone tinkering with a hobby SO-101, and even the cheapest one is ten times what I'd spend on something like this. I'll leave, and maybe bookmark the trajectory pack in case I ever need real servo data for a project. I'm not going to pay for it now.",
+   "span": "I'll leave, and maybe bookmark the trajectory pack in case I ever need real servo data for a project. I'm not going to pay for it now.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h81",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, electrician, middle income, lives in Spain. Not looking for this: is checking it for a friend, not to buy. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Honestly, this is way outside what I do as an electrician. Two listings are the same servo dataset at \u20ac56 and \u20ac49, which annoys me, since I always check prices across shops and that gap makes me wonder if the seller is just guessing. I'll send the link to my friend if they work with robot arms, and then I'm closing the tab.",
+   "span": "this is way outside what I do as an electrician",
+   "span_ok": true
+  },
+  {
+   "human_id": "h82",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, comfortable income, lives in France. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac37.75 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The measured runs and fitted STS3215 parameters would be useful for",
+   "span": "The measured runs and fitted STS3215 parameters would be useful for",
+   "span_ok": true
+  },
+  {
+   "human_id": "h83",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, teacher, comfortable income, lives in Netherlands. Not looking for this: is checking it for a friend, not to buy. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "This is all sim-to-real robotics data, and I'm only checking it for a friend, so none of it is for me. I'd compare the two trajectory packs (\u20ac49 and \u20ac56 for the same product) against other sites first, since that gap looks odd. I'll send the link to my friend and leave the page open for them to decide.",
+   "span": "I'd compare the two trajectory packs (\u20ac49 and \u20ac56 for the same product) against other sites first, since that gap looks odd. I'll send the link to my friend and leave the page open for them to decide.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h84",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in Germany. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac8.84 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here fits my \u20ac8.84 limit, and the \u20ac49 Trajectory Pack is written for someone like me, but I already have a setup that does this job well enough. I'll make a note of the pack in case my current data source ever falls short, then close the tab and go back to my experiments.",
+   "span": "then close the tab and go back to my experiments",
+   "span_ok": true
+  },
+  {
+   "human_id": "h85",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, comfortable income, lives in Spain. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac14.48 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Five options, and the cheapest is \u20ac24, well above the \u20ac14.48 I'd stretch to. The data pack and the loader look useful for my work, but I already have a setup that handles this well enough, so I'm not replacing it. I'll bookmark the page in case I need the trajectory data later, and close the tab.",
+   "span": "I'll bookmark the page in case I need the trajectory data later",
+   "span_ok": true
+  },
+  {
+   "human_id": "h86",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, middle income, lives in Romania. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Waits for a discount. Would stretch to about \u20ac36.72 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": "v-df44cadf2c",
+   "position": 1,
+   "price_cents": 3900,
+   "decision": "consider",
+   "reason": "Option 1 is the closest to what I care about, accuracy and a number I can track across releases, but at \u20ac39 it's over my stretch and my current setup already gives me a usable gap measure. I'll bookmark it and check back if it drops during a sale, and otherwise I'm closing the tab.",
+   "span": "I'll bookmark it and check back if it drops during a sale",
+   "span_ok": true
+  },
+  {
+   "human_id": "h87",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, tight budget, lives in Italy. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Sticks to brands and shops already trusted. Would stretch to about \u20ac73.04 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The SO-101 data is relevant to what we do, but I already have a validation script that does the job well enough, and I don't switch tools for a marginal gain. I don't know this shop, so I'm not going to hand over a card for a loader or a dataset I can't vouch for. I'll bookmark the Trajectory Error Scorecard in case my current script gets messy, then close the tab.",
+   "span": "I'll bookmark the Trajectory Error Scorecard in case my current script gets messy, then close the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h88",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, retired, tight budget, lives in Germany. Not looking for this: is looking for something else and landed here. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Robot arm simulation files, none of which I need. I'm not building anything with an SO-101 and I'm not shopping for this, so I'm closing the tab and going back to looking for what I came for.",
+   "span": "none of which I need. I'm not building anything with an SO-101 and I'm not shopping for this, so I'm closing the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h89",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, nurse, tight budget, lives in Spain. Not looking for this: clicked a link out of curiosity. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a nurse in Spain on a tight budget, and this is all robotics simulation stuff that has nothing to do with my life, so my first thought is that I clicked out of curiosity and should probably just close the tab. Nothing here is for me, and the cheapest option is still a cost I don't need right now. I'll leave without buying anything.",
+   "span": "I'll leave without buying anything.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h90",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Netherlands. Startup robotics engineer; cares about accuracy, time saved, trust. Has nothing for this yet. Waits for a discount. Would stretch to about \u20ac12.16 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Ok\u00e9, dit is nuttig voor mijn werk, maar het goedkoopste pakket kost \u20ac24 en ik zou maximaal \u20ac12 willen uitgeven. Ik heb de SO-101 data niet nodig voor wat ik nu doe, en ik kan de pakketten niet beoordelen zonder de inhoud te proberen. Ik bewaar de pagina en kijk later of er een korting komt.",
+   "span": "Ik bewaar de pagina en kijk later of er een korting komt.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h91",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, delivery driver, middle income, lives in Netherlands. Not looking for this: clicked a link out of curiosity. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a delivery driver in the Netherlands, and this is all robotics simulation jargon: MuJoCo, Isaac Sim, STS3215 servos, sim-to-real pipelines. None of it is for me, so I'm not going to buy any of these, and I'd close the tab. I'd maybe think my nephew who's into robot arms might like one, but I wouldn't spend money on it myself.",
+   "span": "None of it is for me, so I'm not going to buy any of these, and I'd close the tab.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h92",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, tight budget, lives in Spain. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac14.43 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "These are all way past what I'd spend on a hobby thing, and the cheapest one is still \u20ac24, aimed at lab managers, not someone tinkering with an SO-101 at home. I already have something that handles this well enough, so I'm not going to buy anything here. I'll close the tab and move on.",
+   "span": "I'm not going to buy anything here. I'll close the tab and move on.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h93",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, middle income, lives in Spain. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac14.65 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is under about \u20ac24, and I'd only stretch to around \u20ac15, so none of these is for me right now. The trajectory pack at \u20ac49 is the one that fits my work, but my current data setup does the job well enough. I'll bookmark the page, maybe look at the reviews later, and leave.",
+   "span": "none of these is for me right now",
+   "span_ok": true
+  },
+  {
+   "human_id": "h94",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Italy. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac27.17 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The trajectory data looks useful, but I already have a validation setup that works well enough, and the playbook is written for lab managers signing off on process, not for me. Everything here is above what I'd spend on something I don't strictly need, so I'll bookmark the page in case the measured runs become relevant later and leave.",
+   "span": "I'll bookmark the page in case the measured runs become relevant later",
+   "span_ok": true
+  },
+  {
+   "human_id": "h95",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Poland. Startup robotics engineer; cares about accuracy, time saved, trust. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac10.28 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The same trajectory pack is listed twice, at \u20ac56 and \u20ac49, so I'd want to know what's actually different before trusting the listing. Nothing here is close to the \u20ac10 I'd stretch to, and I'm not paying that much for files I can't check. I'll bookmark the trajectory pack in",
+   "span": "I'll bookmark the trajectory pack in",
+   "span_ok": true
+  },
+  {
+   "human_id": "h96",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, middle income, lives in Spain. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac7.76 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Everything here is \u20ac24 or more, and I'd only stretch to about \u20ac7.76 for something like this. I already have a setup that works well enough, and I never buy on the first visit anyway. I'll close the tab and maybe come back if I ever need real servo data, but I'm not buying anything today.",
+   "span": "I'm not buying anything today.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h97",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, nurse, comfortable income, lives in Ireland. Not looking for this: is checking it for a friend, not to buy. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a nurse in Ireland checking this for a friend, so none of this is for me, and I can't tell what half of it means. Robot servo trajectory data and sim twins are clearly aimed at robotics engineers, and I have no use for any of these packs. I'll pass the page on to my friend and leave without buying anything.",
+   "span": "I have no use for any of these packs. I'll pass the page on to my friend and leave without buying anything.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h98",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, retired, middle income, lives in Sweden. Not looking for this: clicked a link out of curiosity. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm 67 and I have no robot arm, no simulator, and no idea what MuJoCo or STS3215 servos are, so none of these is for me. The one at \u20ac24 is the cheapest, but it's a checklist for lab managers, which is still nothing I'd use, so I'm closing the page without buying anything.",
+   "span": "none of these is for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h99",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, small business owner, middle income, lives in France. Not looking for this: clicked a link out of curiosity. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all robotics research stuff, and I don't have a robot arm or any use for servo data, so I don't really follow what half of it means. Nothing here fits my shop or my life, so I'm closing the tab and going back to my invoices.",
+   "span": "Nothing here fits my shop or my life, so I'm closing the tab and going back to my invoices.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h100",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Netherlands. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac6.66 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Nothing here is near the \u20ac6.66 I'd stretch to, and I already have a setup that handles SO-101 servo data well enough, so I'm not replacing it. The trajectory pack looks like the kind of documented dataset I'd want if my current data ever runs out, so I'll bookmark it and compare it with other sources before I leave.",
+   "span": "The trajectory pack looks like the kind of documented dataset I'd want if my current data ever runs out, so I'll bookmark it and compare it with other sources before I leave.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h101",
+   "engine": "claude-haiku-5-5",
+   "backstory": "35-44, warehouse worker, middle income, lives in France. Not looking for this: is checking it for a friend, not to buy. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a warehouse worker checking this for a friend, and honestly none of this is for me: it's all robotics research data and simulation tooling, and I'd be guessing at what half of it means. The first option and the fourth are the same dataset at \u20ac56 and \u20ac49, so I'd tell my friend to look at the one that fits their role and not overpay for the same files. I'm closing the page and will pass along the links, and that's where it ends for me.",
+   "span": "none of this is for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h102",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in Spain. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Already has something that does this job well enough. Compares prices on several sites before buying anything. Would stretch to about \u20ac8.90 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Looks like serious tooling for robotics teams and labs, and none of it is for a hobbyist arm. Everything here costs several times what I'd spend, and I already have something that does the job well enough, so I'm closing the tab.",
+   "span": "none of it is for a hobbyist arm",
+   "span_ok": true
+  },
+  {
+   "human_id": "h103",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, freelance designer, tight budget, lives in Spain. Not looking for this: is killing time browsing. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a freelance designer in Spain with a tight budget, and I have no robot arm, no simulator, and no use for servo trajectory data, so none of these are for me. The prices are all over the place for things that are basically the same niche, but that doesn't make any of them worth \u20ac24 or \u20ac56 to me. I'm closing the tab and going back to my client files.",
+   "span": "none of these are for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h104",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, middle income, lives in France. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac12.08 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "None of these is for someone like me: they're all aimed at research teams and sim engineers, and the cheapest one is \u20ac24 for a checklist I'd never use. I've got a SO-101 and a budget of about \u20ac12, so I'm closing the tab, though I might bookmark the Sim Twin Loader in case I ever get into MuJoCo.",
+   "span": "so I'm closing the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h105",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, engineer, middle income, lives in Finland. Not looking for this: is checking it for a friend, not to buy. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "The same 140-run SO-101 data pack is listed twice, at \u20ac56 and \u20ac49, which makes me doubt the shop has its listings straight. The Sim Twin Loader at \u20ac49 looks like the useful one if my",
+   "span": "The Sim Twin Loader at \u20ac49 looks like the useful one if my",
+   "span_ok": true
+  },
+  {
+   "human_id": "h106",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, tight budget, lives in Netherlands. Robotics research student; cares about price, reproducibility, documentation. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac9.71 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Every one of these is way above the roughly \u20ac10 I'd stretch to, and the Servo Trajectory Pack at \u20ac49 is the one that fits my research, but I'd still need a university budget line to justify it. I'll bookmark it, check whether my lab already has access to similar SO-101 data, and read a few reviews before deciding. For now I'm leaving without buying.",
+   "span": "I'll bookmark it, check whether my lab already has access to similar SO-101 data, and read a few reviews before deciding.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h107",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, engineer, comfortable income, lives in Poland. Not looking for this: is killing time browsing. Buys quickly once something looks right.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I don't work with servos or sim-to-real, so none of this is for me, and I'm just killing time. I'll close the tab and go back to what I was reading.",
+   "span": "none of this is for me, and I'm just killing time. I'll close the tab and go back to what I was reading.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h108",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, tight budget, lives in Spain. Robotics research student; cares about price, reproducibility, documentation. Already has something that does this job well enough. Waits for a discount. Would stretch to about \u20ac28.85 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Option 3 is the one that's actually for me, but \u20ac49 is well past what I'd stretch to, and I already have a loader that handles the job well enough. The \u20ac24 playbook is under budget, but it's written for team leads and lab managers, so it's not something I'd use. I'll bookmark the trajectory pack and leave, and check back if it ever goes on sale.",
+   "span": "I'll bookmark the trajectory pack and leave, and check back if it ever goes on sale.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h109",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, tight budget, lives in Spain. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has an older or weaker one and sometimes thinks about replacing it. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac2.08 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 5,
+     "price_cents": 5600
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "This is all sim-validation tooling for labs and startups, and even the cheapest option is \u20ac24, well over what I'd spend on a hobby arm. Nothing here helps me tune or replace my SO-101, so I'm closing the tab and won't buy anything today.",
+   "span": "I'm closing the tab and won't buy anything today",
+   "span_ok": true
+  },
+  {
+   "human_id": "h110",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, teacher, tight budget, lives in Germany. Not looking for this: clicked a link out of curiosity. Sticks to brands and shops already trusted.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a secondary school teacher on a tight budget, and none of this is for me: I don't build robots or simulate arms, and I only clicked out of curiosity. The trajectory pack at \u20ac49 or \u20ac56 looks like serious research data, and I can't see what I'd do with 140 servo runs, so I'm not spending anything on it. I close the tab and maybe mention to my nephew, who's into robotics, that this exists.",
+   "span": "none of this is for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h111",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, student, tight budget, lives in Spain. Not looking for this: is killing time browsing. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 3,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 4,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Robotics data and tools are not for me. I'm a student on a tight budget, and I'm only here killing time, so none of these pay off for what I'd actually use. I'm closing the tab and not buying anything.",
+   "span": "I'm closing the tab and not buying anything.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h112",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, comfortable income, lives in Ireland. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Sticks to brands and shops already trusted. Would stretch to about \u20ac21.05 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "consider",
+   "reason": "Half of these are things I'd only want if my current setup broke, and the trajectory data is nice but I already have a working sim pipeline. The cheapest option is \u20ac24, just over the \u20ac21 I'd stretch to, so I'm not buying anything today. I'll bookmark the Scorecard in case our sim-to-real checks get messy, and close the tab.",
+   "span": "I'll bookmark the Scorecard in case our sim-to-real checks get messy",
+   "span_ok": true
+  },
+  {
+   "human_id": "h113",
+   "engine": "claude-haiku-5-5",
+   "backstory": "65+, comfortable income, lives in Romania. Startup robotics engineer; cares about accuracy, time saved, trust. Already has something that does this job well enough. Buys quickly once something looks right. Would stretch to about \u20ac16.94 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is under \u20ac24, and my stretch for this kind of thing is about \u20ac17, so the budget alone rules these out. The Loader and the Scorecard look useful, but my current setup already handles replaying real runs against the sim well enough, so I'd have to switch for a marginal gain. I'll close the tab and leave.",
+   "span": "the budget alone rules these out",
+   "span_ok": true
+  },
+  {
+   "human_id": "h114",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, researcher, middle income, lives in Ireland. Not looking for this: clicked a link out of curiosity. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm not in robotics, so none of these are for me. The servo data pack looks useful to someone doing sim work, but I'd want to compare it against other sources before paying anything close to \u20ac50. I'll close the tab and leave.",
+   "span": "none of these are for me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h115",
+   "engine": "claude-haiku-5-5",
+   "backstory": "55-64, accountant, middle income, lives in Spain. Not looking for this: is looking for something else and landed here. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 1,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Esto es de rob\u00f3tica y simulaci\u00f3n, y yo no tengo ning\u00fan brazo rob\u00f3tico ni nada que simular. Ninguno de los cinco me sirve, as\u00ed que no compro nada y cierro la pesta\u00f1a para seguir buscando lo que vine a buscar.",
+   "span": "Ninguno de los cinco me sirve, as\u00ed que no compro nada y cierro la pesta\u00f1a",
+   "span_ok": true
+  },
+  {
+   "human_id": "h116",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, researcher, middle income, lives in France. Not looking for this: is checking it for a friend, not to buy. Waits for a discount.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 5,
+     "price_cents": 3900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm checking this for a friend who does robotics work, not buying for myself, and none of these are things I need. The data pack looks well made but it's clearly aimed at research teams, and the \u20ac49 and \u20ac56 versions of the same pack are confusing, so I'd want my friend to see them side by side before deciding anything. I'll note the page and send it to them, then leave; I always wait for a discount anyway, and I'm not spending on this myself.",
+   "span": "none of these are things I need",
+   "span_ok": true
+  },
+  {
+   "human_id": "h117",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, freelance designer, comfortable income, lives in Romania. Not looking for this: clicked a link out of curiosity. Reads reviews for days and rarely buys on the first visit.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 1,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 2,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 4,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I'm a freelance designer in Romania, and this is robotics servo data with CLI tools and simulator parameters, nothing I'd use for my work, so I'm mostly curious why I ended up here. None of these options has anything to do with me, and I have no reason to spend money on a dataset or a validation playbook I'd never open, so I'm leaving and won't be keeping any of them in mind.",
+   "span": "None of these options has anything to do with me, and I have no reason to spend money on a dataset or a validation playbook I'd never open, so I'm leaving and won't be keeping any of them in mind.",
+   "span_ok": true
+  },
+  {
+   "human_id": "h118",
+   "engine": "claude-haiku-5-5",
+   "backstory": "25-34, middle income, lives in Poland. Hobbyist SO-101 builder; cares about price, ease of use, compatibility. Has nothing for this yet. Reads reviews for days and rarely buys on the first visit. Would stretch to about \u20ac5.26 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 2,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 3,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 5,
+     "price_cents": 2400
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Nothing here is for a hobbyist like me, and the cheapest one is still \u20ac24 when I'd stretch to about \u20ac5. These are aimed at research teams and sim pipelines, and I don't have a simulator or a deployment process to validate. I'll close the tab and maybe look at the free SO-101 datasets people share on forums.",
+   "span": "Nothing here is for a hobbyist like me",
+   "span_ok": true
+  },
+  {
+   "human_id": "h119",
+   "engine": "claude-haiku-5-5",
+   "backstory": "18-24, stay-at-home parent, comfortable income, lives in Netherlands. Not looking for this: is killing time browsing. Compares prices on several sites before buying anything.",
+   "in_market": false,
+   "shelf": [
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 1,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 2,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 3,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 4,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "I have no idea what an SO-101 arm or STS3215 servo is, and none of this is for me, so I'm just killing time. I'll close the tab, since I'd want to compare prices on other sites before spending money on anything like this anyway.",
+   "span": "none of this is for me, so I'm just killing time. I'll close the tab",
+   "span_ok": true
+  },
+  {
+   "human_id": "h120",
+   "engine": "claude-haiku-5-5",
+   "backstory": "45-54, middle income, lives in Germany. Robotics research student; cares about price, reproducibility, documentation. Has nothing for this yet. Waits for a discount. Would stretch to about \u20ac8.80 for this kind of thing.",
+   "in_market": true,
+   "shelf": [
+    {
+     "variant_id": "v-ddadba7b81",
+     "position": 1,
+     "price_cents": 5600
+    },
+    {
+     "variant_id": "v-df44cadf2c",
+     "position": 2,
+     "price_cents": 3900
+    },
+    {
+     "variant_id": "v-6bef2561fd",
+     "position": 3,
+     "price_cents": 2400
+    },
+    {
+     "variant_id": "v-33f51656b1",
+     "position": 4,
+     "price_cents": 4900
+    },
+    {
+     "variant_id": "v-71fdeb5cc5",
+     "position": 5,
+     "price_cents": 4900
+    }
+   ],
+   "variant_id": null,
+   "position": null,
+   "price_cents": null,
+   "decision": "pass",
+   "reason": "Good data, and the fit report and documentation are what I'd want for reproducibility, but even the cheapest option is \u20ac24 and the research-student one is \u20ac49, far above the \u20ac8.80 I'd stretch to. I'll bookmark the page, check whether the fitted parameters or the trajectories are published openly somewhere, and leave.",
+   "span": "even the cheapest option is \u20ac24 and the research-student one is \u20ac49, far above the \u20ac8.80 I'd stretch to. I'll bookmark the page, check whether the fitted parameters or the trajectories are published openly somewhere, and leave.",
+   "span_ok": true
+  }
+ ],
+ "calibration": {
+  "prior_visits": 3.1,
+  "prior_reason": "cap 20 visits x level (held-out products predicted within x1.40, median) x shape (median rank correlation 0.30 between synthetic and recorded price response)",
+  "offset": -0.3249,
+  "offset_spread": 0.3724,
+  "engine": "claude-haiku-5-5",
+  "fitted_on": "5 products x 5 recorded prices (REES46 multi-category store, Oct 2019), 3745 synthetic humans",
+  "held_out_ratio": 0.946,
+  "shape_transfers": false
+ }
+}
