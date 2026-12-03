@@ -3,14 +3,14 @@ import { AppState, type Variant } from "@/contracts";
 import { emptyState } from "@/db";
 import { needsLane } from "@/needs";
 import { variantsLane, type VariantsLaneX } from "@/variants";
-import { createEvolve, RULES } from "@/evolve";
-import { N_TWINS, pickLive, worldLane } from "@/world";
+import { createEvolve, judge, RULES } from "@/evolve";
+import { N_TWINS, pickLive, posterior, worldLane } from "@/world";
 
 function memoryEvolve(variants: VariantsLaneX = variantsLane) {
   let state = emptyState();
   const store = { load: () => structuredClone(state), update: (fn: (s: AppState) => void) => { const s = structuredClone(state); fn(s); state = AppState.parse(s); return s; } };
   const creem = { launch: async (v: Variant) => ({ creem_product_id: `prod_${v.id}`, checkout_url: `https://creem.io/test/product/prod_${v.id}` }) };
-  const evolve = createEvolve({ needs: needsLane, variants, world: worldLane, pick: (a, b, c, k) => pickLive(a, b, c, k), creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
+  const evolve = createEvolve({ needs: needsLane, variants, world: worldLane, pick: (a, b, c, k) => pickLive(a, b, c, k), posterior: (v, t, b, k, n) => posterior(v, t, b, k, n), creem, store, mode: () => "mock", now: () => "2026-12-03T12:00:00.000Z" });
   return { evolve, state: () => state };
 }
 
@@ -71,6 +71,35 @@ test("full content is written only for the variants that launch, each generation
   expect(written).toHaveLength(2);
   for (const ids of written) {
     expect(ids).toHaveLength(RULES.launches);
-    for (const id of ids) expect(s.variants.find((v) => v.id === id)!.status).not.toBe("sim");
+    for (const id of ids) expect(s.variants.find((v) => v.id === id)!.creem_product_id).toBeTruthy(); // launched (a benched variant is "sim" again but keeps its product)
   }
+});
+
+const row = (id: string, k: number, n: number) => ({ variant_id: id, predicted_p_buy: 0.1, real_views: n, real_sales: k, real_rate: n ? k / n : null });
+// Beta posteriors in the shape the world lane returns (prior worth up to 20 views around a predicted rate m).
+const beta = (m: number, k: number, n: number, k0 = 20) => ({ mean: (k0 * m + k) / (k0 + n), a: k0 * m + k, b: k0 * (1 - m) + n - k });
+
+test("judge: low real rates (REES46-like, ~3%) do not kill on 0/3", () => {
+  const rows = [row("a", 1, 8), row("b", 0, 3), row("c", 0, 4)];
+  const post = (id: string) => ({ a: beta(0.03, 1, 8), b: beta(0.03, 0, 3), c: beta(0.03, 0, 4) })[id]!;
+  const j = judge(rows, post);
+  expect(j.killed).toEqual([]); // the old rule would have killed b and c
+  expect(j.winners).toEqual(["a"]);
+});
+
+test("judge: agent buy rates still produce deaths for clearly worse variants", () => {
+  const rows = [row("best", 7, 8), row("ok", 4, 8), row("bad", 0, 8)];
+  const post = (id: string) => ({ best: beta(0.5, 7, 8), ok: beta(0.5, 4, 8), bad: beta(0.1, 0, 8) })[id]!;
+  const j = judge(rows, post);
+  expect(j.killed).toEqual(["bad"]);
+  expect(j.winners).toEqual(["best", "ok"]);
+});
+
+test("judge: unseen variants are never judged; seen non-winners that are not clearly worse are benched", () => {
+  const rows = [row("w1", 3, 4), row("w2", 2, 4), row("mid", 1, 4), row("new", 0, 0)];
+  const post = (id: string) => ({ w1: beta(0.4, 3, 4), w2: beta(0.4, 2, 4), mid: beta(0.4, 1, 4), new: beta(0.4, 0, 0) })[id]!;
+  const j = judge(rows, post);
+  expect(j.winners).toEqual(["w1", "w2"]);
+  expect(j.benched).toEqual(["mid"]);
+  expect([...j.killed, ...j.winners, ...j.benched]).not.toContain("new");
 });

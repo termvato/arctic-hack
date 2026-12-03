@@ -3,16 +3,41 @@
 // runGeneration: read real sales/views of live variants -> world.update (twins die) -> kill / pick winners
 //                -> 2 children per winner + fresh variants = N new -> rescore -> pickLive -> launch the next shelf.
 // Rules (lead, 10:55 and 11:13): launches chosen by `pickLive` from @/world (5 per generation, max 6 cards);
-// kill = live with views >= 3 and 0 sales; winners = top 2 by real rate, 2 children each; N = 24 new variants per generation.
+// Selection is posterior-based (lead 12:35, REES46: "3 views, 0 sales" kills 79% of good real products):
+//   killed  = the world model's Beta posterior says P(rate < half the best live variant's) > 0.9;
+//   winners = top 2 by posterior mean among variants with at least one real sale (2 children each);
+//   benched = neither, but seen by >= 3 buyers: off the shelf, back to "sim" (not proven bad, so not dead);
+//   the rest stay live for another round. N = 24 new variants per generation.
 import type { AppState, BuyerType, CreemLane, EvolveLane, GenerationReport, NeedsLane, Sale, Exposure, Tree, Twin, Variant, WorldLane } from "@/contracts";
 import { load, mode, update } from "@/db";
 import { creemLane } from "@/creem";
 import { needsLane } from "@/needs";
 import { variantsLane, type VariantsLaneX } from "@/variants";
-import { pickLive, worldLane } from "@/world";
+import { betaCdf, pickLive, posterior, worldLane } from "@/world";
 import { rngFrom, stableId } from "./util";
 
-export const RULES = { poolSize: 24, launches: 5, maxCards: 6, killMinViews: 3, winners: 2, childrenPerWinner: 2 } as const;
+export const RULES = { poolSize: 24, launches: 5, maxCards: 6, killMinViews: 3, winners: 2, childrenPerWinner: 2, killRatio: 0.5, killProb: 0.9 } as const;
+
+/** Posterior over one variant's true buy rate given k sales in n views (the world lane's `posterior`, a Beta(a, b)). */
+export type PosteriorFn = (v: Variant, twins: Twin[], buyer_types: BuyerType[], k: number, n: number) => { mean: number; a: number; b: number };
+
+/**
+ * Judge a generation's live shelf from the posteriors (pure, so it can be tested on its own).
+ * Only variants that real buyers saw are judged; everything else stays live.
+ */
+export function judge(rows: GenerationReport["rows"], post: (id: string) => { mean: number; a: number; b: number }) {
+  const seen = rows.filter((r) => r.real_views > 0).map((r) => ({ r, p: post(r.variant_id) }));
+  const best = Math.max(0, ...seen.map((x) => x.p.mean));
+  const pBelow = new Map(seen.map((x) => [x.r.variant_id, betaCdf(RULES.killRatio * best, x.p.a, x.p.b)]));
+  const killed = seen.filter((x) => x.p.mean < best && pBelow.get(x.r.variant_id)! > RULES.killProb).map((x) => x.r.variant_id);
+  const winners = seen
+    .filter((x) => x.r.real_sales > 0 && !killed.includes(x.r.variant_id))
+    .sort((a, b) => b.p.mean - a.p.mean || a.r.variant_id.localeCompare(b.r.variant_id))
+    .slice(0, RULES.winners)
+    .map((x) => x.r.variant_id);
+  const benched = seen.filter((x) => !killed.includes(x.r.variant_id) && !winners.includes(x.r.variant_id) && x.r.real_views >= RULES.killMinViews).map((x) => x.r.variant_id);
+  return { winners, killed, benched, pBelow };
+}
 
 export type EvolveDeps = {
   needs: NeedsLane;
@@ -20,6 +45,8 @@ export type EvolveDeps = {
   world: WorldLane;
   /** Launch picker; the world lane's `pickLive` in production. */
   pick: (variants: Variant[], twins: Twin[], buyer_types: BuyerType[], k: number) => Variant[];
+  /** Posterior over a variant's true rate; the world lane's `posterior` in production. */
+  posterior: PosteriorFn;
   creem: Pick<CreemLane, "launch">;
   store: { load: () => AppState; update: (fn: (s: AppState) => void) => AppState };
   mode: () => "mock" | "live";
@@ -141,12 +168,18 @@ export function createEvolve(deps: EvolveDeps): EvolveLane {
       // 2. Correct the world model: twins that predicted wrong die.
       const upd = await deps.world.update({ twins: s.twins.filter((t) => t.tree_id === tree_id), buyer_types, variants: live, sales, exposures, generation: gen });
 
-      // 3. Selection. Winners = top 2 sellers by rate. Any other live variant with enough views is out-competed and dies
-      //    (0 sales is the lead's kill rule; non-winning sellers also leave the shelf so it stays at max 6 cards).
-      //    Variants with too few views stay live for another round.
-      const winners = rows.filter((r) => r.real_sales > 0).sort((a, b) => (b.real_rate ?? 0) - (a.real_rate ?? 0) || b.real_sales - a.real_sales || a.variant_id.localeCompare(b.variant_id)).slice(0, RULES.winners).map((r) => r.variant_id);
-      const killed = rows.filter((r) => !winners.includes(r.variant_id) && r.real_views >= RULES.killMinViews).map((r) => r.variant_id);
-      const status = new Map<string, Variant["status"]>([...winners.map((id) => [id, "winner"] as const), ...killed.map((id) => [id, "dead"] as const)]);
+      // 3. Selection from the corrected world model's posteriors (see the header): die only when confidently worse.
+      const byId = new Map(live.map((v) => [v.id, v]));
+      const rowById = new Map(rows.map((r) => [r.variant_id, r]));
+      const { winners, killed, benched } = judge(rows, (id) => {
+        const r = rowById.get(id)!;
+        return deps.posterior(byId.get(id)!, upd.twins, buyer_types, r.real_sales, r.real_views);
+      });
+      const status = new Map<string, Variant["status"]>([
+        ...winners.map((id) => [id, "winner"] as const),
+        ...killed.map((id) => [id, "dead"] as const),
+        ...benched.map((id) => [id, "sim"] as const),
+      ]);
       const carried = live.filter((v) => !status.has(v.id));
 
       // 4. Next generation: N new variants = 2 children per winner + fresh ones. Older unlaunched sims stay in the
@@ -193,6 +226,7 @@ export const evolveLane: EvolveLane = createEvolve({
   variants: variantsLane,
   world: worldLane,
   pick: (v, t, b, k) => pickLive(v, t, b, k),
+  posterior: (v, t, b, k, n) => posterior(v, t, b, k, n),
   creem: creemLane,
   store: { load, update },
   mode,
