@@ -3,28 +3,24 @@ import { useMemo, useState } from "react";
 import { useAppState } from "./useAppState";
 import { useBuyers } from "./useBuyers";
 import { Lineage } from "./Lineage";
-import { BuyerQuotes } from "./BuyerQuotes";
 import { ErrorChart } from "./ErrorChart";
-import { TwinStrip } from "./TwinStrip";
 import { LiveCards } from "./LiveCards";
 import { FounderInput } from "./FounderInput";
 import { BacktestPanel } from "./BacktestPanel";
-import { useBacktest, headline as backtestHeadline } from "./useBacktest";
-import { useCountUp } from "./useCountUp";
+import { useBacktest } from "./useBacktest";
 import { Headline } from "./Headline";
-import { Evolution } from "./Evolution";
-import { Tile } from "./Tile";
 import { Sheet } from "./Sheet";
 import { MotionConfig } from "motion/react";
 import { Planting } from "./Planting";
 import { SPRING } from "./springs";
-import { BuyerFeed, latestRound } from "./BuyerFeed";
+import { BuyerFeed } from "./BuyerFeed";
 import { GenSummary, type GenResult } from "./GenSummary";
 import { Button } from "./Button";
 import { fmtEur } from "./Label";
 import { buyRates, latestAgentVisits, type SimRun } from "./market";
 import { realRate } from "@/world/real";
 import { BuyerGrid, LaunchThis, MarketGrid, pickWinner } from "./Decision";
+import { Loop } from "./Loop";
 import { RaceChart } from "./RaceChart";
 
 /** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
@@ -105,7 +101,6 @@ export function Dashboard() {
   const shopped = agentVisits.some((v) => liveIds.has(v.variant_id));
   const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
   const nextIsBuyers = stage === 1;
-  const round = latestRound(buyers.decisions);
   const winner = useMemo(() => pickWinner(view.variants, view.salesBy, view.viewsBy, view.allViews ? view.allSales / view.allViews : 0.3), [view]);
   // Agent buy rates are not a forecast for people: rescale the best live product to real-shopper level (src/world/real.ts).
   const real = useMemo(() => {
@@ -146,9 +141,8 @@ export function Dashboard() {
     }
   };
 
-  const [sheet, setSheet] = useState<null | "forest" | "sale" | "buyers" | "backtest" | "model" | "results">(null);
-  const bt = backtestHeadline(backtest);
-  const lastBuy = [...buyers.decisions].reverse().find((d) => d.buy) ?? buyers.decisions.at(-1);
+  const [sheet, setSheet] = useState<null | "forest" | "sale" | "model" | "results">(null);
+  const lastReport = [...view.reports].sort((a, b) => b.generation - a.generation)[0];
   const live = view.variants.filter((v) => v.status === "live");
 
   return (
@@ -161,7 +155,7 @@ export function Dashboard() {
           </div>
           <FounderInput onToast={toast} onStarted={() => setPicked(null)} onBusy={setPlanting} />
           <div className="flex shrink-0 items-center gap-3 text-sm text-ink-2">
-            <button type="button" onClick={() => setSheet("results")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Results</button>
+            <button type="button" onClick={() => setSheet("results")} className="rounded-full border border-hairline px-4 py-1.5 font-medium text-ink transition-colors hover:border-[#3a3a40]">Proof</button>
             {error && <span className="text-death">offline</span>}
             {state && (
               <span className="flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 uppercase tracking-wider">
@@ -172,96 +166,59 @@ export function Dashboard() {
           </div>
         </header>
 
-        <main className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(420px,1fr)_auto] gap-4 px-10 pb-8 pt-2">
-          <div className="col-span-12 flex flex-wrap items-end justify-between gap-6 pb-2">
-            <button type="button" onClick={() => setSheet("model")} className="text-left" title="Open the error curve and the market twins">
-              <Headline reports={heroErr.reports} from={heroErr.from} />
-            </button>
-            {tree && (
-              <div className="flex max-w-[560px] flex-col items-end gap-3 pb-4">
-                <div className="text-right">
-                  <div className="text-sm text-ink-2">Idea · generation {tree.generation} · {view.totalSales} sold</div>
-                  <div className="line-clamp-2 text-2xl font-semibold tracking-tight">{need?.text ?? tree.title}</div>
-                </div>
-                <div className="flex gap-2">
-                  <Button primary={nextIsBuyers} busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="Claude, DeepSeek, Kimi and GLM agent buyers visit the live products and pay with the CREEM test card">
-                    {buyers.running ? "Buyers shopping…" : "Send buyers"}
-                  </Button>
-                  <Button primary={!nextIsBuyers} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="Reality judges this generation: wrong twins die, losers die, winners breed">
-                    {busy.has("gen") ? "Evolving…" : "Next generation"}
-                  </Button>
-                </div>
-              </div>
-            )}
+        <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-10 px-10 pb-8 pt-10">
+          <div className="max-w-[1100px]">
+            <h1 className="text-[64px] font-semibold leading-[1.02] tracking-[-0.035em]">Don&apos;t guess what to launch. Evolve it.</h1>
+            <p className="mt-4 text-2xl leading-snug text-ink-2">Type a product idea. Primordial finds which version to launch and at what price, tested with real checkouts.</p>
           </div>
 
-          <Tile className="col-span-12 md:col-span-4" title="Launch this" i={0}>
-            <LaunchThis pick={winner} />
-          </Tile>
-          <Tile className="col-span-12 md:col-span-4" title="Pilot buyers · one dot per visit" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={0}>
-            <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} running={buyers.running} expected={live.length * 3} />
-          </Tile>
-          <Tile className="col-span-12 md:col-span-4" title="How the model learns · 200 guesses about this market" hint="How it learns" onOpen={() => setSheet("model")} i={0}>
-            <MarketGrid key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />
-          </Tile>
+          <div className="relative">
+            <Planting active={planting} />
+            <GenSummary result={gen} />
+            <Loop
+              active={!tree && !planting ? null : stage === 0 ? 0 : stage === 3 ? 2 : 1}
+              busy={planting || buyers.running || busy.has("gen")}
+              facts={[
+                tree ? `${view.variants.length} versions written` : "waiting for an idea",
+                live.length ? `${live.length} on sale · ${view.totalSales} sold` : "nothing on sale yet",
+                lastReport ? `round ${lastReport.generation + 1}: ${lastReport.cloned.length} winners, ${lastReport.killed.length} died` : "after buyers visit",
+              ]}
+              onOpen={(s) => setSheet(s === 0 ? "forest" : s === 1 ? "sale" : "model")}
+            />
+          </div>
 
-          <Tile className="col-span-12 lg:col-span-8" title="Evolution" hint="All ideas" onOpen={() => setSheet("forest")} i={0}>
-            <div className="relative flex min-h-0 flex-1 flex-col">
-              <Planting active={planting} />
-              <GenSummary result={gen} />
-              <Evolution variants={view.variants} salesBy={view.salesBy} />
-              {/* Fixed room for 3 quotes; the timeline above gives way (its lowest chips are the dead ones). */}
-              <div className="flex shrink-0 flex-col pt-4">
-                <BuyerQuotes decisions={buyers.decisions} variants={view.variants} running={buyers.running} max={3} />
-              </div>
-            </div>
-            <div className="mt-3 flex gap-5 text-xs text-ink-3">
-              <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-accent align-middle" />live · winner</span>
-              <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-death align-middle" />died</span>
-              <span><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-ink-3 align-middle" />benched</span>
-              <span className="text-sale">n✓ real sales</span>
-            </div>
-          </Tile>
-
-          <Tile className="col-span-12 lg:col-span-4" title={`On sale now · ${live.length}`} hint="QR codes" onOpen={() => setSheet("sale")} i={1}>
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {live.length ? (
-                live.map((v) => (
-                  <div key={v.id} className="flex items-center gap-3 border-b border-hairline py-2 last:border-b-0">
-                    <span className="min-w-0 flex-1" title={`${v.title}\n${v.pitch}`}>
-                      <span className="block truncate text-[15px]">{v.title}</span>
-                      {/* What sets it apart from its siblings: titles can repeat across one idea's variants. */}
-                      <span className="block truncate text-sm text-ink-3">{v.product_type} · for {v.audience}{v.mutation ? ` · ${v.mutation}` : ""}</span>
-                    </span>
-                    <span className="text-lg font-semibold tabular-nums">{fmtEur(v.price_cents)}</span>
-                    <span className={`w-14 text-right text-sm tabular-nums ${view.salesBy.get(v.id) ? "font-medium text-sale" : "text-ink-3"}`}>{view.salesBy.get(v.id) ?? 0} sold</span>
-                  </div>
-                ))
+          <section className="flex flex-wrap items-center gap-10 rounded-3xl border border-hairline bg-card px-9 py-7">
+            <button type="button" onClick={() => setSheet("sale")} className="min-w-0 flex-1 text-left" title="See every version on sale and what buyers said">
+              <div className="text-sm text-ink-3">{tree ? <>Idea: <span className="text-ink-2">{need?.text ?? tree.title}</span></> : "No idea yet"}</div>
+              {winner ? (
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                  <span className="eyebrow !text-accent">Launch this</span>
+                  <span className="min-w-0 truncate text-3xl font-semibold tracking-tight">{winner.v.title}</span>
+                  <span className="text-3xl font-semibold tabular-nums">{fmtEur(winner.v.price_cents)}</span>
+                  <span className="text-lg text-ink-2">{Math.round(winner.sure * 100)}% sure it earns the most</span>
+                </div>
               ) : (
-                <div className="grid flex-1 place-items-center text-ink-3">Nothing on sale yet.</div>
+                <div className="mt-2 text-3xl font-semibold tracking-tight text-ink-3">{tree ? "Send buyers to find the version to launch." : "Type an idea above to start."}</div>
               )}
-            </div>
-          </Tile>
+            </button>
+            {tree && (
+              <div className="flex shrink-0 gap-3">
+                <Button primary={nextIsBuyers} busy={busy.has("buyers") || buyers.running} onClick={() => run("buyers")} title="Agent buyers on 4 AI models visit the products on sale and pay with the CREEM test card">
+                  {buyers.running ? "Buyers shopping…" : "Send buyers"}
+                </Button>
+                <Button primary={!nextIsBuyers} busy={busy.has("gen") || buyers.running} onClick={() => run("gen")} title="Sales pick the winners: losers die, winners get new versions">
+                  {busy.has("gen") ? "Learning…" : "Next round"}
+                </Button>
+              </div>
+            )}
+          </section>
 
-          <Tile className="col-span-12 lg:col-span-6" title="Proof on real purchases" hint="Results" onOpen={() => setSheet("results")} i={2}>
-            <RaceChart height={210} compact />
-          </Tile>
-
-          <Tile className="col-span-12 md:col-span-6 lg:col-span-3" title="Agent buyers" hint="Reasons · tests" onOpen={() => setSheet("buyers")} i={3}>
-            <BigNum value={round.visits ? round.buys / round.visits : null} fmt={(n) => `${Math.round(n * 100)}%`} />
-            <div className="truncate text-ink-2">{round.visits ? `${round.buys} of ${round.visits} bought${round.engines ? ` · ${round.engines}` : ""}` : "Send buyers to measure"}</div>
-            <div className="truncate text-sm text-ink-3">{view.allSales} sales in total · €{(view.allRevenue / 100).toFixed(0)} through the CREEM test checkout</div>
-            {real ? <div className="mt-1 truncate text-sm text-ink-3" title="Level from 1.6M real shop sessions (REES46); ranking from our agent buyers">real shoppers: about <span className="font-medium text-ink-2">{real} in 1,000</span> · level from 1.6M real sessions</div>
-              : lastBuy && <div className="mt-1 line-clamp-1 text-sm italic text-ink-3">“{lastBuy.reason}”</div>}
-          </Tile>
-
-          <Tile className="col-span-12 md:col-span-6 lg:col-span-3" title={`Backtest · ${backtest?.n ?? 19} real launches`} hint="All methods" onOpen={() => setSheet("backtest")} i={4}>
-            <BigNum value={bt.model?.spearman?.est ?? null} fmt={(n) => `ρ ${n.toFixed(2)}`} />
-            <div className="text-ink-2">{bt.price?.spearman?.est != null ? `vs ${bt.price.spearman.est.toFixed(2)} for price alone · ${bt.leaks ?? 0} leaked pages` : "rank vs real outcomes"}</div>
-          </Tile>
+          <button type="button" onClick={() => setSheet("results")} className="press mt-auto self-start text-left text-lg text-ink-2 hover:text-ink">
+            <span className="font-semibold text-ink">Proof:</span> on 1.6M real shop sessions, it earned 2.2× the revenue of launching on gut. <span className="text-ink-3">See results ↗</span>
+          </button>
         </main>
 
-        <Sheet open={sheet === "forest"} title="Evolution: every idea's family tree" onClose={() => setSheet(null)}>
+        <Sheet open={sheet === "forest"} title="Imagine: every version, round by round" onClose={() => setSheet(null)}>
           <div className="flex flex-col gap-6">
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Ideas">
               {trees.map((t) => {
@@ -285,34 +242,33 @@ export function Dashboard() {
             <Lineage variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} />
           </div>
         </Sheet>
-        <Sheet open={sheet === "sale"} title={`On sale now · ${need?.text ?? ""}`} onClose={() => setSheet(null)}>
-          <div className="mx-auto flex max-w-3xl flex-col gap-4">
-            <div className="flex items-center justify-between text-sm text-ink-2">
-              <span>○ simulated vs ● real buy rate on each product</span>
-              <Button busy={busy.has("sim")} onClick={() => run("sim")} title="The simulated crowd (Verda) shops this generation">{busy.has("sim") ? "Simulating…" : "Simulate crowd"}</Button>
+        <Sheet open={sheet === "sale"} title={`Sell for real · ${need?.text ?? ""}`} onClose={() => setSheet(null)}>
+          <div className="mx-auto flex max-w-5xl flex-col gap-8">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="flex min-h-[220px] flex-col rounded-2xl border border-hairline p-6">
+                <div className="mb-3 text-sm font-medium tracking-wide text-ink-2">Launch this</div>
+                <LaunchThis pick={winner} />
+              </div>
+              <div className="flex min-h-[220px] flex-col rounded-2xl border border-hairline p-6">
+                <div className="mb-3 text-sm font-medium tracking-wide text-ink-2">Buyer visits · one dot each, green bought</div>
+                <BuyerGrid key={treeId ?? "none"} decisions={buyers.decisions} running={buyers.running} expected={live.length * 3} />
+                {real != null && <div className="mt-3 text-sm text-ink-3" title="Level from 1.6M real shop sessions (REES46)">Agent buyers buy far more often than people. At real-shopper level: about {real} in 1,000 visits.</div>}
+              </div>
             </div>
-            <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
+            <div>
+              <div className="mb-3 flex items-center justify-between text-sm text-ink-2">
+                <span>On sale now · ○ simulated vs ● real buy rate</span>
+                <Button busy={busy.has("sim")} onClick={() => run("sim")} title="The simulated crowd (Verda) shops this generation">{busy.has("sim") ? "Simulating…" : "Simulate crowd"}</Button>
+              </div>
+              <LiveCards variants={view.variants} salesBy={view.salesBy} viewsBy={view.viewsBy} rates={view.rates} />
+            </div>
+            <div>
+              <div className="mb-3 text-sm font-medium tracking-wide text-ink-2">What buyers said</div>
+              <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
+            </div>
           </div>
         </Sheet>
-        <Sheet open={sheet === "buyers"} title="Agent buyers: who bought and why" onClose={() => setSheet(null)}>
-          <div className="mx-auto max-w-5xl">
-            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Impact on real purchase data (REES46, 1.6M sessions) · measured</div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static chart, see docs/DECISIONS.md 14:30 */}
-            <div className="mb-8 rounded-2xl border border-hairline p-5"><RaceChart height={360} /></div>
-            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · 3 Dec · measured</div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/chart-agent-tests.py */}
-            <img src="/agent-tests.png" alt="Price sweeps, what agents buy, and the SO-101 tree" className="mb-8 w-full rounded-2xl border border-hairline" />
-          </div>
-          <div className="mx-auto max-w-3xl">
-            <BuyerFeed decisions={buyers.decisions} variants={view.variants} running={buyers.running} />
-          </div>
-        </Sheet>
-        <Sheet open={sheet === "backtest"} title="Backtest on real launches (Keenable Time Machine, no hindsight)" onClose={() => setSheet(null)}>
-          <div className="mx-auto max-w-4xl">
-            <BacktestPanel data={backtest} />
-          </div>
-        </Sheet>
-        <Sheet open={sheet === "results"} title="Results: what we measured today" onClose={() => setSheet(null)}>
+        <Sheet open={sheet === "results"} title="Proof: what we measured today" onClose={() => setSheet(null)}>
           <div className="mx-auto max-w-5xl">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {[
@@ -329,7 +285,6 @@ export function Dashboard() {
               ))}
             </div>
             <div className="mb-2 mt-8 text-sm font-medium tracking-wide text-ink-2">Impact on real purchase data · measured</div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
             <div className="mb-3 rounded-2xl border border-hairline p-5"><RaceChart height={360} /></div>
             <table className="mb-8 w-full text-left text-sm">
               <thead className="text-ink-3"><tr><th className="py-2 font-medium">Rule (100 visits a round, 20 rounds, 300 trials)</th><th className="font-medium">October: revenue, % of best possible</th><th className="font-medium">November (not seen before)</th><th className="font-medium">Electronics store (different shop)</th><th className="font-medium">Final pick truly top 3 (Oct / Nov / electronics)</th></tr></thead>
@@ -342,6 +297,8 @@ export function Dashboard() {
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart */}
             <img src="/agent-tests.png" alt="Agent-buyer tests" className="mb-8 w-full rounded-2xl border border-hairline" />
+            <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Backtest on {backtest?.n ?? 19} real launches (Keenable Time Machine, no hindsight)</div>
+            <div className="mb-8"><BacktestPanel data={backtest} /></div>
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Honest limits</div>
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
               <li>The real-data test checks the launch and kill rule. It does not check the AI&apos;s first guess: the shop&apos;s products have no descriptions to score.</li>
@@ -351,10 +308,13 @@ export function Dashboard() {
             </ul>
           </div>
         </Sheet>
-        <Sheet open={sheet === "model"} title="The world model learning from reality" onClose={() => setSheet(null)}>
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-            <div className="h-[340px]"><ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} /></div>
-            {state && <TwinStrip key={treeId ?? "none"} twins={view.twins} generation={view.reports.reduce<number | undefined>((m, r) => Math.max(m ?? -1, r.generation), undefined)} />}
+        <Sheet open={sheet === "model"} title="Learn: real sales correct the model" onClose={() => setSheet(null)}>
+          <div className="flex flex-col gap-12">
+            <Headline reports={heroErr.reports} from={heroErr.from} />
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+              <div className="h-[340px]"><ErrorChart reports={view.reports} twinsTotal={view.twins.filter((t) => t.alive).length} /></div>
+              <div className="flex flex-col"><MarketGrid key={treeId ?? "none"} twins={view.twins} generation={lastReport?.generation} /></div>
+            </div>
           </div>
         </Sheet>
 
@@ -368,9 +328,4 @@ export function Dashboard() {
       </div>
     </MotionConfig>
   );
-}
-
-function BigNum({ value, fmt }: { value: number | null; fmt: (n: number) => string }) {
-  const shown = useCountUp(value);
-  return <div className="mb-1 text-6xl font-semibold tabular-nums tracking-[-0.04em]">{shown == null ? <span className="text-ink-3">–</span> : fmt(shown)}</div>;
 }

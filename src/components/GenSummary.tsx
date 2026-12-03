@@ -4,9 +4,9 @@ import { SPRING } from "./springs";
 
 export type GenResult = { id: number; generation: number; winners: number; died: number; errBefore: number | null; errAfter: number | null; twins: number };
 
-/** The "Next generation" moment, stated once and big: who survived, who died, and how the model's error moved. Never takes clicks. */
+/** The "Next round" moment, stated once and big: how many winners breed and how many versions died. Never takes clicks.
+ * The model error lives in the Learn details. */
 export function GenSummary({ result }: { result: GenResult | null }) {
-  const better = result && result.errBefore != null && result.errAfter != null ? result.errAfter < result.errBefore : null;
   return (
     <AnimatePresence>
       {result && (
@@ -20,20 +20,11 @@ export function GenSummary({ result }: { result: GenResult | null }) {
           role="status"
         >
           <div>
-            <div className="eyebrow">Generation {result.generation} judged</div>
-            <div className="title mt-1">Reality voted</div>
+            <div className="eyebrow">Round {result.generation + 1} done</div>
+            <div className="title mt-1">Real buyers voted</div>
           </div>
-          <Fig n={result.winners} label="winners breed" tone="text-accent" />
-          <Fig n={result.died} label="variants died" tone="text-death" />
-          {result.errAfter != null && (
-            <div>
-              <div className="text-3xl font-semibold tabular-nums tracking-tight">
-                {result.errBefore != null && <span className="text-ink-3">{result.errBefore.toFixed(3)} → </span>}
-                <span className={better ? "text-sale" : ""}>{result.errAfter.toFixed(3)}</span>
-              </div>
-              <div className="text-sm text-ink-2">model error (measured)</div>
-            </div>
-          )}
+          <Fig n={result.winners} label="winners get new versions" tone="text-accent" />
+          <Fig n={result.died} label="versions died" tone="text-death" />
         </motion.div>
       )}
     </AnimatePresence>
