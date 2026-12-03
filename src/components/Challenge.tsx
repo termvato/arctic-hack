@@ -151,7 +151,7 @@ export function Challenge() {
       <div className="mb-5 text-ink-2">
         These price bands come from {C.products.toLocaleString("en-US")} {C.category} in one online store ({PRICE_BANDS.source}), viewed in {C.sessions.toLocaleString("en-US")} sessions.<Label kind="cited" />
       </div>
-      <div className="-m-1 flex items-end gap-2 overflow-x-auto p-1">
+      <div role="group" aria-label="Price bands" tabIndex={0} className="-m-1 flex items-end gap-2 overflow-x-auto p-1 focus-visible:outline-2 focus-visible:outline-accent">
         {bands.map((b, i) => (
           <BandBar key={`${C.category}-${b.lo}`} band={b} i={i} done={done} best={i === bestIdx} mine={i === pick} prim={sim?.primPick === i}
             maxRpv={maxRpv} disabled={sim !== null || busy} onPick={() => setPick(i)} />
