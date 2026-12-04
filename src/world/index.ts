@@ -1,6 +1,6 @@
 // World model lane (Vato + lead): buyer types + a 200-twin particle ensemble that predicts p_buy and learns from real sales.
 // build: LLM (live) or seeded template (mock) buyer types, then twins drawn from priors. score/update: pure numeric, no LLM.
-// Methods: docs/research/prediction-methods.md (beta-binomial likelihood, adaptive tempered SMC with MH rejuvenation,
+// Methods: docs/PREDICTION_METHODS.md (beta-binomial likelihood, adaptive tempered SMC with MH rejuvenation,
 // defensive prior, Beta posterior per variant, exploration-sampling launch picker, split-conformal band).
 import { z } from "zod";
 import type { BuyerType, Exposure, GenerationReport, Need, Sale, Twin, Variant, WorldLane } from "@/contracts";

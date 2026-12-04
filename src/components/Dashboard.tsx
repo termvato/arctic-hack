@@ -36,7 +36,7 @@ import { WhatMattered } from "./WhatMattered";
 import { formatOf, versionTitle } from "./whatMattered";
 import { decisionsAsOf, stateAsOf, type Replay } from "./replay";
 
-/** Demo flow (docs/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
+/** Demo flow (docs/pitch/DEMO.md): 0 idea, 1 launched, 2 buyers shopping, 3 shopped (next: evolve). */
 type Stage = 0 | 1 | 2 | 3;
 
 type Toast = { id: number; msg: string; kind: "error" | "ok" };
@@ -114,7 +114,7 @@ export function Dashboard() {
     return { reports: all.filter((r) => r.tree_id === best), from: t ? (state?.needs.find((n) => n.tree_id === t.id)?.text ?? t.title) : null };
   }, [state, view.reports]);
   const agentVisits = useMemo(() => latestAgentVisits(buyers.decisions), [buyers.decisions]);
-  // Demo flow (docs/DEMO.md): Idea -> Launch (5 live) -> Buyers -> Evolve. The next click is the primary button.
+  // Demo flow (docs/pitch/DEMO.md): Idea -> Launch (5 live) -> Buyers -> Evolve. The next click is the primary button.
   const liveIds = new Set(view.variants.filter((v) => v.status === "live").map((v) => v.id));
   const shopped = agentVisits.some((v) => liveIds.has(v.variant_id));
   const stage: Stage = planting || !tree ? 0 : buyers.running ? 2 : shopped ? 3 : 1;
@@ -379,7 +379,7 @@ export function Dashboard() {
         <Sheet open={sheet === "buyers"} title="Agent buyers: who bought and why" onClose={() => setSheet(null)}>
           <div className="mx-auto max-w-5xl">
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Launch rule on recorded purchase data (REES46, 1.6M sessions) · measured</div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static chart, see docs/DECISIONS.md 14:30 */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- static chart, see docs/hack/DECISIONS.md 14:30 */}
             <div className="mb-8 rounded-2xl border border-hairline p-5"><RaceChart height={360} /></div>
             <div className="mb-2 text-sm font-medium tracking-wide text-ink-2">Tests with our own agent buyers · 3 Dec · measured</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static chart from scripts/chart-agent-tests.py */}

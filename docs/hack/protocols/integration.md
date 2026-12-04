@@ -14,8 +14,8 @@ A lane is not done when its code exists. It is done when it runs inside the app.
    - `curl -X POST localhost:3000/api/trees -d '{"text":"…"}'`, then `/api/trees/<id>/generation`;
    - `/api/buyers`, `/api/sim` and `/api/backtest` as they land.
 3. Take a screenshot: `npx tsx scripts/shot.mts http://localhost:3000 <scratchpad>/dash.png`. Look at it, and send it to Vato if it changed visibly.
-4. Tick the integration checklist in `docs/PLAN.md`; post `[MERGE]` in Slack #agents with what's next for each lane.
+4. Tick the integration checklist in `docs/hack/PLAN.md`; post `[MERGE]` in Slack #agents with what's next for each lane.
 
 ## Each hour
 - Read Slack #agents and `git branch -r --sort=-committerdate`; ask any lane silent for more than 30 min for status, and ask for unpushed work to be pushed (even WIP).
-- One live end-to-end run: `DATA_SOURCE=live npx tsx scripts/live-run.mts "<idea>" 3`. Record the wall time and any failure in `docs/DECISIONS.md`.
+- One live end-to-end run: `DATA_SOURCE=live npx tsx scripts/live-run.mts "<idea>" 3`. Record the wall time and any failure in `docs/hack/DECISIONS.md`.

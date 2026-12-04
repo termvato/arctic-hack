@@ -5,7 +5,7 @@
  "as_of_rule": "as_of = launch_date - 1 day, 00:00 UTC; Time Machine returns only pages acquired at or before as_of",
  "notes": [
   "n = 19 launches (7 strong, 6 weak): intervals are wide; at n = 19 a Spearman 95% CI is about +-0.4.",
-  "Primary score is price x p_buy (predicted revenue per view; views are unknown), as in docs/research/prediction-methods.md section 5. p_buy-only rows are shown too.",
+  "Primary score is price x p_buy (predicted revenue per view; views are unknown), as in docs/PREDICTION_METHODS.md section 5. p_buy-only rows are shown too.",
   "Spearman is against outcome_usd (revenue in roughly the first 30-60 days, self-reported for most rows); AUROC is strong vs weak, middling left out.",
   "Intervals: 90% percentile bootstrap over launches (2,000 resamples). p_perm: one-sided permutation p for rho > 0.",
   "All events share one twin prior, so rank differences come from evidence-built buyer types and the launch price.",

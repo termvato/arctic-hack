@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-// The pitch site's type (docs/sites/): Instrument Serif headlines, Geist body, Geist Mono labels.
+// The pitch site's type (docs/pitch/sites/): Instrument Serif headlines, Geist body, Geist Mono labels.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],

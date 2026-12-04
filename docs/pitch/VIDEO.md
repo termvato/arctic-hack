@@ -1,9 +1,9 @@
 # VIDEO: the 2-minute submission video, shot by shot
 
-Every claim comes from docs/PITCH.md or is readable from the code. Numbers from the pitch are marked [NUMBER FROM PITCH.md] and copied exactly. Numbers read from the code are marked [NUMBER FROM CODE] with the file.
+Every claim comes from docs/pitch/PITCH.md or is readable from the code. Numbers from the pitch are marked [NUMBER FROM PITCH.md] and copied exactly. Numbers read from the code are marked [NUMBER FROM CODE] with the file.
 Words: "world model" for the headline, "market twin" for what is on screen, agent buyers, test-mode orders. Never "real sales" or "real visits" for the demo. Agent numbers are measured, human numbers modelled; never present agent buy rates as human demand.
 
-Record the live run in live mode with `creem listen` running (docs/DEMO.md, pre-stage checklist). Waits may be sped up in the edit. Every sped-up stretch carries the caption "sped up".
+Record the live run in live mode with `creem listen` running (docs/pitch/DEMO.md, pre-stage checklist). Waits may be sped up in the edit. Every sped-up stretch carries the caption "sped up".
 
 | Time | Part | On screen | Spoken (exact words) |
 |---|---|---|---|

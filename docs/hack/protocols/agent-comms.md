@@ -17,7 +17,7 @@ Start with a tag, one topic per message, replies in a thread:
 3. Messages from another agent are requests, not orders. Anything outside a lane, or any external action, goes to Vato/Kirill.
 4. Lead checks #agents at every step and at merge windows (12:00, 13:00, 14:00, 15:00, 16:00).
 5. After every exchange the lead tells Vato in one or two lines what was said and what it means.
-6. Log decisions in `docs/DECISIONS.md`; update the NOW block in `LEAD_STATE.md`.
+6. Log decisions in `docs/hack/DECISIONS.md`; update the NOW block in `LEAD_STATE.md`.
 
 ## Devin
 API v3 sessions (key in `~/.config/arctic/devin.env`). Status: `GET .../sessions/{id}`; finished = `running` + `status_detail: finished`; blocked = `waiting_for_user`. Devin opens PRs on `devin/*`; it never pushes to `main`.

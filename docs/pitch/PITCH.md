@@ -83,7 +83,7 @@ Give me something to sell."
 | **Keenable Time Machine** | Blind backtest: 19 real launches replayed with only pages dated before each launch (0 pages leaked) | `src/backtest/keenable-tm.ts` |
 | **CREEM** | Every piloted version is created as a CREEM product with its own checkout | `src/creem`, `src/variants` |
 | **CREEM** | Agent buyers pay through the hosted checkout in test mode; webhooks confirm each order and feed the model | `src/buyers/checkout.ts`, `/api/creem/webhook` |
-| **CREEM** | Our own winner is live on the CREEM store at EUR 49; agent marketplace access granted, listing pending on CREEM's side | docs/DECISIONS.md |
+| **CREEM** | Our own winner is live on the CREEM store at EUR 49; agent marketplace access granted, listing pending on CREEM's side | docs/hack/DECISIONS.md |
 | **Verda** | Three of the four buyer models (DeepSeek, Kimi, GLM) and the simulated crowd | `src/llm` |
 
 Problem numbers, if asked: "38 percent never sold" is the second recorded shop (REES46 multi-category store, Oct 2019; docs/LAUNCH_RULE.md). "14,000 visitors per version" is the standard sample-size formula for two proportions (3.0% against 3.6%, 80% power, 5% significance), our arithmetic, not a measurement. "About ten times" is our agent buyers at 22-34% of visits against 2.86% in recorded shop sessions.
@@ -110,7 +110,7 @@ Spoken pitch (Vato): about 75 s of talk plus the live demo. Say it word for word
 
 **0:53 to 1:06** "And on recorded purchases from 1.6 million shop sessions, its testing rule earned 1,222 dollars where a tuned A/B test earned 1,026, from the same 2,000 visits."
 
-**1:06 to 1:09** "Give me something to sell." [live demo: type it → Plant → agent buyers shop → read one buyer's reason aloud; docs/DEMO.md]
+**1:06 to 1:09** "Give me something to sell." [live demo: type it → Plant → agent buyers shop → read one buyer's reason aloud; docs/pitch/DEMO.md]
 
 **Close, 5 s** "No founder should launch on gut. Predict, improve, correct."
 
@@ -138,7 +138,7 @@ Give me something to sell."
 
 - **Synthetic humans:** a panel of LLM personas with human backstories, most of them not in the market, asked in their own words. Checked against recorded purchases on 5 products at 5 prices each (3,745 answers, docs/SYNTHETIC_HUMANS.md): the buy LEVEL transfers (held-out product predicted within x0.63 to x1.98 of recorded, median x0.95; e.g. Xiaomi phone 1.7% synthetic against 1.7% recorded). The PRICE RESPONSE transfers only weakly (rank correlation 0.30), so they count as a small prior worth about 3 visits and never as sales. Say "calibrated on level"; do not say they predict price response.
 
-Each part maps to a judging criterion: docs/RUBRIC.md. Inside the app the world model is called the **market twin**: 200 candidate demand curves corrected by every order (`src/world`).
+Each part maps to a judging criterion: docs/hack/RUBRIC.md. Inside the app the world model is called the **market twin**: 200 candidate demand curves corrected by every order (`src/world`).
 
 ### Humans or agents
 
@@ -148,11 +148,11 @@ Each part maps to a judging criterion: docs/RUBRIC.md. Inside the app the world 
 | Buyers | Shopping agents on four models (Claude; DeepSeek, Kimi, GLM through Verda), CREEM checkout in test mode | The same model, calibrated to recorded purchases (REES46: 2.86% conversion, price elasticity of conversion −0.25) |
 | Tested by | Test-mode orders confirmed by CREEM's webhook | Blind on 19 real launches: rank correlation 0.53 against 0.11 for price alone, a plain LLM 0.49 (a tie); launch rule on recorded shop data (below) |
 
-Sources: `REAL` in `src/world/real.ts`, docs/DECISIONS.md 12:45 and 13:50.
+Sources: `REAL` in `src/world/real.ts`, docs/hack/DECISIONS.md 12:45 and 13:50.
 
 ### Sources for the spoken lines
 - **The buyers in the demo** are AI shopping agents on four models, in CREEM test mode. No human has paid; every human number is modelled.
-- **Seven times** = €55.30 against €7.71 revenue per agent visit: 14 of 20 agents bought at €79, 18 of 21 at €9 (20-21 visits per price; 86%, 86%, 70%, 86%, 70% at €9, 19, 29, 49, 79). The peak is not found yet. Sources: `scripts/price-test.mts`, docs/AGENT_FINDINGS.md section 3, docs/DECISIONS.md 13:30.
+- **Seven times** = €55.30 against €7.71 revenue per agent visit: 14 of 20 agents bought at €79, 18 of 21 at €9 (20-21 visits per price; 86%, 86%, 70%, 86%, 70% at €9, 19, 29, 49, 79). The peak is not found yet. Sources: `scripts/price-test.mts`, docs/AGENT_FINDINGS.md section 3, docs/hack/DECISIONS.md 13:30.
 - **"Paid" in the SO-101 line** means the agent chose to buy: the sweep counts buy decisions, 4 models pooled, with no CREEM checkout.
 - **"Real checkouts"** are CREEM checkout pages in test mode: test card, no money.
 - **1.6 million** = 1,605,671 product views in recorded sessions, REES46 cosmetics shop, Oct 2019 (`src/world/real.ts`), the dataset behind $1,222.

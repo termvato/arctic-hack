@@ -1,5 +1,5 @@
 "use client";
-// Guided demo (docs/TOUR.md): a spotlight tour the founder drives while pitching. It points at the app and reads its
+// Guided demo (docs/pitch/TOUR.md): a spotlight tour the founder drives while pitching. It points at the app and reads its
 // state; while it plays, the dashboard replays a recorded run of one idea (replay.ts). Edit the words in STEPS.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";

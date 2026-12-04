@@ -15,7 +15,7 @@ The zoomed out story, and the deck used on stage. Arrow keys (and Page Up, Page 
 | `pitch/SlideNav.tsx` | The slide control: keyboard and on screen arrows, centres each section between the header and the bar. |
 | `pitch/build-helpers.js.txt` | Helpers used to build the page through the Framer agent CLI. |
 
-Claims on the page follow the "Do not claim" list in `docs/PITCH.md`.
+Claims on the page follow the "Do not claim" list in `docs/pitch/PITCH.md`.
 
 ## Judges' site
 

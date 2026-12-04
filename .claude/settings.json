@@ -4,7 +4,7 @@
       {
         "matcher": "compact",
         "hooks": [
-          { "type": "command", "command": "head -n 80 \"$CLAUDE_PROJECT_DIR/LEAD_STATE.md\" 2>/dev/null; head -n 30 \"$CLAUDE_PROJECT_DIR/docs/DECISIONS.md\" 2>/dev/null" }
+          { "type": "command", "command": "head -n 80 \"$CLAUDE_PROJECT_DIR/LEAD_STATE.md\" 2>/dev/null; head -n 30 \"$CLAUDE_PROJECT_DIR/docs/hack/DECISIONS.md\" 2>/dev/null" }
         ]
       },
       {

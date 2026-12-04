@@ -7,7 +7,7 @@ Sources with links and quotes are in the table at the end. Primordial numbers co
 
 - Agent buyers on four models pay through CREEM test-mode checkout; test-mode orders update the market twin (200 candidate demand curves).
 - Each curve's buy probability is buyer-type share × interest × affinity × P(log-normal WTP ≥ price) × fit (`predict`, `src/world/index.ts`): an S-curve in log price.
-- Agent buyers buy 22-34% of visits. On the SO-101 dataset they bought 86% at €9 and 86% at €49 (`docs/DECISIONS.md`).
+- Agent buyers buy 22-34% of visits. On the SO-101 dataset they bought 86% at €9 and 86% at €49 (`docs/hack/DECISIONS.md`).
 - Recorded human sessions (REES46 cosmetics shop, Oct 2019) convert at 2.86%, with a within-category price elasticity of conversion of −0.25 (`REAL` in `src/world/real.ts`).
 
 ## A. Do LLM personas buy like people?
@@ -27,7 +27,7 @@ Partly: directions and rankings more often than levels.
 - **Traffic is growing, but it is mostly humans.** Adobe: on Cyber Monday 2026, AI traffic to US retail sites rose 91% year on year and "converted 72% better". That is people clicking AI links, not agents paying.
 - **Agent demand must be measured per model.** PriceBench: "measured per LLM, not inferred". ACES: model updates "can drastically reshuffle market shares".
 
-In an agent market, agent buyers are the target population, not a stand-in (`docs/DECISIONS.md`, 15:05).
+In an agent market, agent buyers are the target population, not a stand-in (`docs/hack/DECISIONS.md`, 15:05).
 
 ## C. Human demand priors
 
@@ -42,10 +42,10 @@ In an agent market, agent buyers are the target population, not a stand-in (`doc
 
 1. **Keep two outputs:** "Agent market: measured" (test-mode orders) and "Human market: modelled" (calibrated estimate). Never mix them.
 2. **Calibrate the level.** `realRate()` already shifts agent log-odds to 2.86%. Use Dynamic Yield's category rate when one matches, labelled `cited`.
-3. **Calibrate the price slope too.** Agent price response is near flat (86% at €9 and €49). For humans use the REES46 −0.25 elasticity (WTP σ ≈ 1.6, `docs/REVIEW.md` A1).
+3. **Calibrate the price slope too.** Agent price response is near flat (86% at €9 and €49). For humans use the REES46 −0.25 elasticity (WTP σ ≈ 1.6, `docs/hack/REVIEW.md` A1).
 4. **Test the ranking transfer** (untested in `realRate()`): run agent buyers on the 12 REES46 smartphones in `src/components/challengeData.ts` and compare with recorded k/n.
 5. **Reduce simulation artefacts.** Shuffle feed order and log position (ACES, Magentic). Unblind price tests (Gui and Toubia). Report results per engine (PriceBench). Try free-text elicitation for `p_buy` (Maier et al.).
-6. **Add human data when it exists:** PPI++ (`docs/research/prediction-methods.md` §2.3).
+6. **Add human data when it exists:** PPI++ (`docs/PREDICTION_METHODS.md` §2.3).
 
 ### 2. Claims
 

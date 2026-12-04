@@ -1,6 +1,6 @@
 # DEMO: the live walkthrough (about 60 s on stage)
 
-The 90 s pitch (docs/PITCH.md) has 10 s for the live hand-off: plant, then read one buyer's reason. Run the full walk below when there is time, or during questions.
+The 90 s pitch (docs/pitch/PITCH.md) has 10 s for the live hand-off: plant, then read one buyer's reason. Run the full walk below when there is time, or during questions.
 Opening and closing line: "No founder should launch on gut." The demo shows the three verbs live (Predict, Improve, Correct) and both sides of the world model: the agent market, **measured** (agent buyers, CREEM test-mode orders), and the human market, **modelled** (the challenge and the backtest, on recorded purchases).
 
 Written from the code on `main` (`src/components/Dashboard.tsx`, `Decision.tsx`, `Challenge.tsx`, `src/app/api`), not from the old walkthrough.
@@ -57,7 +57,7 @@ On the challenge result, read the amounts, not any "×" multiple.
 5. The challenge, **Results** and the race chart need no network. The backtest tile shows the offline fixture.
 6. Say it plainly: "The network is down, so this is our offline mode. No agent buyers here."
 
-**The app is down.** Play the submission video (docs/VIDEO.md).
+**The app is down.** Play the submission video (docs/pitch/VIDEO.md).
 
 ## Pre-stage checklist (T minus 10 min)
 

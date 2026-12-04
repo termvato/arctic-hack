@@ -35,14 +35,14 @@ Earlier entries in DECISIONS and LEAD_STATE carry times about 2 h ahead of the r
 | 14:00–14:30 | Headline fix: no percent change from a tiny base; show "predicted X sales, got Y" as the main number | lead (tells Kirill) | wedding and drone trees both read sensibly |
 | 14:00–15:00 | Projector pass and "On sale now" row labels | Kirill | PR merged, gate green |
 | 14:30 | Demo reset: keep the SO-101 tree and one more; remove trees seeded under the cap | lead | `scripts/demo-reset.mts` run, screenshot |
-| 14:30–15:00 | Pitch, demo script and README updated to the SO-101 story; video script | lead | docs/PITCH.md, docs/DEMO.md, docs/VIDEO.md |
+| 14:30–15:00 | Pitch, demo script and README updated to the SO-101 story; video script | lead | docs/pitch/PITCH.md, docs/pitch/DEMO.md, docs/pitch/VIDEO.md |
 | 15:00 | Full rehearsal through the tunnel with Vato | Vato + lead | 3 clicks work from the MacBook |
 | 16:00 | **Code freeze** (bug fixes only after) | all | main tagged `freeze` |
 | 16:30 | Record the 2-minute video (screen capture of the live demo) | Vato | uploaded |
 | 17:30 | **Submit** (hard limit 18:00): public repo, video link, 90 s pitch | Vato | form sent |
 
 **Cut if late, in this order:** marketplace cards, open-robot-data idea, extra demo trees, video polish.
-**Never cut:** the 3-click live demo working, the honest claims list in docs/PITCH.md.
+**Never cut:** the 3-click live demo working, the honest claims list in docs/pitch/PITCH.md.
 
 ### Not doing today
 - Scraping and reselling open robot datasets (Vato's idea, 13:20). Each dataset needs a licence check, and the build would not finish before the freeze. It goes in as an idea for Primordial to test demand on.

@@ -42,7 +42,7 @@ Our claim: what's missing is not a better guess but a **closed loop**. Generate 
 | Backtest | 19 real launches, Jul–Nov 2026. Evidence comes from Keenable Time Machine as of launch day minus 1, against naive-LLM, prior-only, price-only and leaky baselines. | src/backtest |
 | Dashboard | Forest of trees, live cards, error chart, twin field, backtest panel. | src/components |
 
-Methods brief with sources: `docs/research/prediction-methods.md`.
+Methods brief with sources: `docs/PREDICTION_METHODS.md`.
 
 ## 4. Findings so far (measured unless tagged)
 
@@ -211,4 +211,4 @@ npx tsx scripts/backtest.mts              # §4.4 (cached)
 DATA_SOURCE=live npx tsx scripts/live-run.mts "<idea>" 3        # §4.1
 ```
 
-The decision log with times is in `docs/DECISIONS.md`.
+The decision log with times is in `docs/hack/DECISIONS.md`.
